@@ -68,6 +68,7 @@ VDFSTDWW1 = 0.1256839
 VDFSTDWW2 = 0.09
 VDFBRK = 0.02
 PENCONST_C = 1.9822e-6         # FH80MAIN.BAS:741
+SOFTQPMAX = 1.0                # Simplified — see _apply_proj_quality docstring
 
 
 # --- Inputs and outputs --------------------------------------------------
@@ -84,6 +85,8 @@ class FacehardInputs:
     diameter_in: float                 # D
     weight_lb: float                   # WT
     obliquity_deg: float               # OB (must be 0-70 for current happy path)
+    body_weight_lb: float | None = None  # WB; defaults to weight_lb if not set
+    striking_velocity_fps: float = 0.0   # VS — only affects dispatch markers
     # Optional overrides; None = use defaults
     user_ub_override: float | None = None
     user_q_override: float | None = None
@@ -91,10 +94,17 @@ class FacehardInputs:
 
 @dataclass(frozen=True, slots=True)
 class FacehardOutputs:
-    """Computed NBL/HBL plus all intermediates and an audit trail."""
+    """Computed NBL/HBL plus all intermediates and an audit trail.
 
-    vlmt_nbl_fps: float                # VLTRU (final NBL)
-    vhol_hbl_fps: float                # VHTRU (final HBL)
+    `vlmt_nbl_fps` and `vhol_hbl_fps` are the dispatched ballistic limits
+    (post FH80MAIN.BAS:994-1178 SHAT=0 dispatch). For most happy-path cases
+    they equal VLTRU / VHTRU; under high-OB or weak-projectile lids they
+    can be replaced by VLSHAT / VHSHAT / VLSHATMAX / VHSHATMAX. Raw VLTRU /
+    VHTRU live in `intermediates` (they're what FH80 prints on N1 / H1).
+    """
+
+    vlmt_nbl_fps: float                # VLMT — final dispatched NBL
+    vhol_hbl_fps: float                # VHOL — final dispatched HBL
     intermediates: dict[str, float]
     audit: list[str]
     # Selected armor and projectile for downstream display
@@ -244,6 +254,91 @@ def calc_vdf(armor: FH80ArmorParams, proj: FH80Projectile,
     return vdfstd, vdfbnd
 
 
+def compute_pnlshat_pshmax(
+    proj: FH80Projectile, pnl: float,
+    weight_lb: float, body_weight_lb: float,
+    obliquity_deg: float, lcmod: float,
+) -> tuple[float, float]:
+    """Port of FH80MAIN.BAS:805-835 — PNLSHAT / PSHMAX.
+
+    PNLSHAT is the projectile-quality factor applied in shatter-regime
+    velocity calcs; PSHMAX is the max allowable PNLSHAT (clamped by
+    soft-cap energy loss).
+
+    Returns (pnlshat, pshmax).
+    """
+    if proj.ltcase > 0 or proj.braak > 0:
+        pnlshat = pnl
+        if proj.ltcase == 2:
+            pnlshat = pnlshat * (1.0 - lcmod)
+        # Soft AP cap or hood (APCAP = ±1) WITH a windscreen layer (WT != WB)
+        # steals extra energy; otherwise capped at 1.0.
+        if abs(proj.apcap) == 1 and weight_lb != body_weight_lb:
+            pshmax = SOFTQPMAX
+        else:
+            pshmax = 1.0
+        if pnlshat < 0.095:
+            pnlshat = 0.095
+        if pnlshat > pshmax:
+            pnlshat = pshmax
+    else:
+        pnlshat = 1.0
+        pshmax = 1.0
+
+    # BEND=1 transition: PNLSHAT ramps to PSHMAX between OB=15 and OB=30
+    # (FH80MAIN.BAS:829-835) — bending-damage failure mode swaps to shatter.
+    if proj.bend == 1 and pnlshat < 1.0:
+        if obliquity_deg >= 30.0:
+            pnlshat = pshmax
+        elif obliquity_deg > 15.0:
+            pnlshat = pnlshat + (pshmax - pnlshat) * (obliquity_deg - 15.0) / 15.0
+
+    return pnlshat, pshmax
+
+
+def compute_shatvdf(vdfstd: float, obliquity_deg: float) -> float:
+    """Port of FH80MAIN.BAS:856-863 — SHATVDF.
+
+    Defines the shatter HBL-to-NBL gap multiplier:
+      OB <= 45: SHATVDF = 1 / (1 - VDFSTD)
+      OB >  45: SHATVDF = 1 / (1 - VDFSTD * cos(2·(OB-45°))^8) — gap narrows
+    """
+    if obliquity_deg <= 45.0:
+        return 1.0 / (1.0 - vdfstd)
+    angle = 2.0 * math.radians(obliquity_deg - 45.0)
+    return 1.0 / (1.0 - vdfstd * math.cos(angle) ** 8)
+
+
+def compute_shatter_velocities(
+    teff: float, mshat: float, penconst: float,
+    shatmult: float, pshmax: float, pnlshat: float,
+    shatvdf: float,
+) -> tuple[int, int, int, int]:
+    """Port of FH80MAIN.BAS:868-879 — VLSHAT / VLSHATMAX / VHSHAT / VHSHATMAX.
+
+    Returns (vlshat, vhshat, vlshatmax, vhshatmax) all rounded to int via floor.
+    """
+    if mshat <= 0 or pshmax <= 0 or pnlshat <= 0:
+        return 0, 0, 0, 0
+
+    # VHSHATMAX: best-possible shatter HBL (perfect projectile, normal OB MSHAT)
+    vhshatmax = (teff * shatmult * mshat / (penconst * pshmax)) ** VXP
+    vhshatmax = math.floor(vhshatmax)
+    # VLSHATMAX: best-possible shatter NBL derived from VHSHATMAX
+    vlshatmax = math.floor(shatvdf * vhshatmax)
+
+    # VHSHAT: actual shatter HBL with damage-quality PNLSHAT
+    vhshat = (teff * shatmult * mshat / (penconst * pnlshat)) ** VXP
+    vhshat = math.floor(vhshat)
+    # Rounding-error fix (BAS:877)
+    if abs(vhshat - vhshatmax) <= 1:
+        vhshat = vhshatmax
+    # VLSHAT: shatter NBL derived from VHSHAT
+    vlshat = math.floor(shatvdf * vhshat)
+
+    return vlshat, vhshat, vlshatmax, vhshatmax
+
+
 def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
                     armor_idx: FH80ArmorIndex, plate_thickness_in: float,
                     obliquity_deg: float, hard: int) -> float:
@@ -349,6 +444,253 @@ def modify_vdf_basic(
         # HBL (VHTRU), since the undamaged path uses shatter-OB-curve already.
 
     return math.floor(vhtru), math.floor(vhnd)
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchResult:
+    """Output of the FH80MAIN.BAS:994-1178 SHAT=0 damage-state dispatch."""
+
+    vlmt: int          # selected NBL for impact-pen decision
+    vhol: int          # selected HBL for impact-pen decision
+    vldam: int         # NBL for post-impact damage logic
+    vhdam: int         # HBL for post-impact damage logic
+    n1_marker: str
+    n2_marker: str
+    n3_marker: str
+    n4_marker: str
+    h1_marker: str
+    h2_marker: str
+    h3_marker: str
+    h4_marker: str
+
+
+def dispatch_shat0(
+    *, vltru: int, vlnd: int, vhtru: int, vhnd: int,
+    vlshat: int, vlshatmax: int, vhshat: int, vhshatmax: int,
+    obliquity_deg: float, proj: FH80Projectile,
+    vs_fps: float, vitru: int, vscrit: int, obcrit: float,
+) -> DispatchResult:
+    """Port of FH80MAIN.BAS:994-1178 (the SHAT=0 sub-tree, where the
+    projectile did NOT shatter on impact).
+
+    Selects VLMT/VHOL from {VLTRU, VLSHAT, VLSHATMAX, VLND} based on
+    whether shatter-regime "lids" (the bounding maximum-pen velocities)
+    apply at the given OB. SHAT=1 (impact shatter) plus HARD≠2 plus
+    high-OB cases are NOT covered — they raise NotImplementedError if
+    relevant. SHAT is ALWAYS 0 in our happy path.
+
+    `vscrit`, `vitru`, `obcrit`, `vs_fps` only affect markers (N1/H1
+    "-!#-" vs "-!-" with N4/H4 "-#-"), NOT the velocities. We compute
+    them so the audit trail explains why a given marker was chosen.
+    """
+    # Default values (BAS:1017-1018) — VLMT=VLTRU, VHOL=VHTRU, "-!#-"
+    vlmt = vltru
+    vldam = vltru
+    vhol = vhtru
+    vhdam = vhtru
+    n1, n2, n3, n4 = "-!#-", "", "", ""
+    h1, h2, h3, h4 = "-!#-", "", "", ""
+
+    # VSCHECK setup (BAS:1019-1031) — for British deformable / Cardonald proj
+    if proj.bend == 1 and proj.cardonald == 0 and obliquity_deg >= obcrit:
+        vscheck = 9999.0
+    elif proj.cardonald == 1 and obliquity_deg >= obcrit:
+        vscheck = float(vscrit)
+    elif proj.bend == 1 and obliquity_deg < obcrit:
+        vscheck = 0.0
+    else:
+        vscheck = -1.0
+
+    if vltru == vlnd:
+        # Damage doesn't change penetration (BAS:1032-1035)
+        vlmt = vlnd
+        vldam = vlnd
+        n1, n4 = "", "-!#-"
+        vhol = vhnd
+        vhdam = vhnd
+        h1, h4 = "", "-!#-"
+    else:
+        # VSCHKFLG logic (BAS:1037-1045)
+        vschkflg = 0
+        if vscheck == -1.0 and vltru > vlnd and vitru >= 0 and vs_fps >= vitru:
+            vschkflg = 1
+        if vscheck > 0.0 and vs_fps >= vscheck:
+            vschkflg = 2
+        if vscheck == 0.0:
+            vschkflg = 3
+        if vschkflg != 0:
+            vldam = vlnd
+            vhdam = vhnd
+            n1, n4 = "-!-", "-#-"
+            h1, h4 = "-!-", "-#-"
+
+    # OB <= 45 lid (BAS:1050-1133) — covers BOTH NBL and HBL
+    if obliquity_deg <= 45.0 and proj.bend == 0:
+        # NBL lid: when VLMT >= VLSHAT, replace with VLSHATMAX or VLSHAT
+        if (n4 == "-!#-" or (n4 == "-#-" and vlshat == vlshatmax)) and vlmt >= vlshat:
+            # Best case: undamaged + shatter limit equals max (BAS:1054-1059)
+            vlmt = vlshatmax
+            vldam = vlshatmax
+            n1, n2, n4 = "", "", ""
+            n3 = "-!#-"
+            vhol = vhshatmax
+            vhdam = vhshatmax
+            h1, h2, h4 = "", "", ""
+            h3 = "-!#-"
+        elif n4 == "-#-" and vlmt >= vlshat:
+            # BAS:1060-1065
+            vlmt = vlshat
+            vldam = vlshatmax
+            n1, n4 = "", ""
+            n2, n3 = "-!-", "-#-"
+            vhol = vhshat
+            vhdam = vhshatmax
+            h1, h4 = "", ""
+            h2, h3 = "-!-", "-#-"
+        elif vlmt >= vlshat:
+            # BAS:1066-1088 — VLTRU != VLND case
+            vlmt = vlshat
+            vldam = vlshat
+            vhol = vhshat
+            vhdam = vhshat
+            if n1 == "-!#-":
+                # Both impact and post-impact lid (BAS:1071-1078)
+                n1, n3, n4 = "", "", ""
+                n2 = "-!#-"
+                h1, h3, h4 = "", "", ""
+                h2 = "-!#-"
+                if vlshat == vlshatmax:
+                    n2, n3 = "", "-!#-"
+                    h2, h3 = "", "-!#-"
+            else:
+                # Post-impact uses VLND (BAS:1080-1087)
+                n1, n4 = "", ""
+                n2, n3 = "-!-", "-#-"
+                h1, h4 = "", ""
+                h2, h3 = "-!-", "-#-"
+                if vlshat == vlshatmax:
+                    n2, n3 = "", "-!#-"
+                    h2, h3 = "", "-!#-"
+        elif vhol >= vhshat:
+            # HBL-only lid for non-British proj at OB <= 45 (BAS:1089-1132)
+            vhol, vhdam, h1, h2, h3, h4 = _hbl_lid(
+                vhol, vhdam, vhshat, vhshatmax, vlshat, vlshatmax,
+                n4, h1, h2, h3, h4,
+            )
+    else:
+        # OB > 45 OR BEND = 1 — HBL lid only (BAS:1135-1178)
+        if vhol >= vhshat:
+            vhol, vhdam, h1, h2, h3, h4 = _hbl_lid_oblique(
+                vhol, vhdam, vhshat, vhshatmax, vlshat, vlshatmax,
+                h1, h2, h3, h4,
+            )
+
+    return DispatchResult(
+        vlmt=int(vlmt), vhol=int(vhol),
+        vldam=int(vldam), vhdam=int(vhdam),
+        n1_marker=n1, n2_marker=n2, n3_marker=n3, n4_marker=n4,
+        h1_marker=h1, h2_marker=h2, h3_marker=h3, h4_marker=h4,
+    )
+
+
+def _hbl_lid(
+    vhol: int, vhdam: int, vhshat: int, vhshatmax: int,
+    vlshat: int, vlshatmax: int,
+    n4: str, h1: str, h2: str, h3: str, h4: str,
+) -> tuple[int, int, str, str, str, str]:
+    """Port of FH80MAIN.BAS:1089-1132 — HBL-only lid at OB <= 45°."""
+    if vhdam < vhol:
+        if vhdam > vhshatmax:
+            vhdam = vhshatmax
+            xdam = 1
+        else:
+            xdam = 2
+    else:
+        xdam = 0
+
+    if n4 == "-!#-" or (n4 == "-#-" and vlshat == vlshatmax):
+        vhol = vhshatmax
+        if xdam == 2:
+            if n4 == "-!#-":
+                h1, h2 = "", ""
+                h3 = "-!-"
+                h4 = "-#-"
+        else:
+            vhdam = vhshatmax
+            h1, h2, h4 = "", "", ""
+            h3 = "-!#-"
+    elif n4 == "-#-":
+        vhol = vhshat
+        if xdam < 2:
+            vhdam = vhshatmax
+            h1, h4 = "", ""
+            h2 = "-!-"
+            h3 = "-#-"
+    else:
+        # BAS:1117-1132 — VLTRU != VLND ditto
+        vhol = vhshat
+        vhdam = vhshat
+        if h1 == "-!#-":
+            h1, h3, h4 = "", "", ""
+            h2 = "-!#-"
+            if vhshat == vhshatmax:
+                h2, h3 = "", "-!#-"
+        else:
+            h1, h4 = "", ""
+            h2 = "-!-"
+            h3 = "-#-"
+            if vhshat == vhshatmax:
+                h2, h3 = "", "-!#-"
+    return vhol, vhdam, h1, h2, h3, h4
+
+
+def _hbl_lid_oblique(
+    vhol: int, vhdam: int, vhshat: int, vhshatmax: int,
+    vlshat: int, vlshatmax: int,
+    h1: str, h2: str, h3: str, h4: str,
+) -> tuple[int, int, str, str, str, str]:
+    """Port of FH80MAIN.BAS:1135-1178 — HBL lid for OB > 45 or BEND=1."""
+    if vhdam < vhol:
+        if vhdam > vhshatmax:
+            vhdam = vhshatmax
+            xdam = 1
+        else:
+            xdam = 2
+    else:
+        xdam = 0
+
+    if h4 == "-!#-" or (h4 == "-#-" and vlshat == vlshatmax):
+        vhol = vhshatmax
+        if xdam == 2:
+            h1, h2 = "", ""
+            h3 = "-!-"
+            h4 = "-#-"
+        else:
+            vhdam = vhshatmax
+            h1, h2, h4 = "", "", ""
+            h3 = "-!#-"
+    elif h4 == "-#-":
+        vhol = vhshat
+        if xdam < 2:
+            vhdam = vhshatmax
+            h1, h4 = "", ""
+            h2 = "-!-"
+            h3 = "-#-"
+    else:
+        vhol = vhshat
+        vhdam = vhshat
+        if h1 == "-!#-":
+            h1, h3, h4 = "", "", ""
+            h2 = "-!#-"
+            if vhshat == vhshatmax:
+                h2, h3 = "", "-!#-"
+        elif h1 == "-!-":
+            h1, h4 = "", ""
+            h2 = "-!-"
+            h3 = "-#-"
+            if vhshat == vhshatmax:
+                h2, h3 = "", "-!#-"
+    return vhol, vhdam, h1, h2, h3, h4
 
 
 # --- Main pipeline -------------------------------------------------------
@@ -572,11 +914,57 @@ def compute_facehard_nbl_hbl(
     intermediates["VHTRU"] = float(vhtru)
     intermediates["VHND"] = float(vhnd)
 
-    # --- 15. Damage-state dispatch — happy path: VLMT=VLTRU, VHOL=VHTRU ---
-    # Full FH80MAIN.BAS:1000-1186 logic selects from VLTRU/VLSHAT/VLND based on
-    # shatter regime; for the happy path we use VLTRU (intact projectile NBL).
-    vlmt_nbl = float(vltru)
-    vhol_hbl = float(vhtru)
+    # --- 15. Shatter velocities (FH80MAIN.BAS:805-879) ---
+    body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
+    lcdam = 0.5 if (proj.ltcase == 2 and (td / inputs.diameter_in) > 0.67) else 0.0
+    lcmod = lcdam * (td / inputs.diameter_in - 0.67)
+    pnlshat, pshmax = compute_pnlshat_pshmax(
+        proj, pnl, inputs.weight_lb, body_weight_lb, inputs.obliquity_deg, lcmod,
+    )
+    shatvdf = compute_shatvdf(vdfstd, inputs.obliquity_deg)
+    vlshat, vhshat, vlshatmax, vhshatmax = compute_shatter_velocities(
+        teff, mshat, penconst, shatmult, pshmax, pnlshat, shatvdf,
+    )
+    intermediates["PNLSHAT"] = pnlshat
+    intermediates["PSHMAX"] = pshmax
+    intermediates["SHATVDF"] = shatvdf
+    intermediates["VLSHAT"] = float(vlshat)
+    intermediates["VLSHATMAX"] = float(vlshatmax)
+    intermediates["VHSHAT"] = float(vhshat)
+    intermediates["VHSHATMAX"] = float(vhshatmax)
+
+    # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
+    # VITRU and VSCRIT only feed the dispatch's VSCHKFLG marker logic. For our
+    # happy path we approximate them: VITRU = VLTRU (treat impact as effective)
+    # and VSCRIT only matters for British Cardonald projectiles (rare).
+    vitru = vltru
+    vscrit = 0   # Cardonald-projectile-only; safe default for non-Cardonald.
+    obcrit = -1.0 if proj.bend != 1 else abs(proj.critagl)
+
+    dispatch = dispatch_shat0(
+        vltru=vltru, vlnd=vlnd, vhtru=vhtru, vhnd=vhnd,
+        vlshat=vlshat, vlshatmax=vlshatmax,
+        vhshat=vhshat, vhshatmax=vhshatmax,
+        obliquity_deg=inputs.obliquity_deg,
+        proj=proj,
+        vs_fps=inputs.striking_velocity_fps,
+        vitru=vitru, vscrit=vscrit, obcrit=obcrit,
+    )
+    vlmt_nbl = float(dispatch.vlmt)
+    vhol_hbl = float(dispatch.vhol)
+    intermediates["VLMT"] = vlmt_nbl
+    intermediates["VHOL"] = vhol_hbl
+    intermediates["VLDAM"] = float(dispatch.vldam)
+    intermediates["VHDAM"] = float(dispatch.vhdam)
+
+    if vlmt_nbl != vltru:
+        audit.append(
+            f"Dispatch lid fired: VLMT={vlmt_nbl:.0f} (was VLTRU={vltru})"
+        )
+    if vhol_hbl != vhtru:
+        audit.append(
+            f"Dispatch lid fired: VHOL={vhol_hbl:.0f} (was VHTRU={vhtru})"
+        )
 
     audit.append(f"FINAL: NBL (VLMT)={vlmt_nbl:.0f} fps, HBL (VHOL)={vhol_hbl:.0f} fps")
 
