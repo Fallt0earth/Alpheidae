@@ -1,0 +1,223 @@
+"""Capture FACEHD80.EXE outputs via DOSBox-Staging for FACEHARD parity tests.
+
+Drives Okun's original FACEHD80.EXE with scripted inputs and parses N1/N4
+(NBL with/without damage) and H1/H4 (HBL with/without damage) values.
+
+Run manually:
+    .venv/Scripts/python.exe tests/dosbox/capture_facehard.py
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DOSBOX_EXE = Path(r"C:\Users\dstok\AppData\Local\Programs\DOSBox Staging\dosbox.exe")
+FH_EXE = REPO_ROOT / "Docs" / "facehard" / "FACEHD80.EXE"
+BRUN45_EXE = REPO_ROOT / "Docs" / "facehard" / "BRUN45.EXE"
+FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "facehard"
+FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@dataclasses.dataclass(frozen=True)
+class FHCase:
+    """One FACEHD80 scenario."""
+
+    name: str
+    plate_thickness_in: float
+    armor_index: int          # 1-25 per ARMORINFO
+    nation_index: int         # 1-8
+    projectile_index: int     # per-nation projectile index
+    diameter_in: float
+    weight_lb: float
+    body_weight_lb: float     # WB; constraint: WT/2 <= WB <= WT
+    striking_velocity_fps: int
+    obliquity_deg: int
+
+
+# Diverse FACEHARD cases. Each must:
+#   - Use only "happy path" parameters (no AP cap removal, no curved plate, no backing)
+#   - Avoid shatter regime (we'll capture those separately later)
+#   - Stay below OB=70° (above which unshattered penetration is impossible)
+CASES: list[FHCase] = [
+    # 1. Iowa AP Mk 8 vs WWII Class A — the validated reference case
+    FHCase("iowa_ap8_wwiicla_12in_0deg", 12.0, 20, 1, 20, 16.0, 2700.0, 2000.0, 2000, 0),
+    FHCase("iowa_ap8_wwiicla_12in_15deg", 12.0, 20, 1, 20, 16.0, 2700.0, 2000.0, 2000, 15),
+    FHCase("iowa_ap8_wwiicla_12in_30deg", 12.0, 20, 1, 20, 16.0, 2700.0, 2000.0, 2000, 30),
+    FHCase("iowa_ap8_wwiicla_12in_45deg", 12.0, 20, 1, 20, 16.0, 2700.0, 2000.0, 2000, 45),
+    FHCase("iowa_ap8_wwiicla_12in_60deg", 12.0, 20, 1, 20, 16.0, 2700.0, 2000.0, 2000, 60),
+    # 2. Iowa AP Mk 8 vs WWII Class A improved (1944+) — armor 21
+    FHCase("iowa_ap8_wwiicla2_14in_0deg", 14.0, 21, 1, 20, 16.0, 2700.0, 2000.0, 2000, 0),
+    FHCase("iowa_ap8_wwiicla2_14in_30deg", 14.0, 21, 1, 20, 16.0, 2700.0, 2000.0, 2000, 30),
+    # 3. Bismarck 38cm vs KCNA2 (armor 10, DE proj 15)
+    FHCase("bismarck_38cm_kcna2_14in_0deg", 14.0, 10, 3, 15, 14.96, 1764.0, 1300.0, 2200, 0),
+    FHCase("bismarck_38cm_kcna2_14in_30deg", 14.0, 10, 3, 15, 14.96, 1764.0, 1300.0, 2200, 30),
+    FHCase("bismarck_38cm_kcna2_14in_45deg", 14.0, 10, 3, 15, 14.96, 1764.0, 1300.0, 2200, 45),
+    # 4. Scharnhorst 28.3cm vs KCNA2
+    FHCase("scharnhorst_283cm_kcna2_10in_0deg", 10.0, 10, 3, 14, 11.14, 727.5, 540.0, 2400, 0),
+    FHCase("scharnhorst_283cm_kcna2_10in_30deg", 10.0, 10, 3, 14, 11.14, 727.5, 540.0, 2400, 30),
+    # 5. KGV 14" APC vs British CA
+    FHCase("kgv_14in_ca_12in_0deg", 12.0, 14, 2, 16, 14.0, 1590.0, 1180.0, 2000, 0),
+    FHCase("kgv_14in_ca_12in_30deg", 12.0, 14, 2, 16, 14.0, 1590.0, 1180.0, 2000, 30),
+    # 6. Yamato 46cm Type 91 (capped) vs VH (Vickers Hardened, armor 16, JP proj 9)
+    FHCase("yamato_46cm_vh_16in_0deg", 16.0, 16, 6, 9, 18.07, 3219.0, 2400.0, 2000, 0),
+    FHCase("yamato_46cm_vh_16in_30deg", 16.0, 16, 6, 9, 18.07, 3219.0, 2400.0, 2000, 30),
+    # 7. Italian 381 mm Granata Perforante vs Terni (armor 15, IT proj 12)
+    FHCase("littorio_381mm_terni_12in_0deg", 12.0, 15, 5, 12, 15.0, 1950.0, 1450.0, 2300, 0),
+    FHCase("littorio_381mm_terni_12in_30deg", 12.0, 15, 5, 12, 15.0, 1950.0, 1450.0, 2300, 30),
+    # 8. Richelieu 380mm vs French (armor 25, FR proj 8 = French 1940 APC)
+    FHCase("richelieu_380mm_french_12in_0deg", 12.0, 25, 4, 8, 14.96, 1949.0, 1450.0, 2200, 0),
+    FHCase("richelieu_380mm_french_12in_30deg", 12.0, 25, 4, 8, 14.96, 1949.0, 1450.0, 2200, 30),
+    # 9. WWI 30.5cm L/3,4 (DE proj 8 lumps in 30.5) vs KCAA1911 (BADEN-era, armor 8)
+    FHCase("wwi_305cm_kcaa1911_8in_0deg", 8.0, 8, 3, 8, 12.0, 893.0, 660.0, 2700, 0),
+    # 10. Russian 12"/52 vs AHKC (Witkowitz, armor 11) — RU proj 6 (tough-capped)
+    FHCase("russian_12in_ahkc_8in_20deg", 8.0, 11, 8, 6, 12.0, 1038.0, 770.0, 1700, 20),
+]
+
+
+def build_input_script(case: FHCase) -> bytes:
+    """Build CRLF-terminated input for one FACEHD80 run.
+
+    Required prompt sequence (after consuming the welcome answer):
+      1. "Show DEFINITIONS..." → N
+      2. plate_thickness                  (TA)
+      3. armor selection                  (1-25)
+      4. "modify armor parameters?"       → N
+      5. "strongly curved?"               → N
+      6. "backing material?"              → N
+      7. nation selection                 (1-8)
+      8. projectile selection             (per-nation index)
+      9. projectile diameter              (D)
+     10. projectile total weight          (WT)
+     11. projectile body weight           (WB)
+     12. "AP Cap removed?"                → N
+     13. "Windscreen removed?"            → N
+     14. striking velocity                (VS)
+     15. obliquity                        (OB)
+     16. "DISPLAY CALCULATED... LIMITS?"  → Y  (so we can parse N1/N4/H1/H4)
+     17. "ANOTHER RUN?"                   → N
+    """
+    lines = [
+        "N",                                     # definitions screen
+        f"{case.plate_thickness_in}",
+        f"{case.armor_index}",
+        "N", "N", "N",                           # modify, curved, backing
+        f"{case.nation_index}",
+        f"{case.projectile_index}",
+        f"{case.diameter_in}",
+        f"{case.weight_lb}",
+        f"{case.body_weight_lb}",
+        "N", "N",                                # cap removed, windscreen removed
+        f"{case.striking_velocity_fps}",
+        f"{case.obliquity_deg}",
+        "Y",                                     # display BL?
+        "N",                                     # another run?
+    ]
+    return ("\r\n".join(lines) + "\r\n").encode("ascii")
+
+
+def build_dosbox_conf(work_dir: Path) -> str:
+    return f"""[sdl]
+fullscreen = false
+output = texture
+windowresolution = 1024x768
+
+[render]
+aspect = false
+
+[cpu]
+core = auto
+
+[autoexec]
+mount C "{work_dir}"
+mount D "{work_dir}"
+C:
+FACEHD80.EXE < D:\\INPUT.TXT > D:\\OUTPUT.TXT
+exit
+"""
+
+
+# Patterns for parsing FACEHD80 output limits block
+_N1_RE = re.compile(r"N1>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+_N4_RE = re.compile(r"N4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+_H1_RE = re.compile(r"H1>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+_H4_RE = re.compile(r"H4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+
+
+def run_case(case: FHCase) -> dict:
+    with tempfile.TemporaryDirectory(prefix="fhcap_") as tmp:
+        work = Path(tmp)
+        shutil.copy(FH_EXE, work / "FACEHD80.EXE")
+        shutil.copy(BRUN45_EXE, work / "BRUN45.EXE")
+        (work / "INPUT.TXT").write_bytes(build_input_script(case))
+        (work / "dosbox.conf").write_text(build_dosbox_conf(work))
+
+        result = subprocess.run(
+            [str(DOSBOX_EXE), "-conf", str(work / "dosbox.conf"), "-exit"],
+            capture_output=True,
+            timeout=120,
+            check=False,
+        )
+
+        out_path = work / "OUTPUT.TXT"
+        if not out_path.exists():
+            raise RuntimeError(
+                f"DOSBox produced no OUTPUT.TXT for {case.name!r}; "
+                f"stderr tail:\n{result.stderr.decode(errors='replace')[-300:]}"
+            )
+        text = out_path.read_text(encoding="ascii", errors="replace")
+
+    n1 = _N1_RE.search(text)
+    n4 = _N4_RE.search(text)
+    h1 = _H1_RE.search(text)
+    h4 = _H4_RE.search(text)
+    if not (n1 and n4 and h1 and h4):
+        raise RuntimeError(
+            f"Could not parse N1/N4/H1/H4 from output for case {case.name!r}.\n"
+            f"Last 500 chars:\n{text[-500:]}"
+        )
+
+    return {
+        "name": case.name,
+        "inputs": dataclasses.asdict(case),
+        "expected_n1_nbl_with_damage_fps": int(n1.group(1)),
+        "expected_n4_nbl_undamaged_fps": int(n4.group(1)),
+        "expected_h1_hbl_with_damage_fps": int(h1.group(1)),
+        "expected_h4_hbl_undamaged_fps": int(h4.group(1)),
+        "raw_output_tail": text[-2000:],
+    }
+
+
+def main() -> None:
+    if not all(p.exists() for p in (DOSBOX_EXE, FH_EXE, BRUN45_EXE)):
+        raise SystemExit("Missing DOSBox / FACEHD80 / BRUN45 binaries")
+    print(f"Capturing {len(CASES)} FACEHARD fixtures via DOSBox-Staging...")
+
+    summary = []
+    for i, case in enumerate(CASES, 1):
+        print(f"  [{i:2d}/{len(CASES)}] {case.name:40s} ", end="", flush=True)
+        try:
+            result = run_case(case)
+        except Exception as e:
+            print(f"FAILED: {e}")
+            continue
+        out_file = FIXTURES_DIR / f"{case.name}.json"
+        out_file.write_text(json.dumps(result, indent=2))
+        print(
+            f"N4={result['expected_n4_nbl_undamaged_fps']:4d} "
+            f"H4={result['expected_h4_hbl_undamaged_fps']:4d} fps"
+        )
+        summary.append(result)
+
+    print(f"\nCaptured {len(summary)} / {len(CASES)} fixtures.")
+    print(f"Fixtures saved to: {FIXTURES_DIR}")
+
+
+if __name__ == "__main__":
+    main()

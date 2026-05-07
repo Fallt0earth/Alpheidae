@@ -1,0 +1,368 @@
+"""FACEHARD spike: validate the leaf subroutine ports.
+
+Scope:
+  - ARMORINFO  (FH80SBM1.BAS:555-631) — 25-armor parameter table
+  - SCALEFACTOR (FH80SBM1.BAS:1202-1240) — SC = AZ·D^BZ + CZ branched on UB
+  - OBMULT     (FH80SBM1.BAS:1030-1048) — M[]/MS[] table init
+  - SETOBMULT  (FH80SBM1.BAS:1290-1347) — 3-point quadratic interpolation
+
+The full ±1 ft/s end-to-end NBL parity vs FACEHD80.EXE is gated on the full
+port (which builds on these leaves). The spike succeeds if the four leaf
+modules reproduce BAS values exactly at every grid point and behave correctly
+at boundary conditions.
+"""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from navpen.calc.facehard.armor_info import (
+    ARMOR_TABLE,
+    FH80ArmorIndex,
+    get_armor_params,
+    harvey_q_modifier,
+    harvey_thnchl_for_ub,
+    kcaa_1911_q_for_thickness,
+)
+from navpen.calc.facehard.scaling import _select_scaling_constants, scale_factor
+from navpen.calc.obliquity.fh80_table import (
+    M_TABLE,
+    MS_TABLE,
+    Fh80TableModel,
+    _interp_mo,
+    _interp_ms,
+)
+
+
+# ----- ARMORINFO --------------------------------------------------------------
+
+
+def test_armor_table_has_all_25_entries() -> None:
+    assert len(ARMOR_TABLE) == 25
+    for idx in FH80ArmorIndex:
+        assert idx in ARMOR_TABLE
+
+
+def test_compound_armor_matches_bas_line_585() -> None:
+    """COMPOUND: UB=70, Q=0.575, QDAM=0.45, CMPND=1 (BAS:585)."""
+    p = get_armor_params(FH80ArmorIndex.COMPOUND)
+    assert p.q == 0.575
+    assert p.qdam == 0.45
+    assert p.ub == 70.0
+    assert p.cmpnd == 1
+    assert p.softshat == 0  # default
+    assert p.thkthn == 0  # default
+
+
+def test_kcna_2_matches_bas_line_606() -> None:
+    """KCNA2: UB=59, Q=0.96, AVE1930 → SOFTSHAT=1, THKTHN=1, QDAM=Q."""
+    p = get_armor_params(FH80ArmorIndex.KCNA_2)
+    assert p.q == 0.96
+    assert p.qdam == 0.96
+    assert p.ub == 59.0
+    assert p.softshat == 1
+    assert p.thkthn == 1
+    assert p.cmpnd == 0
+    assert p.thnchl == 0
+
+
+def test_wwii_cla2_matches_bas_line_620() -> None:
+    """WWII Class A improved 1944: Q=1.025, UB=45, AVE1930."""
+    p = get_armor_params(FH80ArmorIndex.WWII_CLA2)
+    assert p.q == 1.025
+    assert p.ub == 45.0
+    assert p.softshat == 1
+    assert p.thkthn == 1
+
+
+def test_vh_matches_bas_line_615() -> None:
+    """Japanese VH: Q=0.839, defaults elsewhere (no AVE1930)."""
+    p = get_armor_params(FH80ArmorIndex.VH)
+    assert p.q == 0.839
+    assert p.softshat == 0  # CRITICAL — VH did NOT get the SOFTSHAT=1 promotion
+    assert p.thkthn == 0
+    assert p.ub == 65.0  # default
+
+
+def test_mnc_matches_bas_line_616() -> None:
+    """Midvale Non-Cemented: UB=18, Q=0.881, CARTWL=1, SOFTSHAT=1."""
+    p = get_armor_params(FH80ArmorIndex.MNC)
+    assert p.q == 0.881
+    assert p.ub == 18.0
+    assert p.cartwl == 1
+    assert p.softshat == 1
+
+
+def test_gruson_needs_facecalc_flag_set() -> None:
+    """Gruson, Harvey-MS, Harvey-NiS, Terni all need FACECALC for UB."""
+    for idx in (
+        FH80ArmorIndex.GRUSON,
+        FH80ArmorIndex.HARVEY_MS,
+        FH80ArmorIndex.HARVEY_NIS,
+        FH80ArmorIndex.TERNI,
+    ):
+        assert get_armor_params(idx).needs_facecalc, f"{idx.name} should need FACECALC"
+
+
+def test_default_armor_uses_bas_defaults() -> None:
+    """AVE_1930 (the catch-all) inherits Q=1.0 default and gets AVE1930 promotion."""
+    p = get_armor_params(FH80ArmorIndex.AVE_1930)
+    assert p.q == 1.0  # default
+    assert p.ub == 65.0  # default
+    assert p.softshat == 1  # AVE1930 promotion
+    assert p.thkthn == 1  # AVE1930 promotion
+
+
+def test_kcaa1911_q_thickness_dependent() -> None:
+    """KCAA1911: Q=0.877 if TA<8.11; else 0.828 (BAS:603)."""
+    assert kcaa_1911_q_for_thickness(8.0) == 0.877
+    assert kcaa_1911_q_for_thickness(8.10) == 0.877
+    assert kcaa_1911_q_for_thickness(8.11) == 0.828
+    assert kcaa_1911_q_for_thickness(20.0) == 0.828
+
+
+def test_harvey_q_modifier_thin_vs_thick() -> None:
+    """Harvey Q modifier should give different results above/below TA=8 threshold."""
+    mod_5in = harvey_q_modifier(5.0)
+    mod_10in = harvey_q_modifier(10.0)
+    # Thin uses extra factor (-0.035·TA + 1.28) so values differ
+    assert mod_5in != mod_10in
+    # Both should be in a sane range (0.5–1.5)
+    assert 0.5 < mod_5in < 1.5
+    assert 0.5 < mod_10in < 1.5
+
+
+def test_harvey_q_modifier_clamps_at_20in() -> None:
+    """THARVEYMAX = min(TA, 20) per BAS line 575."""
+    mod_20 = harvey_q_modifier(20.0)
+    mod_30 = harvey_q_modifier(30.0)
+    assert math.isclose(mod_20, mod_30, rel_tol=1e-9)
+
+
+def test_harvey_thnchl_threshold() -> None:
+    """Harvey THNCHL = 1 if UB > 75 else 0 (BAS:590, 596)."""
+    assert harvey_thnchl_for_ub(70.0) == 0
+    assert harvey_thnchl_for_ub(75.0) == 0
+    assert harvey_thnchl_for_ub(75.001) == 1
+    assert harvey_thnchl_for_ub(95.0) == 1
+
+
+# ----- SCALEFACTOR ------------------------------------------------------------
+
+
+def test_scale_factor_branches_match_bas() -> None:
+    """Each UB threshold selects the documented (AZ, BZ, CZ) tuple."""
+    assert _select_scaling_constants(95.0) == (0.0, 1.0, 79.0)
+    assert _select_scaling_constants(80.0) == (6.65e-7, 5.35, 78.5)
+    assert _select_scaling_constants(70.0) == (0.00037, 3.23, 77.8)
+    assert _select_scaling_constants(65.0) == (0.003, 2.75, 77.7)
+    assert _select_scaling_constants(59.0) == (0.03, 2.1, 77.0)
+    assert _select_scaling_constants(45.0) == (1.0, 1.25, 67.0)
+    assert _select_scaling_constants(20.0) == (10.57, 0.80625, 17.26)
+
+
+def test_scale_factor_at_ub_boundary_endpoints_match_bas() -> None:
+    """Boundary check: BAS uses strict > comparison, so UB=75 → 67.5-bucket etc."""
+    assert _select_scaling_constants(75.0) == (0.00037, 3.23, 77.8)
+    assert _select_scaling_constants(67.5) == (0.003, 2.75, 77.7)
+
+
+def test_scale_factor_kc_n_a_at_d_15in() -> None:
+    """German KC n/A path: UB=59 → AZ=0.03, BZ=2.1, CZ=77.0.
+    For D=14.96", SC = 0.03 · 14.96^2.1 + 77.0.
+    """
+    sc = scale_factor(diameter_in=14.96, back_layer_pct=59.0, is_harvey=False)
+    expected = 0.03 * (14.96 ** 2.1) + 77.0
+    assert math.isclose(sc, expected, rel_tol=1e-9)
+
+
+def test_scale_factor_harvey_modifier_applied() -> None:
+    """Harvey adjustment increases SC slightly (positive SCMOD for D>~5")."""
+    sc_no_harvey = scale_factor(diameter_in=12.0, back_layer_pct=85.0, is_harvey=False)
+    sc_harvey = scale_factor(diameter_in=12.0, back_layer_pct=85.0, is_harvey=True)
+    scmod = 0.00027694 * (12.0 ** 2.0291) - 0.0396135
+    assert math.isclose(sc_harvey, sc_no_harvey * (1.0 + scmod), rel_tol=1e-9)
+
+
+# ----- OBMULT (table init) ----------------------------------------------------
+
+
+def test_m_table_matches_bas_byte_for_byte() -> None:
+    """M[0..15] from FH80SBM1.BAS:1035-1037."""
+    expected = (
+        1.000, 1.045, 1.090, 1.135, 1.180,
+        1.235, 1.310, 1.400, 1.530, 1.695,
+        1.900, 2.300, 3.200, 4.900, 8.000, 15.000,
+    )
+    assert M_TABLE == expected
+
+
+def test_ms_table_matches_bas_byte_for_byte() -> None:
+    """MS[0..17] from FH80SBM1.BAS:1042-1045."""
+    expected = (
+        1.0000, 1.0020, 1.0078, 1.0176, 1.0314,
+        1.0495, 1.0722, 1.0994, 1.1317, 1.1672,
+        1.2018, 1.2377, 1.2782, 1.3236, 1.3715,
+        1.4290, 1.5100, 1.6036,
+    )
+    assert MS_TABLE == expected
+
+
+# ----- SETOBMULT --------------------------------------------------------------
+
+
+def test_mo_at_zero_obliquity_is_unity() -> None:
+    """OB=0 → MO = M[0] = 1.0 exactly."""
+    audit: list[str] = []
+    assert _interp_mo(0.0, audit) == 1.0
+
+
+def test_mo_at_grid_point_5deg_returns_table_value() -> None:
+    """OB=5° → MO = M[1] = 1.045 (no interpolation contribution at grid point)."""
+    audit: list[str] = []
+    assert math.isclose(_interp_mo(5.0, audit), 1.045, rel_tol=1e-9)
+
+
+def test_mo_at_grid_point_60deg() -> None:
+    """OB=60° → MO = M[12] = 3.200 (linear regime starts here per BAS:1300)."""
+    audit: list[str] = []
+    assert math.isclose(_interp_mo(60.0, audit), 3.200, rel_tol=1e-9)
+
+
+def test_mo_quadratic_interpolation_below_60deg() -> None:
+    """At OB=2.5° (mid 0°-5° bin), 3-point quadratic gives a specific value.
+    M[0]=1.0, M[1]=1.045, M[2]=1.09. INT1=0, INT2=0.5, POINT5=0.5.
+    MO = 1.0 + 0.5·(1.045-1.0) + 0.5·0.5·(0.5-1)·(1.09 - 2·1.045 + 1.0)
+       = 1.0 + 0.0225 + 0.5·0.5·(-0.5)·0
+       = 1.0225 (the second-difference term is zero here)
+    """
+    audit: list[str] = []
+    mo = _interp_mo(2.5, audit)
+    assert math.isclose(mo, 1.0225, rel_tol=1e-9)
+
+
+def test_mo_quadratic_interpolation_at_42_5_deg() -> None:
+    """At OB=42.5° (between M[8]=1.530 and M[9]=1.695), exercise full quadratic.
+
+    INT1=8, INT2=0.5, POINT5=0.5.
+    M[8]=1.53, M[9]=1.695, M[10]=1.9.
+    MO = 1.53 + 0.5·(1.695-1.53) + 0.5·0.5·(0.5-1)·(1.9 - 2·1.695 + 1.53)
+       = 1.53 + 0.0825 + 0.5·0.5·(-0.5)·0.04
+       = 1.6125 - 0.005 = 1.6075
+    """
+    audit: list[str] = []
+    mo = _interp_mo(42.5, audit)
+    assert math.isclose(mo, 1.6075, rel_tol=1e-9)
+
+
+def test_mo_linear_above_60deg() -> None:
+    """Above OB=60° BAS uses linear interp (POINT5=0). At 65°: M[13]=4.9.
+    At 62.5°: M[12]=3.2, M[13]=4.9. INT1=12, INT2=0.5, POINT5=0.
+    MO = 3.2 + 0.5·(4.9 - 3.2) = 3.2 + 0.85 = 4.05."""
+    audit: list[str] = []
+    mo = _interp_mo(62.5, audit)
+    assert math.isclose(mo, 4.05, rel_tol=1e-9)
+
+
+def test_mo_at_70deg_is_hardcoded_8() -> None:
+    """OB=70° → MO=8.0 (BAS:1303-1304)."""
+    audit: list[str] = []
+    assert _interp_mo(70.0, audit) == 8.0
+
+
+def test_mo_above_70deg_kills_penetration() -> None:
+    """OB > 70° → MO=100.0, ensuring no penetration in the unshattered regime."""
+    audit: list[str] = []
+    assert _interp_mo(70.5, audit) == 100.0
+    assert _interp_mo(80.0, audit) == 100.0
+
+
+def test_ms_at_zero_obliquity_is_unity() -> None:
+    assert math.isclose(_interp_ms(0.0), 1.0, rel_tol=1e-9)
+
+
+def test_ms_at_grid_point_45deg() -> None:
+    """At OB=45°: MS[9]=1.1672."""
+    assert math.isclose(_interp_ms(45.0), 1.1672, rel_tol=1e-9)
+
+
+# ----- Fh80TableModel (the strategy) -------------------------------------------
+
+
+def test_strategy_returns_unshattered_and_shattered() -> None:
+    """Confirm strategy interface: MO + MSHAT + audit list."""
+    model = Fh80TableModel()
+    out = model.multiplier(
+        ob_deg=30.0,
+        plate_thickness_caliber=0.5,
+        thin_threshold_caliber=0.35,
+        truthin_caliber=0.10,
+    )
+    assert out.mo > 1.0  # unshattered should grow with obliquity
+    assert out.mshat > 1.0
+    assert isinstance(out.audit, list)
+    assert len(out.audit) > 0
+
+
+def test_strategy_thick_plate_kills_shatter_above_75deg() -> None:
+    """Thick plate (TPCAL >= THIN), OB > 75° → MSHAT=100."""
+    model = Fh80TableModel()
+    out = model.multiplier(
+        ob_deg=78.0,
+        plate_thickness_caliber=1.0,
+        thin_threshold_caliber=0.5,
+        truthin_caliber=0.1,
+    )
+    assert out.mshat == 100.0
+
+
+def test_strategy_thin_plate_step_down_lower_mid() -> None:
+    """Lower-mid step (BAS:1331): TPCAL ≤ TRUTHIN+0.05.
+    MSHAT = MSHATTHIN + 0.300·|MSHATTHK - MSHATTHIN|
+    """
+    model = Fh80TableModel()
+    out = model.multiplier(
+        ob_deg=50.0,
+        plate_thickness_caliber=0.12,    # > TRUTHIN(0.10) but ≤ TRUTHIN+0.05
+        thin_threshold_caliber=0.35,
+        truthin_caliber=0.10,
+    )
+    # Verify the step-down formula was applied
+    assert any("lower-mid" in note for note in out.audit)
+
+
+def test_strategy_thin_plate_below_truthin() -> None:
+    """TPCAL ≤ TRUTHIN: MSHAT = MSHATTHIN directly."""
+    model = Fh80TableModel()
+    out = model.multiplier(
+        ob_deg=50.0,
+        plate_thickness_caliber=0.05,  # well below TRUTHIN
+        thin_threshold_caliber=0.35,
+        truthin_caliber=0.10,
+    )
+    expected = _interp_ms(50.0)
+    assert math.isclose(out.mshat, expected, rel_tol=1e-9)
+
+
+def test_strategy_mshatthk_secant_formula() -> None:
+    """Thick plate at OB=30°: MSHAT = 1/cos(1.061·30°·π/180)."""
+    model = Fh80TableModel()
+    out = model.multiplier(
+        ob_deg=30.0,
+        plate_thickness_caliber=1.0,
+        thin_threshold_caliber=0.5,
+        truthin_caliber=0.1,
+    )
+    expected_mshatthk = 1.0 / math.cos(1.061 * math.radians(30.0))
+    assert math.isclose(out.mshat, expected_mshatthk, rel_tol=1e-9)
+
+
+# ----- DOSBox parity placeholder ----------------------------------------------
+
+
+@pytest.mark.skip(reason="Awaiting full FACEHARD port to drive end-to-end NBL parity tests.")
+def test_facehard_end_to_end_parity_vs_exe() -> None:
+    """Will be unblocked after the full FACEHARD port lands."""
+    raise NotImplementedError

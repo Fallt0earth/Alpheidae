@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "navpen"
+version = "0.1.0"
+description = "Naval armor penetration simulator (1905-1945) for academic historians"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Naval Penetration project" },
+]
+dependencies = [
+    "PySide6>=6.6,<7",
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "PyYAML>=6.0,<7",
+    "pydantic>=2.5,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-qt>=4.4,<5",
+    "ruff>=0.5,<1",
+    "pyinstaller>=6.5,<7",
+]
+
+[project.scripts]
+navpen = "navpen.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+navpen = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "regression: published-data regression tests; gate for kernel changes",
+    "facehard_parity: parity vs FACEHD80.EXE captured outputs (±1 ft/s gate)",
+    "gui: requires Qt (offscreen platform OK)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]

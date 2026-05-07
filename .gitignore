@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+tests/dosbox/m79apclc/work/
+tests/dosbox/m79apclc/INPUT.TXT
+tests/dosbox/m79apclc/OUTPUT.TXT
+tests/dosbox/facehard/work/
+tests/dosbox/facehard/INPUT.TXT
+tests/dosbox/facehard/OUTPUT.TXT
