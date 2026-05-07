@@ -1,0 +1,20 @@
+{
+  "name": "bismarck_38cm_wwiicla_14in_30deg",
+  "inputs": {
+    "name": "bismarck_38cm_wwiicla_14in_30deg",
+    "plate_thickness_in": 14.0,
+    "armor_index": 20,
+    "nation_index": 3,
+    "projectile_index": 15,
+    "diameter_in": 14.96,
+    "weight_lb": 1764.0,
+    "body_weight_lb": 1300.0,
+    "striking_velocity_fps": 2200,
+    "obliquity_deg": 30
+  },
+  "expected_n1_nbl_with_damage_fps": 1627,
+  "expected_n4_nbl_undamaged_fps": 1557,
+  "expected_h1_hbl_with_damage_fps": 1594,
+  "expected_h4_hbl_undamaged_fps": 1525,
+  "raw_output_tail": "ion = 3 & Type = 15 \nProjectile Striking Velocity    = 2200 ft/sec\nAngles, degrees:  Obliquity     = 30 & Exit = 25.3 \nAll projectile nose coverings intact and in place on impact.\nProjectile Weights, pounds: Original= 1764 *Impact= 1764 *Body= 1300 \nProjectile is almost always moving nose-first with little or no wobble.\nPlug Weights, pounds: Normal = 873.3 & Delta = 92.6 \nNormal Plug Velocity = 1062 ft/sec\nProj Remaining Velocity: Entire Projectile & Delta Plug = 1122 ft/sec\nDISPLAY CALCULATED HOLING, NAVY, AND EFFECTIVE BALLISTIC LIMITS? (Y/N) Y\n            CALCULATED HOLING, NAVY, AND EFFECTIVE BALLISTIC LIMITS\n BL USED FOR PENETRATION MARKED BY '-!-'/BL USED FOR POST-IMPACT LOGIC BY '-#-'\nN1> Navy BL w/o shatter, but all other damage & given AP cap = 1627 ft/sec -!-\nN2> Navy BL w/  shatter  and all other damage & given AP cap = 2089 ft/sec \n(Worst (maximum) NBL at low OB; replaces N1 when OB <= 45 deg and N2 < N1)\nN3> Navy BL w/  shatter, but no  other damage & given AP cap = 2068 ft/sec \n(Replaces N2 (& N1/N4 if N2 does) @ NBL or VS if no    shatter-changing damage)\nN4> Navy BL if unshattered/undeformed body and given AP cap  = 1557 ft/sec -#-\n(Best (minimum) NBL; replaces N1 @ NBL or VS if no penetration-changing damage)\nH1> Holing BL without shatter using given AP cap             = 1594 ft/sec -!-\n(Unshattered HBL if < H2 and non-shatter damage reduces penetration @ HBL)\n(Includes Japanese uncapped Type 91 AP projectile w/cap head in place)\nH2> Holing BL with shatter (AP cap, if any, did not work)    = 2047 ft/sec \n(Replaces H1 if H2 <= H1 (smaller hole) or other damage adds to shatter @ HBL)\nH3> Holing BL with shatter, but no other kind of damage      = 2026 ft/sec \n(Best high-OB HBL; replaces H2 @ HBL or VS if no     shatter-changing damage)\nH4> Holing BL if unshattered/undeformed body & given AP cap  = 1525 ft/sec -#-\n(Best low -OB HBL; replaces H1 @ HBL or VS if no penetration-changing damage)\n'Effective' Ballistic Limit = 1746 ft/sec\nANOTHER RUN? (Y/N) N\n"
+}

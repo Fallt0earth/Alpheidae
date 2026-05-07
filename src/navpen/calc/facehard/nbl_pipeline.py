@@ -294,10 +294,20 @@ def modify_vdf_basic(
     plate_thickness_in: float,
     proj: FH80Projectile,
     armor: FH80ArmorParams,
+    *,
+    vltruwk: float | None = None,
+    vltru_rounded_for_swap: int | None = None,
 ) -> tuple[float, float]:
-    """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (covers Harvey, BEND=1, and
-    standard AP paths). The damage-state dispatch at FH80MAIN.BAS:1000+ is NOT
-    covered here — that's a separate piece (high-OB shatter regime).
+    """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (covers Harvey, BEND=1,
+    standard AP, and PLIM<0.85 weak-projectile paths).
+
+    `vltruwk` and `vltru_rounded_for_swap` enable the FH80SBM2.BAS:543-546
+    PLIM<0.85 swap (weak projectiles always use shattered-OB-curve NBL for
+    HBL even in the unshattered branch). Pass these when the caller has
+    already computed VLTRUWK = (MSHAT/MO)^VXP · VLTRU at the unrounded VLTRU.
+
+    The damage-state dispatch at FH80MAIN.BAS:1000+ is NOT covered here —
+    that's a separate piece (high-OB shatter regime).
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
 
@@ -328,6 +338,15 @@ def modify_vdf_basic(
         # Weak-bodied projectile, BRAIK>0 and LTCASE!=2 (BAS:528-536)
         vhtru = (1.0 - VDFBRK) * vltru
         vhnd = (1.0 - VDFBRK) * vlnd
+
+    # PLIM<0.85 weak-projectile HBL adjustment (FH80SBM2.BAS:543-546).
+    # The BAS uses *rounded* VLTRU for the denominator, *unrounded* VLTRUWK
+    # for the numerator — the slight asymmetry can shift VHTRU by ~1 fps.
+    if proj.plim < 0.85 and vltruwk is not None and vltru_rounded_for_swap:
+        ratio = vltruwk / vltru_rounded_for_swap
+        vhtru = vhtru * ratio
+        # VHND adjustment is NOT in the BAS — the swap only affects the damaged
+        # HBL (VHTRU), since the undamaged path uses shatter-OB-curve already.
 
     return math.floor(vhtru), math.floor(vhnd)
 
@@ -503,16 +522,42 @@ def compute_facehard_nbl_hbl(
     # --- 13. Master NBL formula (FH80MAIN.BAS:883) ---
     if penconst <= 0 or pnl <= 0 or polmod <= 0:
         raise ValueError("FACEHARD: zero/negative term in NBL denominator")
-    vltru = (teff * mo / (penconst * pnl * polmod)) ** VXP
+    vltru_unrounded = (teff * mo / (penconst * pnl * polmod)) ** VXP
 
     # VLND — undamaged-projectile NBL (FH80MAIN.BAS:844)
     vlnd = (teff * mo / (penconst * pnlpr)) ** VXP
     vlnd = math.floor(vlnd)
 
+    # PLIM<0.85 weak-projectile shatter-OB-curve NBL (FH80MAIN.BAS:887-901).
+    # Computed BEFORE VLTRU is rounded, since VLTRUWK uses unrounded VLTRU.
+    swapflg = 0
+    if proj.plim < 0.85 and mo > 0:
+        vltruwk = ((mshat / mo) ** VXP) * vltru_unrounded
+        # SWAPFLG: weak projectile breaks up like shatter even in unshattered
+        # damage cases — fires for non-AVE1930 armors or compound/thin-chill
+        # plates with low PPLUS bonuses (FH80MAIN.BAS:895).
+        if (
+            (armor.softshat != 1 and armor.cmpnd == 0 and armor.thnchl == 0)
+            or (armor.cmpnd == 1 and ppplus < 0.2)
+            or (armor.thnchl == 1 and ppplus < 0.1)
+        ):
+            swapflg = 1
+        intermediates["VLTRUWK"] = vltruwk
+        intermediates["SWAPFLG"] = float(swapflg)
+    else:
+        vltruwk = None
+
     # Round VLTRU to integer per BAS line 903
-    vltru = math.floor(vltru)
+    vltru = math.floor(vltru_unrounded)
     if abs(vltru - vlnd) <= 1:
         vltru = vlnd
+
+    # SWAPFLG=1: weak projectile uses VLTRUWK as VLTRU even in unshattered
+    # branch (FH80SBM2.BAS:545). Apply BEFORE storing VLTRU intermediate.
+    if swapflg == 1 and vltruwk is not None:
+        vltru = math.floor(vltruwk)
+        if abs(vltru - vlnd) <= 1:
+            vltru = vlnd
 
     intermediates["VLTRU"] = float(vltru)
     intermediates["VLND"] = float(vlnd)
@@ -521,6 +566,8 @@ def compute_facehard_nbl_hbl(
     vhtru, vhnd = modify_vdf_basic(
         vltru, vlnd, vdfstd, vdfbnd, armor_idx,
         inputs.plate_thickness_in, proj, armor,
+        vltruwk=vltruwk,
+        vltru_rounded_for_swap=vltru,
     )
     intermediates["VHTRU"] = float(vhtru)
     intermediates["VHND"] = float(vhnd)

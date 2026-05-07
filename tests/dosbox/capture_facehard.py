@@ -78,6 +78,48 @@ CASES: list[FHCase] = [
     FHCase("wwi_305cm_kcaa1911_8in_0deg", 8.0, 8, 3, 8, 12.0, 893.0, 660.0, 2700, 0),
     # 10. Russian 12"/52 vs AHKC (Witkowitz, armor 11) — RU proj 6 (tough-capped)
     FHCase("russian_12in_ahkc_8in_20deg", 8.0, 11, 8, 6, 12.0, 1038.0, 770.0, 1700, 20),
+
+    # ---- v1.2 batch — new gun/armor combinations (matches v1.1 YAML expansion) ----
+
+    # 11. Hood / QE 15"/42 Mk XVIIB APC (BR proj 16) vs British CA (armor 14)
+    FHCase("hood_15in_ca_12in_0deg", 12.0, 14, 2, 16, 15.0, 1938.0, 1450.0, 2200, 0),
+    FHCase("hood_15in_ca_12in_30deg", 12.0, 14, 2, 16, 15.0, 1938.0, 1450.0, 2200, 30),
+    FHCase("hood_15in_ca_12in_45deg", 12.0, 14, 2, 16, 15.0, 1938.0, 1450.0, 2200, 45),
+    # 12. Nelson 16"/45 Mk Ib (BR proj 15) vs British CA
+    FHCase("nelson_16in_ca_14in_0deg", 14.0, 14, 2, 15, 16.0, 2048.0, 1525.0, 2300, 0),
+    FHCase("nelson_16in_ca_14in_30deg", 14.0, 14, 2, 15, 16.0, 2048.0, 1525.0, 2300, 30),
+    # 13. Nagato 41cm Type 91 (JP proj 9) vs VH
+    FHCase("nagato_41cm_vh_14in_0deg", 14.0, 16, 6, 9, 16.14, 2205.0, 1635.0, 2200, 0),
+    FHCase("nagato_41cm_vh_14in_30deg", 14.0, 16, 6, 9, 16.14, 2205.0, 1635.0, 2200, 30),
+    # 14. Kongo 36cm Type 88 (JP proj 8) vs VH
+    FHCase("kongo_36cm_vh_10in_0deg", 10.0, 16, 6, 8, 14.0, 1485.0, 1115.0, 2200, 0),
+    FHCase("kongo_36cm_vh_10in_30deg", 10.0, 16, 6, 8, 14.0, 1485.0, 1115.0, 2200, 30),
+    # 15. Cross-nation: Iowa AP Mk 8 vs Yamato VH
+    FHCase("iowa_ap8_vh_16in_0deg", 16.0, 16, 1, 20, 16.0, 2700.0, 2000.0, 2000, 0),
+    FHCase("iowa_ap8_vh_16in_30deg", 16.0, 16, 1, 20, 16.0, 2700.0, 2000.0, 2000, 30),
+    # 16. Cross-nation: Yamato 46cm vs WWII Class A
+    FHCase("yamato_46cm_wwiicla_16in_0deg", 16.0, 20, 6, 9, 18.07, 3219.0, 2400.0, 2000, 0),
+    FHCase("yamato_46cm_wwiicla_16in_30deg", 16.0, 20, 6, 9, 18.07, 3219.0, 2400.0, 2000, 30),
+    # 17. Cross-nation: Bismarck 38cm vs WWII Class A
+    FHCase("bismarck_38cm_wwiicla_14in_30deg", 14.0, 20, 3, 15, 14.96, 1764.0, 1300.0, 2200, 30),
+    # 18. Cross-nation: KGV 14" vs KC n/A
+    FHCase("kgv_14in_kcna2_12in_30deg", 12.0, 10, 2, 16, 14.0, 1590.0, 1180.0, 2000, 30),
+    # 19. US 14"/50 Mk B (proj 17) vs WWII Class A
+    FHCase("us_14_50_mk16_wwiicla_10in_0deg", 10.0, 20, 1, 17, 14.0, 1500.0, 1125.0, 2300, 0),
+    FHCase("us_14_50_mk16_wwiicla_10in_30deg", 10.0, 20, 1, 17, 14.0, 1500.0, 1125.0, 2300, 30),
+    # 20. WWI matchup: US 14"/45 Mk 1 (proj 16) vs US Class A WWI (armor 19)
+    FHCase("us_14_45_wwicla_8in_0deg", 8.0, 19, 1, 16, 14.0, 1400.0, 1050.0, 2400, 0),
+    # 21. Bayern 38cm SK L/45 (DE proj 8, apcap=3 thin-cap) vs BR_WWI_KC (armor 12)
+    FHCase("bayern_38cm_brwwikc_12in_0deg", 12.0, 12, 3, 8, 14.96, 1653.0, 1250.0, 2300, 0),
+    FHCase("bayern_38cm_brwwikc_12in_30deg", 12.0, 12, 3, 8, 14.96, 1653.0, 1250.0, 2300, 30),
+    # 22. Tegetthoff 30.5cm K10 (AH proj 8, apcap=3, plim=0.83 < 0.85)
+    #     vs AHKC (armor 11) — exercises the weak-projectile VLTRUWK branch
+    FHCase("tegetthoff_305cm_ahkc_8in_30deg", 8.0, 11, 7, 8, 12.0, 992.0, 745.0, 2200, 30),
+    # 23. (Dropped) Dunkerque 330mm vs DE KCNA2 at 30° entered shatter regime;
+    #     FH80 doesn't print N1 in that regime, and our happy-path port doesn't
+    #     model it. Recapture as part of v1.3 shatter-regime work.
+    # 24. KGV high-OB stress test
+    FHCase("kgv_14in_ca_12in_45deg", 12.0, 14, 2, 16, 14.0, 1590.0, 1180.0, 2000, 45),
 ]
 
 
