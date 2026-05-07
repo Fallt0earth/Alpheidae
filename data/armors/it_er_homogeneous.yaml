@@ -1,0 +1,21 @@
+id: IT_ER_homogeneous
+nation: IT
+name: "Italian Elevata Resistenza (ER, WWII homogeneous)"
+type: homogeneous
+years: [1932, 1943]
+bhn: 220
+pct_elongation: 0.171
+pqf_m79apclc:
+  is_sourced: true
+  value: 0.98
+  uncertainty_low: 0.94
+  uncertainty_high: 1.00
+  _sources:
+    - source: "Okun, navweaps WWII Penetration Tables: 'Italian armor, quality 1.0 with 17.1% elongation'"
+      url: "http://navweaps.com/index_nathan/Penetration_index.php"
+_sources:
+  - source: "Reference Doc §3.3 (Italian Elevata Resistenza)"
+notes: |
+  Italian Ni-Cr-Mo homogeneous armor used for deck protection and structural
+  plate on Littorio-class. Lower elongation than US STS reflects a slightly
+  more brittle alloy, hence the slight PQF reduction below 1.00.

@@ -1,0 +1,28 @@
+id: BR_13_5in_45_Mk5
+nation: UK
+name: '13.5"/45 Mk V'
+caliber_mm: 343.0
+caliber_in: 13.5
+barrel_calibers: 45
+year_introduced: 1912
+ships: [Orion, King George V (1911), Centurion, Iron Duke, Marlborough, Benbow, Emperor of India, Tiger]
+shells:
+  - id: BR_13_5in_45_mk5_apc_greenboy
+    type: APC
+    weight_lb: 1400.0
+    weight_kg: 635.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    new_gun_mv_fps: 2491.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 9
+    _sources:
+      - source: "navweaps.com/Weapons/WNBR_135-45_mk5.php"
+        url: "http://navweaps.com/Weapons/WNBR_135-45_mk5.php"
+_sources:
+  - source: "Reference Doc §4.8"
+notes: |
+  British 13.5"/45 Mk V was the standard heavy gun on the Orion, KGV (1911),
+  and Iron Duke classes plus Tiger. The "Greenboy" 1,400-lb APC of revised
+  post-Jutland design (post-1918) was the late-WWI / interwar standard.

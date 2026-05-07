@@ -1,0 +1,28 @@
+id: FR_330mm_50_M1931
+nation: FR
+name: '330 mm/50 Modèle 1931'
+caliber_mm: 330.0
+caliber_in: 12.99
+barrel_calibers: 50
+year_introduced: 1937
+ships: [Dunkerque, Strasbourg]
+shells:
+  - id: FR_330mm_m1931_opfk_m1935_apc
+    type: APCBC
+    weight_lb: 1234.0
+    weight_kg: 560.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2854.0
+    fh80_nation_index: 4
+    fh80_projectile_index: 7
+    _sources:
+      - source: "navweaps.com/Weapons/WNFR_13-50_m1931.php"
+        url: "http://navweaps.com/Weapons/WNFR_13-50_m1931.php"
+_sources:
+  - source: "Reference Doc §4.6"
+notes: |
+  Dunkerque/Strasbourg main armament. OPfK Mle 1935 APC. MV 870 m/s; some
+  sources cite 570-kg shell weight (with dye).

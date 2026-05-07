@@ -1,0 +1,43 @@
+id: BR_15in_42_Mk1
+nation: UK
+name: '15"/42 Mk I'
+caliber_mm: 381.0
+caliber_in: 15.0
+barrel_calibers: 42
+year_introduced: 1915
+ships: [Queen Elizabeth, Warspite, Valiant, Barham, Malaya, Royal Sovereign, Ramillies, Resolution, Revenge, Royal Oak, Hood, Vanguard]
+shells:
+  - id: BR_15in_42_mk1_apc_mkxviib_6crh
+    type: APCBC
+    weight_lb: 1938.0
+    weight_kg: 879.0
+    crh_external: 6.0
+    crh_form: "6crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2458.0
+    supercharge_mv_fps: 2640.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 16
+    _sources:
+      - source: "navweaps.com/Weapons/WNBR_15-42_mk1.php"
+        url: "http://navweaps.com/Weapons/WNBR_15-42_mk1.php"
+  - id: BR_15in_42_mk1_apc_4crh_legacy
+    type: APC
+    weight_lb: 1920.0
+    weight_kg: 871.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    new_gun_mv_fps: 2450.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 9
+    _sources:
+      - source: "navweaps.com/Weapons/WNBR_15-42_mk1.php"
+_sources:
+  - source: "Reference Doc §4.2"
+notes: |
+  The British 15"/42 Mk I was the most-deployed RN heavy gun: WWI-era QE/R
+  classes plus Hood (1920) and Vanguard (1946). Original 4crh APC (1920 lb)
+  was replaced by the 6crh post-1937 redesign at 1,938 lb. Vanguard fitted
+  Mk XVIIB late-pattern shell.

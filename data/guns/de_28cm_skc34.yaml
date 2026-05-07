@@ -1,0 +1,29 @@
+id: DE_28cm_SK_C34
+nation: DE
+name: '28 cm SK C/34'
+caliber_mm: 283.0
+caliber_in: 11.14
+barrel_calibers: 54.5
+year_introduced: 1939
+ships: [Scharnhorst, Gneisenau]
+shells:
+  - id: DE_283mm_skc34_L44_apc
+    type: APCBC
+    weight_lb: 727.5
+    weight_kg: 330.0
+    crh_external: 4.4
+    crh_form: "4.4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2920.0
+    fh80_nation_index: 3
+    fh80_projectile_index: 14
+    _sources:
+      - source: "navweaps.com/Weapons/WNGER_11-545_skc34.php"
+        url: "http://navweaps.com/Weapons/WNGER_11-545_skc34.php"
+_sources:
+  - source: "Reference Doc §4.3"
+notes: |
+  Scharnhorst/Gneisenau main armament. Penetration data based on Krupp
+  Meppen tests at 70° from-face (= 20° from-normal) against KC plate.
+  FH80 projectile #14 in the German table.

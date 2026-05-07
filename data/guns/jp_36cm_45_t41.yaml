@@ -1,0 +1,31 @@
+id: JP_36cm_45_T41
+nation: JP
+name: '36 cm/45 41st Year Type'
+caliber_mm: 356.0
+caliber_in: 14.0
+barrel_calibers: 45
+year_introduced: 1913
+ships: [Kongo, Hiei, Kirishima, Haruna, Fuso, Yamashiro, Ise, Hyuga]
+shells:
+  - id: JP_36cm_45_t41_t91_apc
+    type: APCBC
+    weight_lb: 1485.0
+    weight_kg: 673.5
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2543.0
+    fh80_nation_index: 6
+    fh80_projectile_index: 8
+    fuze: "base, long-delay"
+    fuze_delay_s: 0.4
+    _sources:
+      - source: "navweaps.com/Weapons/WNJAP_14-45_t41.php"
+        url: "http://navweaps.com/Weapons/WNJAP_14-45_t41.php"
+_sources:
+  - source: "Reference Doc §4.4"
+notes: |
+  Kongo/Fuso/Ise classes' main armament. Bourrelet 13.970 in. Originally
+  British-supplied (Vickers EOC) and built under licence in Japan. WWII-era
+  shell was the Type 91 APC (FH80 projectile 8 in the Japanese table).

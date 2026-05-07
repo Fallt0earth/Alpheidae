@@ -1,0 +1,26 @@
+id: US_ClassA_WWII_thinback
+nation: US
+name: "U.S. Class A WWII (thicker face / harder, late-war variant)"
+type: face_hardened
+years: [1942, 1945]
+bhn_face: 670
+bhn_back: 225
+chill_depth_pct: 0.50
+blt: 0.50
+pct_elongation: 0.22
+pqf_facehard:
+  is_sourced: true
+  value: 1.025
+  uncertainty_low: 1.00
+  uncertainty_high: 1.05
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'WWIICLA2' (Q=1.025)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+fh80_armor_index: 21
+_sources:
+  - source: "Reference Doc §3.2 (US Class A WWII, with notes on Bethlehem/Carnegie variants)"
+notes: |
+  Late-WWII improvements to US Class A: harder face, slightly deeper chill,
+  better post-cement temper. FH80 captures this as a separate armor index
+  (WWIICLA2, Q=1.025) distinct from the baseline WWII Class A (Q=1.00, idx 20).
+  Mostly relevant to Iowa-class barbettes / late Iowa-class belt repairs.

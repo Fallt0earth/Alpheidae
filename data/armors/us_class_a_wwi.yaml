@@ -1,0 +1,27 @@
+id: US_ClassA_WWI
+nation: US
+name: "U.S. Class A (WWI-era cemented, Bethlehem/Carnegie/Midvale)"
+type: face_hardened
+years: [1910, 1925]
+bhn_face: 600
+bhn_back: 210
+chill_depth_pct: 0.30
+blt: 0.70
+pct_elongation: 0.20
+pqf_facehard:
+  is_sourced: true
+  value: 0.889
+  uncertainty_low: 0.85
+  uncertainty_high: 0.95
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'WWICLA' (Q=0.889)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+fh80_armor_index: 19
+_sources:
+  - source: "Reference Doc §3.2 (US Class A, WWI-era)"
+notes: |
+  WWI-era face-hardened plate as used on US standard battleships through
+  the late 1920s. Pre-Bethlehem-Carnegie WWII recipe redesign. Production
+  variability between manufacturers (Bethlehem, Carnegie, Midvale) was
+  substantial; per Okun, MNC and BTC variants exist as separate FH80
+  entries (17, 18) for specialized production runs.

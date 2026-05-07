@@ -1,0 +1,24 @@
+id: DE_KCnA_1
+nation: DE
+name: "Krupp Cementiert n/A v.1 (early KC n/A, late 1920s)"
+type: face_hardened
+years: [1925, 1934]
+bhn_face: 650
+bhn_back: 225
+chill_depth_pct: 0.39
+blt: 0.61
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.9
+  uncertainty_low: 0.86
+  uncertainty_high: 0.94
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCNA1' (Q=0.9, UB=59, THKTHN=1)"
+fh80_armor_index: 9
+_sources:
+  - source: "Reference Doc §3.2 (KC n/A early version, pre-Bismarck refinement)"
+notes: |
+  Early Krupp KC n/A as used on Deutschland-class pocket battleships and
+  Scharnhorst initial delivery (later thicker plates of Bismarck/Tirpitz used
+  the more refined v.2, idx 10). Similar chill but lighter face hardness.

@@ -1,0 +1,25 @@
+id: JP_VC_legacy
+nation: JP
+name: "Japanese Vickers Cemented (VC, pre-1931 British recipe)"
+type: face_hardened
+years: [1905, 1931]
+bhn_face: 600
+bhn_back: 225
+chill_depth_pct: 0.33
+blt: 0.67
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.85
+  uncertainty_low: 0.80
+  uncertainty_high: 0.92
+  _sources:
+    - source: "Okun, FACEHARD 8.0 — Japanese VC reuses British WWI KC parameters"
+fh80_armor_index: 12
+_sources:
+  - source: "Reference Doc §3.2 (Japanese VC, pre-WWI British recipe)"
+notes: |
+  Japanese VC was a direct British KC technology transfer pre-WWI; recipe
+  was never updated until the introduction of VH (Vickers Hardened, non-
+  cemented) in 1931. Used on Kongo-class (initial belt), Fuso-class, Ise-class,
+  Nagato-class until VH refits. Maps to FH80 BRWWIKC entry (idx 12).

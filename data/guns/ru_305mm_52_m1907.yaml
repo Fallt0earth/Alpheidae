@@ -1,0 +1,30 @@
+id: RU_305mm_52_M1907
+nation: RU
+name: '305 mm/52 Pattern 1907 (Obukhov)'
+caliber_mm: 305.0
+caliber_in: 12.0
+barrel_calibers: 52
+year_introduced: 1911
+ships: [Gangut, Petropavlovsk, Sevastopol, Poltava, Imperatritsa Mariya]
+shells:
+  - id: RU_305mm_m1907_apc_1911
+    type: APC
+    weight_lb: 1038.0
+    weight_kg: 470.9
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    new_gun_mv_fps: 2500.0
+    fh80_nation_index: 8
+    fh80_projectile_index: 6
+    _sources:
+      - source: "navweaps.com/Weapons/WNRussian_12-52_m1907.php"
+        url: "http://navweaps.com/Weapons/WNRussian_12-52_m1907.php"
+_sources:
+  - source: "Reference Doc §4.7"
+notes: |
+  Russian/Soviet Gangut-class and Imperatritsa Mariya-class main armament.
+  British 1918-1919 testing showed the 1911 APC produced "excellent results"
+  vs 8" KC at 20° obliquity (holed-broken at 1,447 ft/s, holed-intact at
+  1,615 ft/s — better than the contemporary British 12" Mk VIIa Greenboy
+  APC of similar weight). Barrel life 300-400 rounds.

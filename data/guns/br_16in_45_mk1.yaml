@@ -1,0 +1,30 @@
+id: BR_16in_45_Mk1
+nation: UK
+name: '16"/45 Mk I'
+caliber_mm: 406.4
+caliber_in: 16.0
+barrel_calibers: 45
+year_introduced: 1927
+ships: [Nelson, Rodney]
+shells:
+  - id: BR_16in_45_mk1_apc_mkib
+    type: APCBC
+    weight_lb: 2048.0
+    weight_kg: 929.0
+    crh_external: 6.0
+    crh_form: "6crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2575.0
+    avg_gun_mv_fps: 2525.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 15
+    _sources:
+      - source: "navweaps.com/Weapons/WNBR_16-45_mk1.php"
+        url: "http://navweaps.com/Weapons/WNBR_16-45_mk1.php"
+_sources:
+  - source: "Reference Doc §4.2"
+notes: |
+  Nelson/Rodney 16"/45 Mk I used a "high-velocity light shell" 2,048-lb APC.
+  Initial MV of 2,575 ft/s was reduced to 2,525 ft/s to address barrel-wear
+  problems. The proposed heavier 2,250-lb APC was never adopted.

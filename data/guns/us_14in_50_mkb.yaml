@@ -1,0 +1,28 @@
+id: US_14in_50_MkB
+nation: US
+name: '14"/50 Mk 7 / Mk B'
+caliber_mm: 355.6
+caliber_in: 14.0
+barrel_calibers: 50
+year_introduced: 1916
+ships: [Tennessee, California, New Mexico, Mississippi, Idaho]
+shells:
+  - id: US_14in_50_mkb_ap_mk16
+    type: APC
+    weight_lb: 1500.0
+    weight_kg: 680.4
+    crh_external: 9.0
+    crh_form: "9crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2700.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 17
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_14-50_mk7.php"
+        url: "http://navweaps.com/Weapons/WNUS_14-50_mk7.php"
+_sources:
+  - source: "Reference Doc §4.1"
+notes: |
+  14"/50 Mk 7 (mount Mk B) used on the late US standards. AP Mk 16 super-heavy
+  shell at 1,500 lb / MV 2,700 ft/s replaced the earlier Mk 6/8 designs.

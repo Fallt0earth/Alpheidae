@@ -1,0 +1,40 @@
+id: US_16in_45_Mk5
+nation: US
+name: '16"/45 Mk 5/Mk 8'
+caliber_mm: 406.4
+caliber_in: 16.0
+barrel_calibers: 45
+year_introduced: 1923
+ships: [Colorado, Maryland, West Virginia]
+shells:
+  - id: US_16in_45_mk5_ap_mk5
+    type: APC
+    weight_lb: 2240.0
+    weight_kg: 1016.0
+    crh_external: 7.0
+    crh_form: "7crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2520.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 18
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_16-45_mk5.php"
+        url: "http://navweaps.com/Weapons/WNUS_16-45_mk5.php"
+  - id: US_16in_45_mk5_ap_mk3
+    type: APC
+    weight_lb: 2110.0
+    weight_kg: 957.1
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    new_gun_mv_fps: 2600.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 16
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_16-45_mk5.php"
+_sources:
+  - source: "Reference Doc §4.1"
+notes: |
+  Original Colorado-class 16" gun. AP Mk 5 was the late-1930s "Plan Orange"
+  long-range update; AP Mk 3 was the original 1920s shell.

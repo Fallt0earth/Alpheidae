@@ -1,0 +1,29 @@
+id: FR_380mm_45_M1935
+nation: FR
+name: '380 mm/45 Modèle 1935'
+caliber_mm: 380.0
+caliber_in: 14.96
+barrel_calibers: 45
+year_introduced: 1940
+ships: [Richelieu, Jean Bart]
+shells:
+  - id: FR_380mm_m1935_opfk_m1936_apc
+    type: APCBC
+    weight_lb: 1949.0
+    weight_kg: 884.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2723.0
+    fh80_nation_index: 4
+    fh80_projectile_index: 8
+    _sources:
+      - source: "navweaps.com/Weapons/WNFR_15-45_m1935.php"
+        url: "http://navweaps.com/Weapons/WNFR_15-45_m1935.php"
+_sources:
+  - source: "Reference Doc §4.6"
+notes: |
+  Richelieu/Jean Bart main armament. SD21 charge gave bore-prematures at
+  Dakar; the reduced SD19 lowered MV from 830 to ~805 m/s. Postwar SPD load
+  set MV at 800 m/s. AP cap weight: 84 kg.

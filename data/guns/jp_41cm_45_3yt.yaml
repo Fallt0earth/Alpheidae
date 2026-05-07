@@ -1,0 +1,31 @@
+id: JP_41cm_45_3YT
+nation: JP
+name: '41 cm/45 3rd Year Type'
+caliber_mm: 410.0
+caliber_in: 16.14
+barrel_calibers: 45
+year_introduced: 1921
+ships: [Nagato, Mutsu]
+shells:
+  - id: JP_41cm_45_3yt_t91_apc
+    type: APCBC
+    weight_lb: 2205.0
+    weight_kg: 1000.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2591.0
+    fh80_nation_index: 6
+    fh80_projectile_index: 9
+    fuze: "base, long-delay"
+    fuze_delay_s: 0.4
+    _sources:
+      - source: "navweaps.com/Weapons/WNJAP_161-45_3ns.php"
+        url: "http://navweaps.com/Weapons/WNJAP_161-45_3ns.php"
+_sources:
+  - source: "Reference Doc §4.4"
+notes: |
+  Nagato/Mutsu main armament. Used the Type 91 APC (long-delay base fuze
+  for "underwater hit" trajectories), nominal 41 cm but actual bore 41.0 cm.
+  Listed in some references as 16.14"/45 Type 91.

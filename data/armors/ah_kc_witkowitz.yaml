@@ -1,0 +1,26 @@
+id: AH_KC_Witkowitz
+nation: AH
+name: "Austro-Hungarian Witkowitz KC (Tegetthoff-class)"
+type: face_hardened
+years: [1908, 1918]
+bhn_face: 620
+bhn_back: 225
+chill_depth_pct: 0.34
+blt: 0.66
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.947
+  uncertainty_low: 0.86
+  uncertainty_high: 0.97
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'AHKC' (Q=0.947, then AVE1930 promotion to SOFTSHAT=1)"
+fh80_armor_index: 11
+_sources:
+  - source: "Reference Doc §3.2 (Austro-Hungarian Witkowitz KC)"
+notes: |
+  Witkowitz Steel Works produced the Tegetthoff-class face-hardened belt
+  armor. Per Okun's FH80, the armor receives the "AVE1930" SOFTSHAT=1 /
+  THKTHN=1 promotion — i.e., it behaves like a high-quality post-1930
+  cemented armor in the FACEHARD model despite its pre-WWI date. Test data
+  is limited; uncertainty is wider than for KC n/A or US Class A WWII.

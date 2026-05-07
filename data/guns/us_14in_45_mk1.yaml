@@ -1,0 +1,28 @@
+id: US_14in_45_Mk1
+nation: US
+name: '14"/45 Mk 1-10'
+caliber_mm: 355.6
+caliber_in: 14.0
+barrel_calibers: 45
+year_introduced: 1910
+ships: [New York, Texas, Nevada, Oklahoma, Pennsylvania, Arizona]
+shells:
+  - id: US_14in_45_mk1_ap_wwi
+    type: APC
+    weight_lb: 1400.0
+    weight_kg: 635.0
+    crh_external: 4.0
+    crh_form: "4crh"
+    cap_type: hard
+    new_gun_mv_fps: 2600.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 16
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_14-45_mk1.php"
+        url: "http://navweaps.com/Weapons/WNUS_14-45_mk1.php"
+_sources:
+  - source: "Reference Doc §4.8"
+notes: |
+  Earliest US standard 14" naval rifle; 1,400-lb AP at 2,600 ft/s was the
+  WWI baseline. Used on New York, Texas, Nevada, Oklahoma, Pennsylvania,
+  and Arizona.

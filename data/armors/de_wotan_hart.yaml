@@ -1,0 +1,24 @@
+id: DE_Wotan_Hart
+nation: DE
+name: "German Wotan Hart (Wh, WWII homogeneous belt/deck)"
+type: homogeneous
+years: [1928, 1945]
+bhn: 250
+pct_elongation: 0.18
+pqf_m79apclc:
+  is_sourced: true
+  value: 0.96
+  uncertainty_low: 0.86
+  uncertainty_high: 0.96
+  _sources:
+    - source: "Okun, metalprpsept2009.php — Wh shows ~13.2% NBL drop from 8\" to 14.96\" projectile"
+      url: "http://navweaps.com/index_nathan/metalprpsept2009.php"
+    - source: "G.Kdos. 100 scale-effect data per Reference Doc §3.3"
+_sources:
+  - source: "Reference Doc §3.3 (German Wotan Hart)"
+notes: |
+  German all-purpose homogeneous armor; used for both deck protection and
+  thinner belt/structural plates on Bismarck/Tirpitz/Scharnhorst/Hipper.
+  Notable scale-effect: nominal Q ~0.96 vs small-caliber projectiles drops
+  to ~0.88 vs 14.96" Bismarck-class projectiles per G.Kdos. 100. The
+  uncertainty_low of 0.86 captures this thick-plate degradation.

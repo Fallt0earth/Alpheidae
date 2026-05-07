@@ -1,0 +1,27 @@
+id: DE_38cm_SK_L45
+nation: DE
+name: '38 cm SK L/45'
+caliber_mm: 380.0
+caliber_in: 14.96
+barrel_calibers: 45
+year_introduced: 1916
+ships: [Bayern, Baden, Sachsen, Württemberg]
+shells:
+  - id: DE_380mm_skl45_apc_l35
+    type: APC
+    weight_lb: 1653.0
+    weight_kg: 750.0
+    crh_external: 3.5
+    crh_form: "L/3.5"
+    cap_type: hard
+    new_gun_mv_fps: 2625.0
+    fh80_nation_index: 3
+    fh80_projectile_index: 8
+    _sources:
+      - source: "navweaps.com/Weapons/WNGER_15-45_skc13.php"
+        url: "http://navweaps.com/Weapons/WNGER_15-45_skc13.php"
+_sources:
+  - source: "Reference Doc §4.8"
+notes: |
+  Bayern/Baden 38cm SK L/45 — Germany's heaviest production WWI naval gun.
+  AP-cap design improved during the war (L/3.5 → L/3.6); MV 800 m/s baseline.

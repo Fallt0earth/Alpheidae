@@ -1,0 +1,28 @@
+id: DE_30_5cm_SK_L50
+nation: DE
+name: '30.5 cm SK L/50'
+caliber_mm: 305.0
+caliber_in: 12.0
+barrel_calibers: 50
+year_introduced: 1911
+ships: [Helgoland, Kaiser, König]
+shells:
+  - id: DE_305mm_skl50_apc_l34
+    type: APC
+    weight_lb: 892.9
+    weight_kg: 405.0
+    crh_external: 3.4
+    crh_form: "L/3.4"
+    cap_type: hard
+    new_gun_mv_fps: 2920.0
+    avg_gun_mv_fps: 2805.0
+    fh80_nation_index: 3
+    fh80_projectile_index: 8
+    _sources:
+      - source: "navweaps.com/Weapons/WNGER_12-50_skc12.php"
+        url: "http://navweaps.com/Weapons/WNGER_12-50_skc12.php"
+_sources:
+  - source: "Reference Doc §4.8"
+notes: |
+  Standard German WWI heavy gun on Helgoland, Kaiser, and König classes.
+  Original MV 890 m/s was reduced to 855 m/s due to dispersion problems.

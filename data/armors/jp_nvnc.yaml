@@ -1,0 +1,22 @@
+id: JP_NVNC
+nation: JP
+name: "Japanese New Vickers Non-Cemented (NVNC, WWII homogeneous)"
+type: homogeneous
+years: [1931, 1945]
+bhn: 220
+pct_elongation: 0.22
+pqf_m79apclc:
+  is_sourced: true
+  value: 0.95
+  uncertainty_low: 0.92
+  uncertainty_high: 0.98
+  _sources:
+    - source: "Okun via navweaps: Japanese homogeneous armors quality ~0.95-0.97"
+      url: "http://navweaps.com/index_tech/tech-040.php"
+_sources:
+  - source: "Reference Doc §3.3 (Japanese NVNC)"
+notes: |
+  Non-cemented version of the VH base steel; used for deck armor and
+  internal structural protection on Yamato/Musashi/Kongo-class refits.
+  CNC (copper-Ni-cemented) is an effectively-equivalent variant for
+  thicknesses ≤100 mm.

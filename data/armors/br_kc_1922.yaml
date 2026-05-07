@@ -1,0 +1,24 @@
+id: BR_KC_1922
+nation: UK
+name: "British KC (1922 transitional / Nelson-class belt)"
+type: face_hardened
+years: [1922, 1930]
+bhn_face: 615
+bhn_back: 225
+chill_depth_pct: 0.32
+blt: 0.68
+pct_elongation: 0.20
+pqf_facehard:
+  is_sourced: true
+  value: 0.9
+  uncertainty_low: 0.86
+  uncertainty_high: 0.94
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'BR1922KC' (Q=0.9, SOFTSHAT=2, THKTHN=2)"
+fh80_armor_index: 13
+_sources:
+  - source: "Reference Doc §3.2 (transitional British KC, pre-CA)"
+notes: |
+  Transitional British Vickers Cemented used on Nelson-class belt before the
+  full CA (Cemented Armor) recipe of post-1930. Slightly improved over the
+  WWI KC but still SOFTSHAT=2 / THKTHN=2 character.

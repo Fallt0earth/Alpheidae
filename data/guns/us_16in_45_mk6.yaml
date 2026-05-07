@@ -1,0 +1,44 @@
+id: US_16in_45_Mk6
+nation: US
+name: '16"/45 Mk 6'
+caliber_mm: 406.4
+caliber_in: 16.0
+barrel_calibers: 45
+year_introduced: 1939
+ships: [North Carolina, Washington, South Dakota, Indiana, Massachusetts, Alabama]
+shells:
+  - id: US_16in_45_mk6_ap_mk8
+    type: APC
+    weight_lb: 2700.0
+    weight_kg: 1224.7
+    body_weight_lb: 2000.0
+    burster_lb: 40.9
+    burster_type: "Explosive D"
+    crh_external: 9.0
+    crh_form: "9crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2300.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 20
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_16-45_mk6.php"
+        url: "http://navweaps.com/Weapons/WNUS_16-45_mk6.php"
+  - id: US_16in_45_mk6_hc_mk13
+    type: HC
+    weight_lb: 1900.0
+    weight_kg: 861.8
+    burster_lb: 153.6
+    burster_type: "Explosive D"
+    cap_type: none
+    new_gun_mv_fps: 2520.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 7
+    _sources:
+      - source: "navweaps.com/Weapons/WNUS_16-45_mk6.php"
+_sources:
+  - source: "Reference Doc §4.1"
+notes: |
+  16"/45 Mk 6 used the same AP Mk 8 projectile as the Iowa-class Mk 7 but
+  at lower MV (2,300 vs 2,500 ft/s). Mounted on North Carolina-class and
+  South Dakota-class.

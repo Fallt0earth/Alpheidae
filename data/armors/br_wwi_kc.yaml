@@ -1,0 +1,26 @@
+id: BR_WWI_KC
+nation: UK
+name: "British Vickers Cemented (KC, WWI-era)"
+type: face_hardened
+years: [1905, 1925]
+bhn_face: 600
+bhn_back: 225
+chill_depth_pct: 0.33
+blt: 0.67
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.85
+  uncertainty_low: 0.80
+  uncertainty_high: 0.90
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'BRWWIKC' (Q=0.85, SOFTSHAT=2, THKTHN=2)"
+fh80_armor_index: 12
+_sources:
+  - source: "Reference Doc §3.2 (British KC pre-1925)"
+notes: |
+  WWI-era British Vickers Cemented Armor (also called KC). Used on Dreadnought,
+  Bellerophon, Iron Duke, Queen Elizabeth, Revenge, Hood, Nelson classes.
+  SOFTSHAT=2 / THKTHN=2 in FH80 — distinct sensitivity to soft-cap projectiles
+  vs newer post-1925 British CA (idx 14). Identical recipe was supplied to
+  Japan pre-WWI and remained the basis of Japanese VC until 1931.

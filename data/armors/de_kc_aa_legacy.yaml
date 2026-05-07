@@ -1,0 +1,26 @@
+id: DE_KC_aA_legacy
+nation: DE
+name: "Krupp Cementiert a/A (KC a/A, legacy WWI thick-plate)"
+type: face_hardened
+years: [1894, 1928]
+bhn_face: 665
+bhn_back: 225
+chill_depth_pct: 0.34
+blt: 0.66
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.828
+  uncertainty_low: 0.80
+  uncertainty_high: 0.90
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCAA1906' (Q=0.828)"
+      url: "http://navweaps.com/index_nathan/Hstfrmla.php"
+fh80_armor_index: 7
+_sources:
+  - source: "Reference Doc §3.2 (KC a/A, pre-1928)"
+notes: |
+  The original Krupp face-hardened recipe used on most WWI German capital
+  ships. Replaced by KC n/A (1928+) with deeper chill and harder face.
+  FH80 indices 5-7 cover KCAA1892, KCAA1894, and KCAA1906 progressively;
+  this YAML targets the latest (Q=0.828) thick-plate variant.
