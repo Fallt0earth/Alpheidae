@@ -359,6 +359,74 @@ def test_strategy_mshatthk_secant_formula() -> None:
     assert math.isclose(out.mshat, expected_mshatthk, rel_tol=1e-9)
 
 
+# ----- US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734) -----
+
+
+from navpen.calc.facehard.nbl_pipeline import _apply_us_mk8_extreme_conditions
+
+
+def test_mk8_override_skipped_for_other_nation() -> None:
+    plm, fired = _apply_us_mk8_extreme_conditions(
+        nation=3, projectile_index=20, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+    )
+    assert not fired
+    assert plm == 0.0
+
+
+def test_mk8_override_skipped_for_other_projectile() -> None:
+    plm, fired = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=19, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+    )
+    assert not fired
+
+
+def test_mk8_override_skipped_when_ppplus_nonzero() -> None:
+    """BAS guards override behind PPLUS=0 (BAS:727)."""
+    plm, fired = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=20, ppplus=0.1,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+    )
+    assert not fired
+
+
+def test_mk8_override_skipped_below_damchk_threshold() -> None:
+    """Iowa Mk 8 vs WWII Class A at OB=30°: DAMCHK = 0.75·30 = 22.5 < 32.175."""
+    plm, fired = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=20, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=30.0,
+    )
+    assert not fired
+
+
+def test_mk8_override_fires_at_45deg() -> None:
+    """Iowa Mk 8 vs WWII Class A at OB=45°: DAMCHK = 0.75·45 = 33.75 > 32.175."""
+    plm, fired = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=20, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=45.0,
+    )
+    assert fired
+    assert plm == 0.94
+
+
+def test_mk8_override_threshold_boundary() -> None:
+    """DAMCHK = 32.175 (right at boundary) does NOT fire — BAS uses strict >."""
+    # Pick TD/D and OB so DAMCHK is exactly 32.175 then bump just above.
+    plm_at, fired_at = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=20, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
+        obliquity_deg=32.175 / 0.75,  # exactly 32.175
+    )
+    assert not fired_at
+    plm_above, fired_above = _apply_us_mk8_extreme_conditions(
+        nation=1, projectile_index=20, ppplus=0.0,
+        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
+        obliquity_deg=(32.175 / 0.75) + 0.001,
+    )
+    assert fired_above
+
+
 # ----- DOSBox parity placeholder ----------------------------------------------
 
 

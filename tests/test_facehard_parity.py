@@ -32,12 +32,9 @@ _FH_FIXTURES = _load_facehard_fixtures()
 # Cases that require FACEHARD subroutines NOT yet ported in the happy-path
 # pipeline. Each entry is the fixture name with a short reason. Marked xfail
 # so the suite stays green while the limitation is documented in code.
-_KNOWN_PORT_GAPS = {
-    "iowa_ap8_wwiicla_12in_45deg":
-        "high-OB damage-state dispatch (FH80MAIN.BAS:1050+) not yet ported",
-    "iowa_ap8_wwiicla_12in_60deg":
-        "high-OB damage-state dispatch (FH80MAIN.BAS:1050+) not yet ported",
-}
+# v1.1 closed both Iowa Mk 8 high-OB cases via the US Mk 8 extreme-conditions
+# override (FH80MAIN.BAS:725-734). Empty dict = no known gaps in current corpus.
+_KNOWN_PORT_GAPS: dict[str, str] = {}
 
 
 def _maybe_xfail(fixture: dict) -> dict:

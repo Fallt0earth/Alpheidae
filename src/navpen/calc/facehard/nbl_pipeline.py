@@ -148,6 +148,33 @@ def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float
     return plm
 
 
+def _apply_us_mk8_extreme_conditions(
+    nation: int, projectile_index: int, ppplus: float,
+    plate_thickness_in: float, qdam: float, diameter_in: float,
+    obliquity_deg: float,
+) -> tuple[float, bool]:
+    """Port of FH80MAIN.BAS:725-734 — US AP Mk 8 extreme-conditions override.
+
+    For the US Best AP projectile (NATION=1, PROJ=20) with no PPLUS bonus,
+    when DAMCHK = (TD/D) · OB > 32.175 (a stand-in for "tough plate at high
+    obliquity"), the projectile is downgraded to next-best (Mk 8 → Mk 7-class)
+    behavior: PLM = PDM = 0.94, CRITAGL = NSDAMAGL = 25.
+
+    Returns (plm_override, fired) where fired=True means the override applied.
+    Caller uses plm_override only when fired=True.
+
+    Note: only PLM is plumbed through this happy-path port. PDM, CRITAGL, and
+    NSDAMAGL feed the post-impact damage-state machine which is not yet ported.
+    """
+    if nation != 1 or projectile_index != 20 or ppplus != 0.0:
+        return 0.0, False
+    td = plate_thickness_in * qdam        # TD = TA · QDAM
+    damchk = (td / diameter_in) * obliquity_deg
+    if damchk > 32.175:
+        return 0.94, True
+    return 0.0, False
+
+
 def projqmods(
     proj: FH80Projectile,
     obliquity_deg: float,
@@ -395,7 +422,23 @@ def compute_facehard_nbl_hbl(
     ppplus = _apply_ppplus(armor, proj)
     plm = _apply_proj_quality(proj, ppplus, hard)
     intermediates["PPLUS"] = ppplus
+
+    # US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734).
+    # Fires for NATION=1, PROJ=20, PPLUS=0 when (TD/D)·OB > 32.175.
+    plm_override, mk8_fired = _apply_us_mk8_extreme_conditions(
+        nation=int(inputs.nation), projectile_index=inputs.projectile_index,
+        ppplus=ppplus, plate_thickness_in=inputs.plate_thickness_in,
+        qdam=qdam, diameter_in=inputs.diameter_in,
+        obliquity_deg=inputs.obliquity_deg,
+    )
+    if mk8_fired:
+        plm = plm_override
+        audit.append(
+            f"US Mk 8 extreme-conditions override fired: DAMCHK > 32.175 → PLM=0.94 "
+            f"(downgrade to Mk 7-class behavior; FH80MAIN.BAS:725-734)"
+        )
     intermediates["PLM"] = plm
+    intermediates["MK8_OVERRIDE_FIRED"] = float(mk8_fired)
 
     # --- 7. PROJQMODS ---
     polmod, poimod = projqmods(proj, inputs.obliquity_deg, td / inputs.diameter_in)
