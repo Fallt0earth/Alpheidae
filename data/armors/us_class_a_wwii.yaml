@@ -1,0 +1,24 @@
+id: US_ClassA_WWII
+nation: US
+name: "U.S. Class A (WWII, Bethlehem/Carnegie/C-I)"
+type: face_hardened
+years: [1936, 1945]
+bhn_face: 650
+bhn_back: 225
+chill_depth_pct: 0.45
+blt: 0.55
+pct_elongation: 0.25
+pqf_facehard:
+  is_sourced: true
+  value: 1.00
+  _sources:
+    - source: "Okun, Hstfrmla.php — STS=1.00 reference convention"
+      url: "http://navweaps.com/index_nathan/Hstfrmla.php"
+fh80_armor_index: 20
+_sources:
+  - source: "Okun, Table of Metallurgical Properties of Naval Armor and Construction Materials"
+    url: "http://navweaps.com/index_nathan/metalprpsept2009.php"
+  - source: "Naval Penetration Reference Doc §3.2 / FH80 ARMORINFO 'WWIICLA'"
+notes: |
+  Original 1936-1943 Class A. Thickest WWII face-hardened face (55%); best
+  thin plates, but face too thick for thick plates. SOFTSHAT=1 (per AVE1930).

@@ -1,0 +1,23 @@
+id: RU_legacy_homog_unsourced
+nation: RU
+name: "Russian/Soviet legacy homogeneous (PQF undocumented)"
+type: homogeneous
+years: [1907, 1945]
+bhn: 220
+pct_elongation: 0.20
+pqf_m79apclc:
+  is_sourced: false
+  pqf_neighbors:
+    - id: US_STS_ClassB_WWII
+      relationship: upper
+  _sources:
+    - source: "Okun: 'Russian armor and projectiles (very limited test data)'"
+      url: "http://navweaps.com/index_nathan/index_nathan.php"
+_sources:
+  - source: "Reference Doc §7.5 — Russian/Soviet armor quality is conjectural"
+notes: |
+  Per Okun §7.5, Russian/Soviet armor PQF is not documented in the public
+  historical record. This entry exists to test the unsourced-PQF refusal
+  path: any kernel asked to compute against this armor MUST refuse a
+  single-value answer and instead return BoundedResult bounds derived
+  from the listed neighbor armor(s).

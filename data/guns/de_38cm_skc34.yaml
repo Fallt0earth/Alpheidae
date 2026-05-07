@@ -1,0 +1,32 @@
+id: DE_38cm_SK_C34
+nation: DE
+name: '38 cm SK C/34'
+caliber_mm: 380.0
+caliber_in: 14.96
+barrel_calibers: 52
+year_introduced: 1939
+ships: [Bismarck, Tirpitz]
+shells:
+  - id: DE_380mm_skc34_L44_apc
+    type: APCBC
+    weight_lb: 1764.0
+    weight_kg: 800.0
+    body_weight_lb: 1300.0
+    burster_lb: 41.4
+    burster_type: TNT
+    length_in: 66.9
+    crh_external: 4.4
+    crh_form: "4.4crh"
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2690.0
+    fh80_nation_index: 3
+    fh80_projectile_index: 15
+    _sources:
+      - source: "navweaps.com/Weapons/WNGER_15-52_skc34.php"
+        url: "http://navweaps.com/Weapons/WNGER_15-52_skc34.php"
+_sources:
+  - source: "Reference Doc §4.3"
+notes: |
+  Pzgr. L/4.4 APC. MV per G.Kdos. 100 = 820 m/s = 2690 fps; some sources
+  give 822 m/s. FH80 projectile #15 in the German table.

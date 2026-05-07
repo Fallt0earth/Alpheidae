@@ -1,0 +1,27 @@
+id: DE_KCnA_1934
+nation: DE
+name: "Krupp Cementiert n/A (KC n/A, thick-plate version)"
+type: face_hardened
+years: [1928, 1945]
+bhn_face: 690
+bhn_back: 240
+chill_depth_pct: 0.41
+blt: 0.59
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.96
+  uncertainty_low: 0.90
+  uncertainty_high: 0.96
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCNA2' (Q=0.96)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+    - source: "Okun, NavWeaps Forums 'Different definitions of armor quality'"
+      url: "https://www.tapatalk.com/groups/warships1discussionboards/different-definitions-of-armor-quality-t34968.html"
+fh80_armor_index: 10
+_sources:
+  - source: "Reference Doc §3.2 / §3.4"
+notes: |
+  Final improved thick-plate KC n/A as used on Scharnhorst and Bismarck class.
+  delcyros (T. Wahl) cites ~20% production scatter in 8-10" thickness range.
+  See Reference Doc §7.3 for the British post-1946 testing controversy.

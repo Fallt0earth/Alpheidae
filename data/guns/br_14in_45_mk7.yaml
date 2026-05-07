@@ -1,0 +1,32 @@
+id: BR_14in_45_MkVII
+nation: UK
+name: '14"/45 Mark VII'
+caliber_mm: 355.6
+caliber_in: 14.0
+barrel_calibers: 45
+year_introduced: 1939
+ships: ["King George V", "Prince of Wales", "Duke of York", "Anson", "Howe"]
+shells:
+  - id: BR_14in_apc_mk7b
+    type: APCBC
+    weight_lb: 1590.0
+    weight_kg: 721.0
+    body_weight_lb: 1180.0
+    burster_lb: 39.8
+    length_in: 56.0
+    crh_external: 6.0
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2475.0
+    avg_gun_mv_fps: 2400.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 16
+    _sources:
+      - source: "navweaps.com/Weapons/WNBR_14-45_mk7.php"
+        url: "http://navweaps.com/Weapons/WNBR_14-45_mk7.php"
+      - source: "Imperial War Museum object 30024660 (1590-lb shell, 40-lb burster, 2475 fps)"
+        url: "https://www.iwm.org.uk/collections/item/object/30024660"
+_sources:
+  - source: "Reference Doc §4.2"
+notes: |
+  APC Mk VIIB. FH80 projectile #16 (BPR16: 14-16" post-1930 APC, BEND=1).

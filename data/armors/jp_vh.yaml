@@ -1,0 +1,29 @@
+id: JP_VH
+nation: JP
+name: "Japanese Vickers Hardened (VH, non-cemented FH)"
+type: face_hardened
+years: [1931, 1945]
+bhn_face: 525
+bhn_back: 225
+chill_depth_pct: 0.33
+blt: 0.67
+pct_elongation: 0.23
+pqf_facehard:
+  is_sourced: true
+  value: 0.839
+  uncertainty_low: 0.839
+  uncertainty_high: 0.97
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'VH' (Q=0.839 for thick plate)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+    - source: "Okun, navweaps.com/index_tech/tech-040.php — NPG 1947 Yamato 26\" turret face test"
+fh80_armor_index: 16
+_sources:
+  - source: "Reference Doc §3.2, §3.4, §7.3"
+notes: |
+  Best mass-produced non-cemented FH armor, but the only post-1930 FH armor
+  that wasn't SOFTSHAT=1 (kept the 1910 British VC recipe). Quality is
+  thickness-dependent: Q≈0.97 for thin (7.21" experimental NPG #3133 was
+  "the best plate of its thickness range ever tested by US Navy"); Q≈0.839
+  for very thick (Yamato 26" turret face, NPG 1947). Per Reference Doc §7.3,
+  ideal modeling would use a thickness-dependent PQF curve.

@@ -1,0 +1,33 @@
+id: JP_46cm_45_Type94
+nation: JP
+name: '46 cm/45 Type 94'
+caliber_mm: 460.0
+caliber_in: 18.07
+barrel_calibers: 45
+year_introduced: 1940
+ships: [Yamato, Musashi]
+shells:
+  - id: JP_46cm_type91_apc
+    type: APCBC
+    weight_lb: 3219.0
+    weight_kg: 1460.0
+    body_weight_lb: 2400.0
+    burster_lb: 72.7
+    burster_type: TNA
+    crh_external: 4.0
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2559.0
+    fuze: "Type 13 Mk 2 No. 4 BDF"
+    fuze_delay_s: 0.4
+    fh80_nation_index: 6
+    fh80_projectile_index: 9
+    _sources:
+      - source: "navweaps.com/Weapons/WNJAP_18-45_t94.php"
+        url: "http://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+_sources:
+  - source: "Reference Doc §4.4; USNTMJ Report O-19"
+notes: |
+  Type 91 APC with shock-absorbing TNA filler liner and long-delay fuze
+  for diving "below the belt" hits. Bourrelet 18.07" (45.898 cm).
+  FH80 projectile #9 in the Japanese table (capped Type 91 AP).

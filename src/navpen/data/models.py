@@ -109,6 +109,7 @@ class Armor(BaseModel):
     pct_elongation: float  # 0..1 (e.g. 0.25 for STS)
     pqf_facehard: PqfBlock | None = None
     pqf_m79apclc: PqfBlock | None = None
+    fh80_armor_index: int | None = None  # 1-25, links to FH80ArmorIndex for FacehardKernel
     sources: list[CitationModel] = Field(default_factory=list, alias="_sources")
     notes: str | None = None
 
@@ -175,6 +176,9 @@ class Shell(BaseModel):
     supercharge_mv_fps: float | None = None
     fuze: str | None = None
     fuze_delay_s: float | None = None
+    # FH80 mapping: nation index 1-8, projectile index per-nation (used by FacehardKernel)
+    fh80_nation_index: int | None = None
+    fh80_projectile_index: int | None = None
     sources: list[CitationModel] = Field(default_factory=list, alias="_sources")
     notes: str | None = None
 

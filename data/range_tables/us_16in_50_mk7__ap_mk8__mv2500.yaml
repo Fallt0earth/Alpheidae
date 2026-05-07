@@ -1,0 +1,13 @@
+id: us_16in_50_mk7__ap_mk8__mv2500
+gun_id: US_16in_50_Mk7
+shell_id: US_AP_Mk8
+mv_fps: 2500.0
+drag_curve: "Type 8 (KD8) — US Navy WWII heavy AP"
+atmosphere: ICAO_sea_level
+_sources:
+  - source: "BuOrd OP 770 — 16\"/50 Mk 7 Mark 8 AP firing tables, new-gun MV 2500 fps"
+  - source: "Reference Doc §5.1; navweaps.com/Weapons/WNUS_16-50_mk7.php"
+    url: "http://navweaps.com/Weapons/WNUS_16-50_mk7.php"
+notes: |
+  Calculated for ICAO Standard Atmosphere at sea level (15°C / 1013.25 hPa).
+  Iowa-class new-gun MV; average-gun MV is 2425 fps (use a separate range table).

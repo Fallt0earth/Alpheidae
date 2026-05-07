@@ -1,0 +1,24 @@
+id: IT_Terni_post1930
+nation: IT
+name: "Italian Terni Cemented (TC), post-1930"
+type: face_hardened
+years: [1934, 1943]
+bhn_face: 700
+bhn_back: 225
+chill_depth_pct: 0.30
+blt: 0.70
+pct_elongation: 0.171
+pqf_facehard:
+  is_sourced: true
+  value: 0.98
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'TERNI' (Q=0.98)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+    - source: "Okun (advocacy by G. Elder); Reference Doc §3.4, §7.3"
+fh80_armor_index: 15
+_sources:
+  - source: "Reference Doc §3.2"
+notes: |
+  Variable face thickness — best thick KC-type and near-best thin KC-type.
+  UB computed by FACECALC based on plate thickness. Per Reference Doc §7.3,
+  the high quality ranking is Okun's view but not universally accepted.

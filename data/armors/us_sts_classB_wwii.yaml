@@ -1,0 +1,19 @@
+id: US_STS_ClassB_WWII
+nation: US
+name: "U.S. STS / Class B (WWII)"
+type: homogeneous
+years: [1930, 1945]
+bhn: 225
+pct_elongation: 0.25
+pqf_m79apclc:
+  is_sourced: true
+  value: 1.00
+  _sources:
+    - source: "Okun, M79APCLC reference: STS at 25% El defines PQF=1.00"
+      url: "http://navweaps.com/index_nathan/M79apdoc.php"
+_sources:
+  - source: "Okun, metalprpsept2009.php; Reference Doc §3.1"
+notes: |
+  The dimensional reference for the entire FACEHARD/M79APCLC ecosystem.
+  STS made by Carnegie/Carnegie-Illinois (BuShips); Class B by Bethlehem,
+  Midvale, Carnegie/C-I (BuOrd).

@@ -1,0 +1,31 @@
+id: IT_381mm_50_M1934
+nation: IT
+name: '381 mm/50 Ansaldo M1934'
+caliber_mm: 381.0
+caliber_in: 15.0
+barrel_calibers: 50
+year_introduced: 1940
+ships: [Littorio, Vittorio Veneto, Roma, "Impero (incomplete)"]
+shells:
+  - id: IT_381mm_granata_perforante
+    type: APCBC
+    weight_lb: 1950.0
+    weight_kg: 884.8
+    body_weight_lb: 1450.0
+    crh_external: 4.0
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2854.0  # 870 m/s as designed
+    avg_gun_mv_fps: 2789.0  # 850 m/s in service due to dispersion
+    fh80_nation_index: 5
+    fh80_projectile_index: 12
+    _sources:
+      - source: "navweaps.com/Weapons/WNIT_15-50_m1934.php"
+        url: "http://navweaps.com/Weapons/WNIT_15-50_m1934.php"
+      - source: "Bagnasco & de Toro; Fraccaroli (Warship Vol. I)"
+_sources:
+  - source: "Reference Doc §4.5"
+notes: |
+  "Palla" / Granata Perforante APCBC. Original MV 870 m/s reduced to 850
+  m/s due to barrel-wear-induced dispersion. FH80 projectile #12 in the
+  Italian table (Italian post-1930 15-38cm APC, est. from BR Mk 5A).

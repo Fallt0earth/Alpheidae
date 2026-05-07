@@ -1,0 +1,25 @@
+id: BR_CA_post1930
+nation: UK
+name: "British Cemented Armor (CA), post-1930"
+type: face_hardened
+years: [1930, 1945]
+bhn_face: 600
+bhn_back: 225
+chill_depth_pct: 0.30
+blt: 0.70
+pct_elongation: 0.25
+pqf_facehard:
+  is_sourced: true
+  value: 0.928
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'CA' (Q=0.928)"
+      url: "http://www.combinedfleet.com/gunarmor.htm"
+    - source: "Reference Doc §3.4 — British CA post-1930 quality factor"
+fh80_armor_index: 14
+_sources:
+  - source: "Okun, metalprpsept2009.php"
+notes: |
+  Thinnest 25-30% face KC-type armor made after 1930. Deliberately softer
+  cemented face than KC n/A to prevent brittle face spallation. Post-WWII
+  British testing (1946-48, cited by N. Robertson and others) suggests CA
+  may be as good as US Class A; the 0.928 value is Okun's normalized convention.
