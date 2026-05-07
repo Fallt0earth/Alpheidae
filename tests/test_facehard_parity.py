@@ -37,10 +37,6 @@ _KNOWN_PORT_GAPS = {
         "high-OB damage-state dispatch (FH80MAIN.BAS:1050+) not yet ported",
     "iowa_ap8_wwiicla_12in_60deg":
         "high-OB damage-state dispatch (FH80MAIN.BAS:1050+) not yet ported",
-    "kgv_14in_ca_12in_0deg":
-        "BEND=1 projectile MODIFYVDF branch (FH80SBM2.BAS:514-526) not yet ported",
-    "kgv_14in_ca_12in_30deg":
-        "BEND=1 projectile MODIFYVDF branch (FH80SBM2.BAS:514-526) not yet ported",
 }
 
 

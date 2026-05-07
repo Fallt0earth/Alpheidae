@@ -21,7 +21,7 @@ Field reference (from BAS comments at FH80SBM1.BAS:56-117):
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass
 from enum import IntEnum
 
 
@@ -138,8 +138,11 @@ def _us_uncmn(  # noqa: PLR0913
     UCMN1: CARDONALD=2 (best uncapped/soft-capped sheath-hardened)
     UCMN2: ALD/BLD/CLD=0, AED/BED/CED=-1, BEND=0, PDAM=-1 (= PLIM no-op)
     """
+    # BAS sentinel: PDAM = -1 means "use PLIM as the damage quality factor".
+    # We pre-resolve to PLIM here so downstream code never has to handle the
+    # sentinel; it works because no part of the port checks for pdam == -1.
     return FH80Projectile(
-        plim=plim, pdam=plim,  # PDAM = -1 in BAS means "use PLIM"
+        plim=plim, pdam=plim,
         shatres=shatres, apcap=apcap, ltcase=ltcase,
         critagl=critagl, nsdamagl=nsdamagl,
         braak=braak, cardonald=cardonald, bend=0,
@@ -262,9 +265,8 @@ BR_PROJECTILES: dict[int, FH80Projectile] = {
     4: _br_bcmn1(apcap=1, plim=0.728, pdam=0.5, ltcase=2, braak=2, cardonald=0),
     5: DEFAULT4,
     6: _br_bcmn1(apcap=1, plim=0.985, pdam=0.985, ltcase=0, braak=1, cardonald=0),
-    7: replace(  # 13.5"-15" forged-steel APC 1913-18: BPR7 sets CARDONALD=2 BEFORE BCMN1
-        _br_bcmn1(apcap=1, plim=1.0, pdam=1.0, ltcase=0, braak=0, cardonald=2),
-    ),
+    # BPR7: 13.5"-15" forged-steel APC 1913-18 (CARDONALD=2 set by BPR7 before BCMN1)
+    7: _br_bcmn1(apcap=1, plim=1.0, pdam=1.0, ltcase=0, braak=0, cardonald=2),
     8: _br_bcmn2(plim=1.0, pdam=1.0, critagl=0.0,
                  ald=0.0004301, bld=1.845, cld=0.0027),
     9: _br_bcmn2(plim=1.02, pdam=1.02, critagl=0.0,

@@ -176,11 +176,11 @@ def projqmods(
 
 
 def calc_vdf(armor: FH80ArmorParams, proj: FH80Projectile,
-             armor_idx: FH80ArmorIndex, hard: int) -> tuple[float, float]:
+             armor_idx: FH80ArmorIndex, hard: int,
+             obliquity_deg: float) -> tuple[float, float]:
     """Port of FH80SBM1.BAS:709-760 SUB CALCVDF.
 
     Returns (VDFSTD, VDFBND) — velocity holing differential constants.
-    For the happy path (no British BEND projectile), VDFBND = 0.
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
 
@@ -192,10 +192,25 @@ def calc_vdf(armor: FH80ArmorParams, proj: FH80Projectile,
     else:
         vdfstd = VDFSTDWW1
 
-    # VDFBND for British deformable non-Cardonald projectiles (BAS:746-757)
+    # VDFBND for British deformable non-Cardonald projectiles (BAS:746-757).
+    # Port of:
+    #   IF ((BEND = 1) AND (CARDONALD = 0)) THEN
+    #     OBVDF = OB; IF OB < 22.5 THEN OBVDF = 22.5; IF OB > 45 THEN OBVDF = 45
+    #     VDFVAL = (π/2) · (2·(OBVDF-22.5)/22.5 + 1)
+    #     VDFBND = (VDFUSED/(DIF1+DIF2)) · (DIF1·(1 - sin(VDFVAL))/2 + DIF2)
     if proj.bend == 1 and proj.cardonald == 0:
-        # Not exercised in happy path — flag in audit
-        vdfbnd = 0.0  # placeholder; real BAS calc is in CALCVDF for BEND projectiles
+        vdfused = vdfstd  # CALCVDF sets VDFUSED = VDFSTD as default for non-deforming
+        obvdf = obliquity_deg
+        if obvdf < 22.5:
+            obvdf = 22.5
+        if obvdf > 45.0:
+            obvdf = 45.0
+        vdfval_rad = math.radians(90.0) * (2.0 * (obvdf - 22.5) / 22.5 + 1.0)
+        dif1 = 0.08
+        dif2 = 0.01
+        vdfbnd = (vdfused / (dif1 + dif2)) * (
+            dif1 * (1.0 - math.sin(vdfval_rad)) / 2.0 + dif2
+        )
     else:
         vdfbnd = 0.0
 
@@ -208,6 +223,15 @@ def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
     """Port of FH80SBM2.BAS:1168-1199 SUB SHTRMULTSELECT.
 
     Returns SHATMULT — multiplier for shattered-projectile NBL/HBL.
+
+    KNOWN PORT GAP (DORMANT): the original BAS conditions for SHATMULT=1.2
+    and SHATMULT=1.4 include NSSHAT flag checks (BAS:1184, 1186) that this
+    port omits. NSSHAT is the nose-only-shatter flag set in the post-impact
+    damage state machine (NOSEDAM/SHATRDAM), which the happy-path port does
+    not yet model. SHATMULT only feeds VLSHAT/VHSHAT (the shatter limits
+    N2/N3) which are NOT exposed by the happy-path NBL/HBL output, so this
+    omission is unreachable today. Will need fixing if/when the shatter
+    regime is added in v1.1.
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
     if is_harvey:
@@ -242,15 +266,11 @@ def modify_vdf_basic(
     armor_idx: FH80ArmorIndex,
     plate_thickness_in: float,
     proj: FH80Projectile,
+    armor: FH80ArmorParams,
 ) -> tuple[float, float]:
-    """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (simplified for happy path).
-
-    Returns (VHTRU, VHND) — final HBL values. Full SUB has Harvey branch and
-    several edge cases for BEND projectiles; this simplified port handles
-    Harvey + non-deformable AP path which covers the common cases.
-
-    For the happy path (BRAIK==0, LTCASE!=2, BEND==0, plain AP), the formula
-    reduces to:  VHTRU = (1 - VDFSTD) · VLTRU
+    """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (covers Harvey, BEND=1, and
+    standard AP paths). The damage-state dispatch at FH80MAIN.BAS:1000+ is NOT
+    covered here — that's a separate piece (high-OB shatter regime).
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
 
@@ -263,19 +283,24 @@ def modify_vdf_basic(
         vdf_combined = VDFBRK + vdfthin
         vhtru = (1.0 - vdf_combined) * vltru
         vhnd = (1.0 - vdf_combined) * vlnd
-    else:
-        # Non-Harvey, no VDFBND, normal projectile (BAS:514-516)
-        if vdfbnd == 0.0 and (proj.braak == 0 or proj.ltcase == 2):
-            vhtru = (1.0 - vdfstd) * vltru
-            vhnd = (1.0 - vdfstd) * vlnd
-        elif vdfbnd > 0.0:
-            # BEND projectile — not in happy path
+    elif vdfbnd == 0.0 and (proj.braak == 0 or proj.ltcase == 2):
+        # Standard AP path (BAS:514-516)
+        vhtru = (1.0 - vdfstd) * vltru
+        vhnd = (1.0 - vdfstd) * vlnd
+    elif vdfbnd > 0.0:
+        # BEND=1 British deformable projectile (BAS:517-526)
+        # Special averaging for medium-face SOFTSHAT=1 armors with no cartwheel
+        if 45.0 < armor.ub < 70.0 and armor.cartwl == 0 and armor.softshat == 1:
+            avg_vdf = (vdfstd + vdfbnd) / 2.0
+            vhtru = (1.0 - avg_vdf) * vltru
+            vhnd = (1.0 - avg_vdf) * vlnd
+        else:
             vhtru = (1.0 - vdfbnd) * vltru
             vhnd = (1.0 - vdfbnd) * vlnd
-        else:
-            # Weak-bodied projectile (BRAIK>0 and LTCASE!=2)
-            vhtru = (1.0 - VDFBRK) * vltru
-            vhnd = (1.0 - VDFBRK) * vlnd
+    else:
+        # Weak-bodied projectile, BRAIK>0 and LTCASE!=2 (BAS:528-536)
+        vhtru = (1.0 - VDFBRK) * vltru
+        vhnd = (1.0 - VDFBRK) * vlnd
 
     return math.floor(vhtru), math.floor(vhnd)
 
@@ -422,7 +447,7 @@ def compute_facehard_nbl_hbl(
         )
 
     # --- 11. CALCVDF ---
-    vdfstd, vdfbnd = calc_vdf(armor, proj, armor_idx, hard)
+    vdfstd, vdfbnd = calc_vdf(armor, proj, armor_idx, hard, inputs.obliquity_deg)
     intermediates["VDFSTD"] = vdfstd
     intermediates["VDFBND"] = vdfbnd
 
@@ -452,7 +477,7 @@ def compute_facehard_nbl_hbl(
     # --- 14. MODIFYVDF ---
     vhtru, vhnd = modify_vdf_basic(
         vltru, vlnd, vdfstd, vdfbnd, armor_idx,
-        inputs.plate_thickness_in, proj,
+        inputs.plate_thickness_in, proj, armor,
     )
     intermediates["VHTRU"] = float(vhtru)
     intermediates["VHND"] = float(vhnd)

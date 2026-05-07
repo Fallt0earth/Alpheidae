@@ -30,17 +30,25 @@ class ApplicabilityNote:
 
 @dataclass(frozen=True, slots=True)
 class ResultBracket:
-    """±2.5% V / ±2.5° Ob epistemic uncertainty bracket per Okun M79apdoc.php.
+    """Epistemic uncertainty bracket on NBL/HBL per Okun M79apdoc.php.
 
-    Naval Limit and Holing Limit each carry low/high bounds derived by perturbing
-    the inputs (V_strike ±2.5%, obliquity ±2.5°) and taking the worst-case range.
+    IMPORTANT: as populated by individual kernels' default `compute()`, the
+    bracket reflects ONLY ±2.5° obliquity perturbation — NOT the full ±2.5%V
+    envelope. To get the full ±V±Ob envelope (Okun's recommended minimum
+    epistemic uncertainty for any historical scenario), call
+    `navpen.calc.uncertainty.compute_with_full_bracket(kernel, inputs)`
+    instead of kernel.compute() directly.
+
+    The `perturbations` tuple is set to the ACTUAL perturbations applied:
+    `("Ob±2.5°",)` for kernel-default brackets, and `("V±2.5%", "Ob±2.5°")`
+    only after `compute_with_full_bracket()` has widened the envelope.
     """
 
     nbl_low_fps: float
     nbl_high_fps: float
     hbl_low_fps: float
     hbl_high_fps: float
-    perturbations: tuple[str, ...] = ("V±2.5%", "Ob±2.5°")
+    perturbations: tuple[str, ...] = ("Ob±2.5°",)
 
 
 @dataclass(frozen=True, slots=True)
