@@ -10,20 +10,27 @@ and Okun's tool runs in DOSBox without any DOS or QuickBASIC knowledge.
 Run:
     .venv/Scripts/python.exe build/preservation_bundle/make_bundle.py
 
-This script does NOT download DOSBox-Staging — it expects the user to
-either bundle a portable copy at build/preservation_bundle/dosbox-staging/
-(pre-extracted from the official release zip) or to install DOSBox-Staging
-on the target system. The launcher scripts try multiple paths.
+The script automatically bundles whatever it finds at
+    build/preservation_bundle/dosbox-staging/{windows,macos,linux}/
+into the zip. To populate the Windows binaries from a locally-installed
+copy of DOSBox-Staging, pass `--copy-local-windows-dosbox`. To produce a
+"DOSBox-not-included" bundle (relying on the launcher scripts to find a
+system DOSBox install), simply run with no flags and an empty
+dosbox-staging/ folder.
 """
 
 from __future__ import annotations
 
+import argparse
+import os
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_DIR = Path(__file__).resolve().parent
+DOSBOX_LOCAL_DIR = BUILD_DIR / "dosbox-staging"
 OUTPUT_DIR = REPO_ROOT / "dist"
 OUTPUT_ZIP = OUTPUT_DIR / "Okun-Preservation-Bundle.zip"
 
@@ -261,7 +268,91 @@ In gratitude.
 """
 
 
+def _find_local_windows_dosbox() -> Path | None:
+    """Locate a Windows DOSBox-Staging installation on this machine."""
+    candidates = []
+    local_appdata = os.environ.get("LOCALAPPDATA")
+    if local_appdata:
+        candidates.append(Path(local_appdata) / "Programs" / "DOSBox Staging")
+    program_files = os.environ.get("ProgramFiles")
+    if program_files:
+        candidates.append(Path(program_files) / "DOSBox Staging")
+    for p in candidates:
+        if (p / "dosbox.exe").is_file():
+            return p
+    return None
+
+
+def _seed_local_windows_dosbox() -> None:
+    """Copy the user's installed DOSBox-Staging into dosbox-staging/windows/."""
+    src = _find_local_windows_dosbox()
+    if src is None:
+        raise SystemExit(
+            "No local DOSBox-Staging install found. Searched %LOCALAPPDATA%\\"
+            "Programs\\DOSBox Staging and %ProgramFiles%\\DOSBox Staging."
+        )
+    dst = DOSBOX_LOCAL_DIR / "windows"
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True, exist_ok=True)
+    print(f"Copying DOSBox-Staging from {src} -> {dst}")
+    for item in src.rglob("*"):
+        rel = item.relative_to(src)
+        target = dst / rel
+        if item.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target)
+    print(f"Seeded {dst} ({_count_files(dst)} files).")
+
+
+def _count_files(path: Path) -> int:
+    return sum(1 for p in path.rglob("*") if p.is_file())
+
+
+def _bundle_dosbox_staging(zf: zipfile.ZipFile) -> int:
+    """Recursively add build/preservation_bundle/dosbox-staging/ contents to zip.
+
+    Returns the number of files added. 0 means no DOSBox payload was bundled
+    and the launchers will fall back to a system-installed DOSBox.
+    """
+    if not DOSBOX_LOCAL_DIR.is_dir():
+        return 0
+    count = 0
+    for item in DOSBOX_LOCAL_DIR.rglob("*"):
+        if not item.is_file():
+            continue
+        rel = item.relative_to(BUILD_DIR)  # gives "dosbox-staging/..."
+        # Preserve executable bit on macOS / Linux dosbox binaries
+        info = zipfile.ZipInfo(str(rel).replace("\\", "/"))
+        # Mark .so/.dylib/non-extension files in macos/ or linux/ as executable
+        is_executable = (
+            rel.parts[1] in ("macos", "linux")
+            and (item.suffix == "" or item.name in {"dosbox", "DOSBox-Staging"})
+        )
+        info.external_attr = (0o100755 if is_executable else 0o100644) << 16
+        with item.open("rb") as fh:
+            zf.writestr(info, fh.read())
+        count += 1
+    return count
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument(
+        "--copy-local-windows-dosbox",
+        action="store_true",
+        help=(
+            "Before bundling, copy the user's installed DOSBox-Staging into "
+            "build/preservation_bundle/dosbox-staging/windows/."
+        ),
+    )
+    args = parser.parse_args()
+
+    if args.copy_local_windows_dosbox:
+        _seed_local_windows_dosbox()
+
     if not all(p.exists() for p in OKUN_FILES.values()):
         missing = [k for k, v in OKUN_FILES.items() if not v.exists()]
         raise SystemExit(f"Missing Okun source files: {missing}")
@@ -302,15 +393,32 @@ def main() -> None:
         zf.writestr("ATTRIBUTION.txt", ATTRIBUTION_TXT)
         print("  + README.txt, ATTRIBUTION.txt")
 
+        # Bundle DOSBox-Staging payload if present
+        dbx_count = _bundle_dosbox_staging(zf)
+        if dbx_count > 0:
+            print(f"  + dosbox-staging/ ({dbx_count} files)")
+
     size_kb = OUTPUT_ZIP.stat().st_size / 1024
-    print(f"\nDone. Bundle size: {size_kb:.1f} KB at {OUTPUT_ZIP}")
+    size_mb = size_kb / 1024
     print(
-        "\nNote: this bundle does NOT include DOSBox-Staging itself. "
-        "Users install it separately (see README.txt). To ship a fully "
-        "self-contained bundle, drop a portable DOSBox-Staging release "
-        "into build/preservation_bundle/dosbox-staging/{windows|macos|linux}/ "
-        "before re-running this script."
+        f"\nDone. Bundle size: "
+        f"{size_mb:.1f} MB ({size_kb:,.0f} KB) at {OUTPUT_ZIP}"
     )
+    if dbx_count == 0:
+        print(
+            "\nNote: this bundle does NOT include DOSBox-Staging itself. "
+            "Users install it separately (see README.txt). To ship a fully "
+            "self-contained Windows bundle, run with --copy-local-windows-dosbox "
+            "or drop portable releases into "
+            "build/preservation_bundle/dosbox-staging/{windows|macos|linux}/ "
+            "before re-running this script."
+        )
+    else:
+        print(
+            f"\nDOSBox-Staging payload included ({dbx_count} files). "
+            "Bundle is self-contained on platforms with bundled binaries; "
+            "launchers fall back to a system DOSBox install on the others."
+        )
 
 
 if __name__ == "__main__":
