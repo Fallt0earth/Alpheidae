@@ -1,0 +1,638 @@
+"""Calculation tab — inputs on the left, result + audit + citations on the right.
+
+Inputs:
+  - Gun & shell selectors (populated from registry)
+  - Muzzle velocity radio (new gun / avg gun / supercharge / manual)
+  - Range with V_strike + AoF auto-fill from the range table; manual override toggle
+  - Armor selector + plate thickness
+  - Compound-angle inputs: detailed (9 fields) or expert (theta_v / theta_h) toggle
+  - Kernel selector (FACEHARD / M79APCLC / De Marre / Krupp / USN Empirical)
+  - Calculate button
+  - Plot vs Range button (signals MainWindow to switch to chart tab)
+
+Result:
+  - Naval Limit + bracket
+  - Holing Limit + bracket
+  - V_strike, % NBL/HBL, penetration verdict
+  - Red banner if BoundedResult (unsourced PQF)
+
+Audit trail (read-only QTextEdit) + Citations list with clickable URLs.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import replace as dc_replace
+from typing import Any
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QDesktopServices, QFont, QTextCursor
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    QSizePolicy,
+    QSpinBox,
+    QSplitter,
+    QStackedWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+from navpen.ballistics.range_table import BallisticLookup, RangeTableMiss, lookup
+from navpen.calc.de_marre import DeMarreKernel
+from navpen.calc.facehard.kernel import FacehardKernel
+from navpen.calc.kernels import PenetrationKernel, ShotInputs
+from navpen.calc.krupp_allpurpose import KruppAllPurposeKernel
+from navpen.calc.m79apclc import M79APCLCKernel
+from navpen.calc.result import Applicability, BoundedResult, Result
+from navpen.calc.uncertainty import (
+    compute_bounded_via_neighbors,
+    compute_with_full_bracket,
+)
+from navpen.calc.usn_empirical import UsnEmpiricalKernel
+from navpen.data.models import Armor, ArmorType, Gun, Shell
+from navpen.data.registry import RegistryBundle
+from navpen.geometry.compound_angle import (
+    DetailedAngleInputs,
+    TargetClass,
+    expert_obliquity,
+    reduce_to_net_obliquity,
+)
+
+
+KERNEL_NAMES = ("FACEHARD", "M79APCLC", "De Marre", "Krupp All-Purpose", "USN Empirical")
+
+
+class CalcView(QWidget):
+    plot_requested = Signal(str, str, str, float, str)
+    """Args: gun_id, shell_id, armor_id, plate_thickness_in, kernel_name."""
+
+    def __init__(self, registry: RegistryBundle):
+        super().__init__()
+        self.registry = registry
+
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.addWidget(self._build_input_pane())
+        splitter.addWidget(self._build_result_pane())
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 2)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.addWidget(splitter)
+
+        self._refresh_shell_choices()
+        self._refresh_range_table_lookup()
+
+    # --- Input pane ----------------------------------------------------------
+
+    def _build_input_pane(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(10)
+
+        # --- Gun + Shell --------------------------------------------------
+        gun_box = QGroupBox("Gun and Projectile")
+        gun_form = QFormLayout(gun_box)
+        self.gun_combo = QComboBox()
+        for gun_id, gun in sorted(self.registry.guns.items()):
+            self.gun_combo.addItem(f"{gun.nation} — {gun.name} ({gun.year_introduced or '?'})", gun_id)
+        self.gun_combo.currentIndexChanged.connect(self._refresh_shell_choices)
+        gun_form.addRow("Gun:", self.gun_combo)
+
+        self.shell_combo = QComboBox()
+        self.shell_combo.currentIndexChanged.connect(self._refresh_range_table_lookup)
+        gun_form.addRow("Shell:", self.shell_combo)
+
+        # MV radios
+        mv_row = QWidget()
+        mv_layout = QHBoxLayout(mv_row)
+        mv_layout.setContentsMargins(0, 0, 0, 0)
+        self.mv_radio_new = QRadioButton("new gun")
+        self.mv_radio_avg = QRadioButton("avg gun")
+        self.mv_radio_super = QRadioButton("supercharge")
+        self.mv_radio_manual = QRadioButton("manual:")
+        self.mv_radio_new.setChecked(True)
+        self.mv_manual = QDoubleSpinBox()
+        self.mv_manual.setRange(100.0, 4000.0)
+        self.mv_manual.setSuffix(" fps")
+        self.mv_manual.setValue(2500.0)
+        for w in (self.mv_radio_new, self.mv_radio_avg, self.mv_radio_super,
+                  self.mv_radio_manual, self.mv_manual):
+            mv_layout.addWidget(w)
+        self.mv_group = QButtonGroup()
+        for rb in (self.mv_radio_new, self.mv_radio_avg,
+                   self.mv_radio_super, self.mv_radio_manual):
+            self.mv_group.addButton(rb)
+        self.mv_group.buttonClicked.connect(self._refresh_range_table_lookup)
+        gun_form.addRow("MV:", mv_row)
+        layout.addWidget(gun_box)
+
+        # --- Range / V_strike / AoF -----------------------------------------
+        range_box = QGroupBox("Range / Striking Velocity / Angle of Fall")
+        range_form = QFormLayout(range_box)
+        self.range_spin = QDoubleSpinBox()
+        self.range_spin.setRange(0.0, 60000.0)
+        self.range_spin.setSuffix(" yd")
+        self.range_spin.setValue(20000.0)
+        self.range_spin.setSingleStep(1000.0)
+        self.range_spin.valueChanged.connect(self._refresh_range_table_lookup)
+        range_form.addRow("Range:", self.range_spin)
+
+        self.vstrike_label = QLabel("(no range table)")
+        range_form.addRow("V_strike (auto):", self.vstrike_label)
+        self.aof_label = QLabel("(no range table)")
+        range_form.addRow("AoF (auto):", self.aof_label)
+
+        self.override_check = QCheckBox("Override V_strike & AoF (manual entry)")
+        self.override_check.toggled.connect(self._on_override_toggled)
+        range_form.addRow(self.override_check)
+
+        self.vstrike_manual = QDoubleSpinBox()
+        self.vstrike_manual.setRange(50.0, 4000.0)
+        self.vstrike_manual.setSuffix(" fps")
+        self.vstrike_manual.setValue(1740.0)
+        self.vstrike_manual.setEnabled(False)
+        range_form.addRow("V_strike (manual):", self.vstrike_manual)
+
+        self.aof_manual = QDoubleSpinBox()
+        self.aof_manual.setRange(0.0, 89.0)
+        self.aof_manual.setSuffix(" °")
+        self.aof_manual.setSingleStep(0.5)
+        self.aof_manual.setValue(14.92)
+        self.aof_manual.setEnabled(False)
+        range_form.addRow("AoF (manual):", self.aof_manual)
+        layout.addWidget(range_box)
+
+        # --- Armor / thickness ---------------------------------------------
+        armor_box = QGroupBox("Armor")
+        armor_form = QFormLayout(armor_box)
+        self.armor_combo = QComboBox()
+        for armor_id, armor in sorted(self.registry.armors.items()):
+            label = f"{armor.nation} — {armor.name}"
+            if armor.pqf_facehard and not armor.pqf_facehard.is_sourced:
+                label = "⚠ " + label + " (PQF unsourced)"
+            elif armor.pqf_m79apclc and not armor.pqf_m79apclc.is_sourced:
+                label = "⚠ " + label + " (PQF unsourced)"
+            self.armor_combo.addItem(label, armor_id)
+        armor_form.addRow("Armor:", self.armor_combo)
+
+        self.thickness_spin = QDoubleSpinBox()
+        self.thickness_spin.setRange(0.1, 50.0)
+        self.thickness_spin.setSuffix(" in")
+        self.thickness_spin.setSingleStep(0.5)
+        self.thickness_spin.setValue(12.0)
+        armor_form.addRow("Thickness:", self.thickness_spin)
+        layout.addWidget(armor_box)
+
+        # --- Compound angle: detailed/expert toggle ------------------------
+        angle_box = QGroupBox("Compound Angle of Impact")
+        angle_layout = QVBoxLayout(angle_box)
+        toggle_row = QHBoxLayout()
+        self.detailed_radio = QRadioButton("Detailed (auto-compose θ_v, θ_h)")
+        self.expert_radio = QRadioButton("Expert (raw θ_v, θ_h)")
+        self.detailed_radio.setChecked(True)
+        self.detailed_radio.toggled.connect(self._on_angle_mode_toggled)
+        toggle_row.addWidget(self.detailed_radio)
+        toggle_row.addWidget(self.expert_radio)
+        toggle_row.addStretch()
+        angle_layout.addLayout(toggle_row)
+
+        self.angle_stack = QStackedWidget()
+        self.angle_stack.addWidget(self._build_detailed_angle_panel())
+        self.angle_stack.addWidget(self._build_expert_angle_panel())
+        angle_layout.addWidget(self.angle_stack)
+        layout.addWidget(angle_box)
+
+        # --- Kernel selector + buttons -------------------------------------
+        kernel_box = QGroupBox("Calculation")
+        kernel_form = QFormLayout(kernel_box)
+        self.kernel_combo = QComboBox()
+        for k in KERNEL_NAMES:
+            self.kernel_combo.addItem(k)
+        kernel_form.addRow("Kernel:", self.kernel_combo)
+
+        self.calc_button = QPushButton("Calculate")
+        self.calc_button.clicked.connect(self.calculate)
+        bf = self.calc_button.font()
+        bf.setBold(True)
+        self.calc_button.setFont(bf)
+        kernel_form.addRow(self.calc_button)
+
+        self.plot_button = QPushButton("Plot vs Range →")
+        self.plot_button.clicked.connect(self._on_plot_clicked)
+        kernel_form.addRow(self.plot_button)
+
+        layout.addWidget(kernel_box)
+        layout.addStretch()
+
+        scroll.setWidget(body)
+        return scroll
+
+    def _build_detailed_angle_panel(self) -> QWidget:
+        w = QWidget()
+        form = QFormLayout(w)
+        form.setContentsMargins(0, 0, 0, 0)
+
+        def _spin(min_v, max_v, init=0.0, step=1.0, suffix=" °"):
+            sb = QDoubleSpinBox()
+            sb.setRange(min_v, max_v)
+            sb.setValue(init)
+            sb.setSingleStep(step)
+            sb.setSuffix(suffix)
+            return sb
+
+        self.aof_detailed = _spin(0.0, 89.0, 14.92, 0.5)
+        self.aof_detailed.setToolTip("Angle of fall (auto-filled from range table; can be overridden above)")
+        form.addRow("Angle of fall:", self.aof_detailed)
+        self.belt_inc = _spin(-30.0, 30.0, 0.0, 1.0)
+        self.belt_inc.setToolTip("Belt inclination from vertical: + = top tilted INBOARD (Iowa = +19, Yamato = +20)")
+        form.addRow("Belt inclination:", self.belt_inc)
+        self.deck_inc = _spin(-30.0, 30.0, 0.0, 1.0)
+        self.deck_inc.setToolTip("Deck inclination: + = sloped down toward outboard")
+        form.addRow("Deck inclination:", self.deck_inc)
+        self.target_pitch = _spin(-15.0, 15.0, 0.0, 0.5)
+        self.target_pitch.setToolTip("Target ship pitch: + = bow up")
+        form.addRow("Target pitch:", self.target_pitch)
+        self.target_heel = _spin(-30.0, 30.0, 0.0, 0.5)
+        self.target_heel.setToolTip("Target ship heel: + = top of struck side toward firer")
+        form.addRow("Target heel:", self.target_heel)
+        self.target_angle = _spin(0.0, 180.0, 90.0, 5.0)
+        self.target_angle.setToolTip("US convention: 90° = perfect broadside (0° horizontal obliquity)")
+        form.addRow("Target angle:", self.target_angle)
+        self.yaw_spin = _spin(-15.0, 15.0, 0.0, 0.5)
+        self.yaw_spin.setToolTip("Projectile yaw (signed). Merged into θ_h at half magnitude per Okun's rule.")
+        form.addRow("Yaw:", self.yaw_spin)
+        self.flare_spin = _spin(-30.0, 30.0, 0.0, 1.0)
+        self.flare_spin.setToolTip("Hull flare angle (e.g. forward-of-midship): + adds to θ_h")
+        form.addRow("Hull flare:", self.flare_spin)
+
+        self.target_class_combo = QComboBox()
+        for tc in TargetClass:
+            self.target_class_combo.addItem(tc.value, tc)
+        form.addRow("Target plate class:", self.target_class_combo)
+        return w
+
+    def _build_expert_angle_panel(self) -> QWidget:
+        w = QWidget()
+        form = QFormLayout(w)
+        form.setContentsMargins(0, 0, 0, 0)
+        self.theta_v_spin = QDoubleSpinBox()
+        self.theta_v_spin.setRange(0.0, 89.0)
+        self.theta_v_spin.setSuffix(" ° from-normal")
+        form.addRow("θ_v:", self.theta_v_spin)
+        self.theta_h_spin = QDoubleSpinBox()
+        self.theta_h_spin.setRange(0.0, 89.0)
+        self.theta_h_spin.setSuffix(" ° from-normal")
+        form.addRow("θ_h:", self.theta_h_spin)
+        return w
+
+    def _on_angle_mode_toggled(self, _checked: bool) -> None:
+        self.angle_stack.setCurrentIndex(0 if self.detailed_radio.isChecked() else 1)
+
+    # --- Result pane ---------------------------------------------------------
+
+    def _build_result_pane(self) -> QWidget:
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(8, 8, 8, 8)
+
+        self.banner = QLabel("")
+        self.banner.setStyleSheet(
+            "background:#fee; color:#900; border:1px solid #c66; "
+            "padding:8px; font-weight:bold;"
+        )
+        self.banner.setWordWrap(True)
+        self.banner.setVisible(False)
+        layout.addWidget(self.banner)
+
+        # Result summary
+        result_box = QGroupBox("Result")
+        rform = QFormLayout(result_box)
+        self.result_nbl = QLabel("—")
+        self.result_nbl_bracket = QLabel("—")
+        self.result_hbl = QLabel("—")
+        self.result_hbl_bracket = QLabel("—")
+        self.result_vstrike = QLabel("—")
+        self.result_pct = QLabel("—")
+        self.result_verdict = QLabel("—")
+        font_bold = self.result_verdict.font()
+        font_bold.setBold(True)
+        self.result_verdict.setFont(font_bold)
+        rform.addRow("Naval Limit (NBL):", self.result_nbl)
+        rform.addRow("  bracket:", self.result_nbl_bracket)
+        rform.addRow("Holing Limit (HBL):", self.result_hbl)
+        rform.addRow("  bracket:", self.result_hbl_bracket)
+        rform.addRow("V_strike:", self.result_vstrike)
+        rform.addRow("% of NBL/HBL:", self.result_pct)
+        rform.addRow("Penetration:", self.result_verdict)
+        layout.addWidget(result_box)
+
+        # Audit trail
+        audit_box = QGroupBox("Audit Trail")
+        audit_layout = QVBoxLayout(audit_box)
+        self.audit_text = QTextEdit()
+        self.audit_text.setReadOnly(True)
+        f = QFont("Consolas, Courier New, monospace")
+        f.setStyleHint(QFont.StyleHint.Monospace)
+        self.audit_text.setFont(f)
+        audit_layout.addWidget(self.audit_text)
+        copy_btn = QPushButton("Copy audit trail")
+        copy_btn.clicked.connect(lambda: self.audit_text.selectAll() or self.audit_text.copy())
+        audit_layout.addWidget(copy_btn)
+        layout.addWidget(audit_box, stretch=1)
+
+        # Citations
+        cite_box = QGroupBox("Citations")
+        cite_layout = QVBoxLayout(cite_box)
+        self.citations_label = QLabel("(no calculation yet)")
+        self.citations_label.setTextFormat(Qt.TextFormat.RichText)
+        self.citations_label.setOpenExternalLinks(True)
+        self.citations_label.setWordWrap(True)
+        cite_layout.addWidget(self.citations_label)
+        layout.addWidget(cite_box)
+
+        return body
+
+    # --- Helpers --------------------------------------------------------------
+
+    def _current_gun(self) -> Gun | None:
+        gun_id = self.gun_combo.currentData()
+        return self.registry.guns.get(gun_id)
+
+    def _current_shell(self) -> Shell | None:
+        gun = self._current_gun()
+        shell_id = self.shell_combo.currentData()
+        if gun is None or shell_id is None:
+            return None
+        for s in gun.shells:
+            if s.id == shell_id:
+                return s
+        return None
+
+    def _current_armor(self) -> Armor | None:
+        return self.registry.armors.get(self.armor_combo.currentData())
+
+    def _refresh_shell_choices(self) -> None:
+        gun = self._current_gun()
+        self.shell_combo.clear()
+        if gun is None:
+            return
+        for s in gun.shells:
+            label = f"{s.id} — {s.type.value} {s.weight_lb:.0f} lb"
+            self.shell_combo.addItem(label, s.id)
+        self._refresh_range_table_lookup()
+
+    def _on_override_toggled(self, on: bool) -> None:
+        self.vstrike_manual.setEnabled(on)
+        self.aof_manual.setEnabled(on)
+        self._refresh_range_table_lookup()
+
+    def _selected_mv_fps(self) -> float | None:
+        shell = self._current_shell()
+        if shell is None:
+            return None
+        if self.mv_radio_new.isChecked():
+            return shell.new_gun_mv_fps
+        if self.mv_radio_avg.isChecked():
+            return shell.avg_gun_mv_fps
+        if self.mv_radio_super.isChecked():
+            return shell.supercharge_mv_fps
+        return float(self.mv_manual.value())
+
+    def _refresh_range_table_lookup(self) -> None:
+        """Look up V_strike & AoF from the matching range table (if available)."""
+        if self.override_check.isChecked():
+            self.vstrike_label.setText("(manual override)")
+            self.aof_label.setText("(manual override)")
+            return
+        gun = self._current_gun()
+        shell = self._current_shell()
+        if gun is None or shell is None:
+            self.vstrike_label.setText("—")
+            self.aof_label.setText("—")
+            return
+        for rt in self.registry.range_tables_for(gun.id, shell.id):
+            res = lookup(rt, float(self.range_spin.value()))
+            if isinstance(res, BallisticLookup):
+                self.vstrike_label.setText(f"{res.vstrike_fps:.0f} fps  ({res.interpolation})")
+                self.aof_label.setText(f"{res.aof_deg:.2f}°")
+                # Mirror into the detailed-angle AoF spinbox
+                self.aof_detailed.setValue(res.aof_deg)
+                return
+            if isinstance(res, RangeTableMiss):
+                self.vstrike_label.setText(f"(out of range table: {res.reason})")
+                self.aof_label.setText("—")
+                return
+        self.vstrike_label.setText("(no range table for this gun/shell)")
+        self.aof_label.setText("(use Override above)")
+
+    # --- Calculate ----------------------------------------------------------
+
+    def calculate(self) -> None:
+        gun = self._current_gun()
+        shell = self._current_shell()
+        armor = self._current_armor()
+        if not (gun and shell and armor):
+            self.audit_text.setPlainText("Select gun, shell, and armor first.")
+            return
+
+        # 1) Resolve V_strike and AoF (manual override or from range table)
+        v_strike, aof, v_audit = self._resolve_v_and_aof(gun, shell)
+        if v_strike is None:
+            self.audit_text.setPlainText("\n".join(v_audit))
+            return
+
+        # 2) Reduce compound angle
+        if self.detailed_radio.isChecked():
+            angle_inputs = DetailedAngleInputs(
+                angle_of_fall_deg=float(self.aof_detailed.value()) if self.aof_detailed.value() else aof,
+                belt_inclination_deg=float(self.belt_inc.value()),
+                deck_inclination_deg=float(self.deck_inc.value()),
+                target_pitch_deg=float(self.target_pitch.value()),
+                target_heel_deg=float(self.target_heel.value()),
+                target_angle_deg=float(self.target_angle.value()),
+                yaw_deg=float(self.yaw_spin.value()),
+                hull_flare_deg=float(self.flare_spin.value()),
+                target_class=self.target_class_combo.currentData(),
+            )
+            obliquity_breakdown = reduce_to_net_obliquity(angle_inputs)
+        else:
+            obliquity_breakdown = expert_obliquity(
+                float(self.theta_v_spin.value()),
+                float(self.theta_h_spin.value()),
+            )
+
+        # 3) Build ShotInputs
+        inp = ShotInputs(
+            projectile_diameter_in=gun.caliber_in,
+            projectile_weight_lb=shell.weight_lb,
+            projectile_body_weight_lb=shell.body_weight_lb,
+            striking_velocity_fps=v_strike,
+            obliquity_deg=obliquity_breakdown.theta_net_deg,
+            plate_thickness_in=float(self.thickness_spin.value()),
+            armor=armor,
+            shell=shell,
+            obliquity_breakdown=obliquity_breakdown,
+        )
+
+        # 4) Pick kernel
+        kernel = self._build_kernel(armor, shell)
+
+        # 5) Compute (with full ±V±Ob bracket; route to bounded if unsourced)
+        result = self._dispatch_compute(kernel, inp, armor)
+
+        # 6) Render
+        self._render_result(result, obliquity_breakdown, v_audit)
+
+    def _resolve_v_and_aof(self, gun: Gun, shell: Shell) -> tuple[float | None, float, list[str]]:
+        audit: list[str] = []
+        if self.override_check.isChecked():
+            audit.append(f"Manual override: V_strike={self.vstrike_manual.value():.0f} fps, "
+                         f"AoF={self.aof_manual.value():.2f}°")
+            return float(self.vstrike_manual.value()), float(self.aof_manual.value()), audit
+
+        for rt in self.registry.range_tables_for(gun.id, shell.id):
+            res = lookup(rt, float(self.range_spin.value()))
+            if isinstance(res, BallisticLookup):
+                audit.append(f"Range table {rt.id!r} @ {res.range_yd:.0f} yd "
+                             f"({res.interpolation}): V={res.vstrike_fps:.0f} fps, "
+                             f"AoF={res.aof_deg:.2f}°")
+                audit.extend(res.audit)
+                return res.vstrike_fps, res.aof_deg, audit
+            if isinstance(res, RangeTableMiss):
+                audit.append(f"Range table miss ({res.reason}); enable manual override.")
+                return None, 0.0, audit
+
+        audit.append(f"No range table for {gun.id} / {shell.id}; enable manual override.")
+        return None, 0.0, audit
+
+    def _build_kernel(self, armor: Armor, shell: Shell) -> PenetrationKernel:
+        name = self.kernel_combo.currentText()
+        if name == "FACEHARD":
+            return FacehardKernel(
+                nation_index=shell.fh80_nation_index,
+                projectile_index=shell.fh80_projectile_index,
+                armor_index=armor.fh80_armor_index,
+            )
+        if name == "M79APCLC":
+            return M79APCLCKernel()
+        if name == "De Marre":
+            return DeMarreKernel()
+        if name == "Krupp All-Purpose":
+            return KruppAllPurposeKernel()
+        if name == "USN Empirical":
+            return UsnEmpiricalKernel()
+        raise ValueError(f"Unknown kernel: {name!r}")
+
+    def _dispatch_compute(self, kernel: PenetrationKernel, inp: ShotInputs,
+                           armor: Armor) -> Result | BoundedResult:
+        # Decide which PQF block applies for the unsourced check
+        pqf_block = (armor.pqf_facehard if armor.type is ArmorType.FACE_HARDENED
+                     else armor.pqf_m79apclc)
+        if pqf_block is not None and not pqf_block.is_sourced:
+            return compute_bounded_via_neighbors(kernel, inp, self.registry)
+        return compute_with_full_bracket(kernel, inp)
+
+    def _render_result(self, result, obliquity_breakdown, prefix_audit: list[str]) -> None:
+        if isinstance(result, BoundedResult):
+            self.banner.setText(
+                "⚠ This armor's plate quality factor is undocumented in the historical "
+                "record (Okun §7.5). The bracket below spans the nearest documented "
+                "neighbor armors. No central single-value estimate is offered."
+            )
+            self.banner.setVisible(True)
+            self.result_nbl.setText("n/a (bounded)")
+            self.result_nbl_bracket.setText(
+                f"{result.nbl_low_fps:.0f} – {result.nbl_high_fps:.0f} fps"
+                if math.isfinite(result.nbl_low_fps) else "(could not bound)"
+            )
+            self.result_hbl.setText("n/a (bounded)")
+            self.result_hbl_bracket.setText(
+                f"{result.hbl_low_fps:.0f} – {result.hbl_high_fps:.0f} fps"
+                if math.isfinite(result.hbl_low_fps) else "(could not bound)"
+            )
+            self.result_vstrike.setText(f"{result.striking_velocity_fps:.0f} fps")
+            self.result_pct.setText("n/a (bounded)")
+            self.result_verdict.setText("INDETERMINATE — see banner above")
+            audit_lines = prefix_audit + result.notes + [result.reason]
+        else:
+            self.banner.setVisible(False)
+            self.result_nbl.setText(f"{result.naval_limit_fps:.0f} fps")
+            self.result_nbl_bracket.setText(
+                f"{result.bracket.nbl_low_fps:.0f} – {result.bracket.nbl_high_fps:.0f} fps "
+                f"  ({', '.join(result.bracket.perturbations)})"
+            )
+            self.result_hbl.setText(f"{result.holing_limit_fps:.0f} fps")
+            self.result_hbl_bracket.setText(
+                f"{result.bracket.hbl_low_fps:.0f} – {result.bracket.hbl_high_fps:.0f} fps"
+            )
+            self.result_vstrike.setText(f"{result.striking_velocity_fps:.0f} fps")
+            self.result_pct.setText(
+                f"{result.pct_nbl_of_strike:.1f}% NBL  /  {result.pct_hbl_of_strike:.1f}% HBL"
+            )
+            verdict = []
+            if result.penetrates_nbl:
+                verdict.append("YES (full body penetration, NBL)")
+            elif result.penetrates_hbl:
+                verdict.append("PARTIAL (holes plate, HBL)")
+            else:
+                verdict.append("NO")
+            self.result_verdict.setText("  •  ".join(verdict))
+            audit_lines = (
+                prefix_audit
+                + [f"Compound angle: θ_v={obliquity_breakdown.theta_v_deg:.2f}°, "
+                   f"θ_h={obliquity_breakdown.theta_h_deg:.2f}°, "
+                   f"θ_net={obliquity_breakdown.theta_net_deg:.2f}°"]
+                + obliquity_breakdown.audit_notes
+                + [f"Kernel: {result.kernel}"]
+                + [f"Formula: {result.formula_used}"]
+                + [f"Applicability ({result.applicability.level.value}): "
+                   f"{result.applicability.message}" if result.applicability.message else ""]
+                + [""]
+                + ["--- Intermediate values ---"]
+                + [f"  {k} = {v:.6g}" for k, v in result.intermediates.items()
+                   if isinstance(v, (int, float))]
+                + [""]
+                + result.notes
+            )
+
+        self.audit_text.setPlainText("\n".join(line for line in audit_lines if line is not None))
+        # Update citations
+        if result.citations:
+            html = "<ul>"
+            for c in result.citations:
+                if c.url:
+                    html += f"<li><a href='{c.url}'>{c.source}</a></li>"
+                else:
+                    html += f"<li>{c.source}</li>"
+            html += "</ul>"
+            self.citations_label.setText(html)
+        else:
+            self.citations_label.setText("(no citations attached)")
+
+    def _on_plot_clicked(self) -> None:
+        gun = self._current_gun()
+        shell = self._current_shell()
+        armor = self._current_armor()
+        if not (gun and shell and armor):
+            return
+        self.plot_requested.emit(
+            gun.id, shell.id, armor.id,
+            float(self.thickness_spin.value()),
+            self.kernel_combo.currentText(),
+        )
