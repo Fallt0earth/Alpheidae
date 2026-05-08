@@ -84,3 +84,47 @@ def test_chart_view_plots_pen_vs_range(qapp, registry) -> None:
     )
     # The figure should have at least one axes after plotting
     assert len(window.chart_view.figure.axes) >= 1
+
+
+def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
+    """Iowa AP Mk 8 vs WWII Class A at 30° / VS=2200 fps fires the FACEHARD
+    damage chain. The damage tab should display PENTYP, EX, plug weights,
+    and a residual velocity (or '—' for under-NBL hits)."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+    dv = window.damage_view
+
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    cv.kernel_combo.setCurrentText("FACEHARD")
+    cv.thickness_spin.setValue(12.0)
+    # Override V_strike + AoF to drive a deterministic shot independent of
+    # range tables — a high-VS Iowa shot that should be a complete pen.
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2200.0)
+    cv.aof_manual.setValue(15.0)
+    cv.aof_detailed.setValue(15.0)
+    cv.calculate()
+
+    # Damage tab populated — PENTYP value is "PENTYP = N" not the empty dash.
+    assert "PENTYP" in dv.pentyp_value.text()
+    # Empty banner hidden after a successful FACEHARD calc
+    assert dv.empty_banner.isHidden() or not dv.empty_banner.isVisible()
+
+
+def test_damage_view_shows_empty_state_for_non_facehard_kernel(qapp, registry) -> None:
+    """Switching to M79APCLC should clear the damage tab back to empty state."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+    dv = window.damage_view
+
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_classB_WWII"))
+    cv.kernel_combo.setCurrentText("M79APCLC")
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2000.0)
+    cv.aof_manual.setValue(10.0)
+    cv.calculate()
+
+    # Empty banner should be visible and contain a hint
+    assert dv.empty_banner.text() != ""
+    assert "FACEHARD" in dv.empty_banner.text()

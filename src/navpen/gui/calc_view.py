@@ -51,7 +51,17 @@ from PySide6.QtWidgets import (
 
 from navpen.ballistics.range_table import BallisticLookup, RangeTableMiss, lookup
 from navpen.calc.de_marre import DeMarreKernel
+from navpen.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
+from navpen.calc.facehard.damage import (
+    DamageInputs,
+    DamageOutputs,
+    compute_facehard_damage,
+)
 from navpen.calc.facehard.kernel import FacehardKernel
+from navpen.calc.facehard.nbl_pipeline import (
+    FacehardInputs,
+    compute_facehard_nbl_hbl,
+)
 from navpen.calc.kernels import PenetrationKernel, ShotInputs
 from navpen.calc.krupp_allpurpose import KruppAllPurposeKernel
 from navpen.calc.m79apclc import M79APCLCKernel
@@ -77,6 +87,15 @@ KERNEL_NAMES = ("FACEHARD", "M79APCLC", "De Marre", "Krupp All-Purpose", "USN Em
 class CalcView(QWidget):
     plot_requested = Signal(str, str, str, float, str)
     """Args: gun_id, shell_id, armor_id, plate_thickness_in, kernel_name."""
+
+    damage_computed = Signal(object, object)
+    """Emitted on every successful FACEHARD calculation. Args: (DamageOutputs,
+    context_dict). The damage tab subscribes and renders. Emitted with
+    (None, reason_str) to signal an empty/cleared state."""
+
+    damage_unavailable = Signal(str)
+    """Emitted when damage cannot be computed (non-FACEHARD kernel, refused
+    applicability, bounded result). Carries a human-readable reason."""
 
     def __init__(self, registry: RegistryBundle):
         super().__init__()
@@ -499,6 +518,9 @@ class CalcView(QWidget):
         # 6) Render
         self._render_result(result, obliquity_breakdown, v_audit)
 
+        # 7) FACEHARD-only: compute damage state and emit for the Damage tab.
+        self._maybe_emit_damage(result, inp, armor, gun, shell)
+
     def _resolve_v_and_aof(self, gun: Gun, shell: Shell) -> tuple[float | None, float, list[str]]:
         audit: list[str] = []
         if self.override_check.isChecked():
@@ -624,6 +646,91 @@ class CalcView(QWidget):
             self.citations_label.setText(html)
         else:
             self.citations_label.setText("(no citations attached)")
+
+    def _maybe_emit_damage(
+        self,
+        result,
+        inp: ShotInputs,
+        armor: Armor,
+        gun: Gun,
+        shell: Shell,
+    ) -> None:
+        """Run the FACEHARD post-impact damage chain when applicable.
+
+        Skipped (with a reason emit) for non-FACEHARD kernels, refused
+        applicability, bounded results, or missing FH80 indices on the
+        shell/armor.
+        """
+        kernel_name = self.kernel_combo.currentText()
+        if kernel_name != "FACEHARD":
+            self.damage_unavailable.emit(
+                f"Damage state is FACEHARD-only; current kernel is {kernel_name}."
+            )
+            return
+        if isinstance(result, BoundedResult):
+            self.damage_unavailable.emit(
+                "Damage state not computed for unsourced-PQF (BoundedResult)."
+            )
+            return
+        if isinstance(result, Result) and result.applicability.level is Applicability.REFUSE:
+            self.damage_unavailable.emit(
+                f"FACEHARD refused this shot: {result.applicability.message}"
+            )
+            return
+        if (
+            shell.fh80_nation_index is None
+            or shell.fh80_projectile_index is None
+            or armor.fh80_armor_index is None
+        ):
+            self.damage_unavailable.emit(
+                "Shell or armor lacks FH80 indices required for damage."
+            )
+            return
+
+        try:
+            bl = compute_facehard_nbl_hbl(FacehardInputs(
+                armor=armor.fh80_armor_index,
+                nation=shell.fh80_nation_index,
+                projectile_index=shell.fh80_projectile_index,
+                plate_thickness_in=inp.plate_thickness_in,
+                diameter_in=inp.projectile_diameter_in,
+                weight_lb=inp.projectile_weight_lb,
+                obliquity_deg=inp.obliquity_deg,
+                body_weight_lb=inp.projectile_body_weight_lb,
+                striking_velocity_fps=inp.striking_velocity_fps,
+            ))
+            armor_idx_enum = FH80ArmorIndex(armor.fh80_armor_index)
+            dmg = compute_facehard_damage(
+                bl.intermediates,
+                DamageInputs(
+                    vs_fps=inp.striking_velocity_fps,
+                    ob_deg=inp.obliquity_deg,
+                    plate_thickness_in=inp.plate_thickness_in,
+                    diameter_in=inp.projectile_diameter_in,
+                    body_weight_lb=(
+                        inp.projectile_body_weight_lb or inp.projectile_weight_lb
+                    ),
+                    armor=ARMOR_TABLE[armor_idx_enum],
+                    armor_idx=int(armor_idx_enum),
+                    proj=bl.projectile,
+                ),
+            )
+        except (ValueError, NotImplementedError) as e:
+            self.damage_unavailable.emit(
+                f"FACEHARD damage chain raised: {e}"
+            )
+            return
+
+        context = {
+            "gun_name": gun.name,
+            "shell_id": shell.id,
+            "armor_name": armor.name,
+            "plate_thickness_in": inp.plate_thickness_in,
+            "vs_fps": inp.striking_velocity_fps,
+            "ob_deg": inp.obliquity_deg,
+            "kernel_audit": list(bl.audit),
+        }
+        self.damage_computed.emit(dmg, context)
 
     def _on_plot_clicked(self) -> None:
         gun = self._current_gun()

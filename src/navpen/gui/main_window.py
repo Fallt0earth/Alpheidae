@@ -10,6 +10,7 @@ from navpen.data.registry import RegistryBundle
 from navpen.gui.about_panel import AboutPanel
 from navpen.gui.calc_view import CalcView
 from navpen.gui.chart_view import ChartView
+from navpen.gui.damage_view import DamageView
 
 
 class MainWindow(QMainWindow):
@@ -26,14 +27,20 @@ class MainWindow(QMainWindow):
 
         self.calc_view = CalcView(registry)
         self.chart_view = ChartView(registry)
+        self.damage_view = DamageView()
         self.about_panel = AboutPanel()
 
         # The chart consumes the same inputs the user assembled on the calc tab,
         # so the chart view subscribes to the calc view's "Plot vs range" button.
         self.calc_view.plot_requested.connect(self._handle_plot_request)
 
+        # The damage tab subscribes to the calc view's FACEHARD signals.
+        self.calc_view.damage_computed.connect(self.damage_view.update_damage)
+        self.calc_view.damage_unavailable.connect(self.damage_view.show_empty_state)
+
         tabs.addTab(self.calc_view, "Calculation")
         tabs.addTab(self.chart_view, "Pen vs Range")
+        tabs.addTab(self.damage_view, "Damage State")
         tabs.addTab(self.about_panel, "About")
         self._tabs = tabs
         self.setCentralWidget(tabs)
