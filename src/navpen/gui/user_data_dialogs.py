@@ -59,6 +59,17 @@ from navpen.data.models import (
 )
 
 
+# Placeholder citation used when the user saves without providing a source.
+# Tagged so it's easy to identify (and distinguishable from a real citation)
+# in the audit trail / citations panel and via downstream filtering. The
+# project rule is "never fabricate", but for user-curated data we trust the
+# user — they are the historian who will verify the numbers themselves
+# against whatever source they have in hand.
+_DUMMY_CITATION = {
+    "source": "User-defined entry — no source provided (unverified)",
+}
+
+
 # Standard nation codes used across the data layer.
 _NATION_CODES = ("US", "UK", "DE", "IT", "JP", "FR", "RU", "AH", "ZZ")
 _NATION_DISPLAY = {
@@ -288,12 +299,13 @@ class AddGunDialog(QDialog):
             pass
 
     def _build_sources_group(self) -> QGroupBox:
-        box = QGroupBox("Citations (at least one required)")
+        box = QGroupBox("Citations (optional)")
         layout = QVBoxLayout(box)
         layout.addWidget(QLabel(
-            "<i>Every numeric field is traceable to a primary or rigorous "
-            "secondary source. Without a citation, the historian's verification "
-            "step has nothing to check against. Project rule: never fabricate.</i>"
+            "<i>If you have a primary or rigorous-secondary citation for the "
+            "values above, list it here. If you don't, leave it blank — the "
+            "entry will be tagged as user-unverified, which the historian "
+            "can revisit later.</i>"
         ))
         self.source_text_edit = QLineEdit()
         self.source_text_edit.setPlaceholderText(
@@ -347,16 +359,20 @@ class AddGunDialog(QDialog):
                 "(curated or user). Pick a different ID."
             )
             return None
-        if not self.source_text_edit.text().strip():
-            self._show_inline("At least one citation is required.")
-            return None
         self.error_label.setVisible(False)
 
         ships = [s.strip() for s in self.ships_edit.text().split(",") if s.strip()]
-        sources = [{
-            "source": self.source_text_edit.text().strip(),
-            **({"url": u} if (u := self.source_url_edit.text().strip()) else {}),
-        }]
+        # Source field is optional. If empty, attach a dummy citation so any
+        # downstream code that iterates _sources keeps working and the entry
+        # is clearly tagged as user-unverified in the audit trail.
+        src_text = self.source_text_edit.text().strip()
+        if src_text:
+            sources = [{
+                "source": src_text,
+                **({"url": u} if (u := self.source_url_edit.text().strip()) else {}),
+            }]
+        else:
+            sources = [dict(_DUMMY_CITATION)]
 
         # Shell payload
         shell_id = self.shell_id_edit.text().strip()
@@ -628,8 +644,12 @@ class AddArmorDialog(QDialog):
         self.neighbor_list.setEnabled(not on)
 
     def _build_sources_group(self) -> QGroupBox:
-        box = QGroupBox("Citations (at least one required)")
+        box = QGroupBox("Citations (optional)")
         layout = QVBoxLayout(box)
+        layout.addWidget(QLabel(
+            "<i>Leave blank if you don't have a citation; the entry will be "
+            "tagged user-unverified.</i>"
+        ))
         self.source_text_edit = QLineEdit()
         self.source_text_edit.setPlaceholderText(
             "e.g. Robertson 1957; NavWeaps tech-040.php"
@@ -679,15 +699,19 @@ class AddArmorDialog(QDialog):
                 f"ID {armor_id!r} already exists in the registry. Pick a different ID."
             )
             return None
-        if not self.source_text_edit.text().strip():
-            self._show_inline("At least one citation is required.")
-            return None
         self.error_label.setVisible(False)
 
-        sources = [{
-            "source": self.source_text_edit.text().strip(),
-            **({"url": u} if (u := self.source_url_edit.text().strip()) else {}),
-        }]
+        # Source field is optional. If empty, attach a dummy citation so the
+        # entry is clearly tagged as user-unverified in the audit trail
+        # rather than silently presenting fabricated-looking data.
+        src_text = self.source_text_edit.text().strip()
+        if src_text:
+            sources = [{
+                "source": src_text,
+                **({"url": u} if (u := self.source_url_edit.text().strip()) else {}),
+            }]
+        else:
+            sources = [dict(_DUMMY_CITATION)]
 
         is_facehard = self.type_combo.currentData() == ArmorType.FACE_HARDENED.value
         is_sourced = self.pqf_sourced_check.isChecked()

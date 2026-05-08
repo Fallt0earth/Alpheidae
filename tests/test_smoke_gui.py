@@ -163,6 +163,55 @@ def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
     assert "(user)" in cv.gun_combo.itemText(idx)
 
 
+def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
+    """User feedback: don't hard-require a source. Empty source field must
+    still allow Save and produce a dummy citation tagging the entry as
+    user-unverified rather than silently fabricated."""
+    from navpen.gui.user_data_dialogs import AddGunDialog
+
+    dialog = AddGunDialog(set(registry.guns.keys()))
+    dialog.id_edit.setText("ZZ_no_source_gun")
+    dialog.name_edit.setText("Trust Test Gun")
+    zz_idx = dialog.nation_combo.findData("ZZ")
+    dialog.nation_combo.setCurrentIndex(zz_idx)
+    dialog.caliber_in_spin.setValue(8.0)
+    dialog.calibers_spin.setValue(50.0)
+    dialog.shell_id_edit.setText("ZZ_no_source_shell")
+    dialog.shell_w_lb_spin.setValue(256.0)
+    # Deliberately leave source_text_edit blank
+    dialog._on_save()
+    gun = dialog.result_gun()
+    assert gun is not None, "empty source must NOT block save"
+    assert len(gun.sources) == 1
+    assert "User-defined entry" in gun.sources[0].source
+    assert "unverified" in gun.sources[0].source.lower()
+
+
+def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
+    """Empty source on Add Armor must produce a dummy citation, not error."""
+    from navpen.gui.user_data_dialogs import AddArmorDialog
+
+    dialog = AddArmorDialog(set(registry.armors.keys()))
+    dialog.id_edit.setText("ZZ_no_source_armor")
+    dialog.name_edit.setText("Trust Test Armor")
+    zz_idx = dialog.nation_combo.findData("ZZ")
+    dialog.nation_combo.setCurrentIndex(zz_idx)
+    homog_idx = dialog.type_combo.findData("homogeneous")
+    dialog.type_combo.setCurrentIndex(homog_idx)
+    dialog.bhn_spin.setValue(250.0)
+    dialog.pe_spin.setValue(0.20)
+    # Deliberately leave source_text_edit blank
+    dialog._on_save()
+    armor = dialog.result_armor()
+    assert armor is not None, "empty source must NOT block save"
+    assert len(armor.sources) == 1
+    assert "User-defined entry" in armor.sources[0].source
+    # PQF block (sourced=true) also gets the dummy
+    assert armor.pqf_m79apclc is not None
+    assert len(armor.pqf_m79apclc.sources) == 1
+    assert "User-defined entry" in armor.pqf_m79apclc.sources[0].source
+
+
 def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
     """An armor with is_sourced=False must require pqf_neighbors and
     pass Pydantic validation."""
