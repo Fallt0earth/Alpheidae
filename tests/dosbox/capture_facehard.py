@@ -120,6 +120,21 @@ CASES: list[FHCase] = [
     #     model it. Recapture as part of v1.3 shatter-regime work.
     # 24. KGV high-OB stress test
     FHCase("kgv_14in_ca_12in_45deg", 12.0, 14, 2, 16, 14.0, 1590.0, 1180.0, 2000, 45),
+
+    # ---- v1.3 batch — Bug 001 (Harvey VDF→VHSHAT) + Bug 002 (BEND OBCRIT +6) ----
+
+    # 25. Hood 15" APC vs HARVEY_NIS at TA=8 (VDFTHIN=0 boundary)
+    FHCase("hood_15in_harvey_nis_8in_0deg",  8.0, 4, 2, 16, 15.0, 1938.0, 1450.0, 1900,  0),
+    FHCase("hood_15in_harvey_nis_8in_30deg", 8.0, 4, 2, 16, 15.0, 1938.0, 1450.0, 1900, 30),
+    # 26. Hood 15" APC vs HARVEY_MS at TA=6 (thin → nonzero VDFTHIN, ~12% VHSHAT delta vs pre-fix)
+    FHCase("hood_15in_harvey_ms_6in_0deg",   6.0, 3, 2, 16, 15.0, 1938.0, 1450.0, 1800,  0),
+    FHCase("hood_15in_harvey_ms_6in_30deg",  6.0, 3, 2, 16, 15.0, 1938.0, 1450.0, 1800, 30),
+    # 27. US 14"/45 Mk 1 (BEND=0 standard AP) vs US Class A WWI (idx 19, SOFTSHAT=0)
+    #     Baseline for SOFTSHAT=0 path; OBCRIT bonus does NOT fire (BEND=0).
+    FHCase("us_14_45_wwicla_8in_30deg",      8.0, 19, 1, 16, 14.0, 1400.0, 1050.0, 2200, 30),
+    # 28. KGV 14" APC (BR proj 16, BEND=1) vs WWI_CLA (idx 19, SOFTSHAT=0) — fires
+    #     the OBCRIT +6° bonus restored by Bug 002.
+    FHCase("kgv_14in_wwicla_8in_30deg",      8.0, 19, 2, 16, 14.0, 1590.0, 1180.0, 2000, 30),
 ]
 
 
@@ -191,6 +206,124 @@ _N4_RE = re.compile(r"N4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
 _H1_RE = re.compile(r"H1>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
 _H4_RE = re.compile(r"H4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
 
+# Damage-state output parsers (Page 1 of FH80's report).
+# Exit angle: "Exit = 27.01" or "Exit = NOT DEFINED" (when VS<HBL with no
+# nose break — see FH80MAIN.BAS:1205, IMPACTPRNT line 417).
+_EX_DEFINED_RE = re.compile(
+    r"Obliquity\s*=\s*[\d.]+\s*&\s*Exit\s*=\s*([\d.]+)", re.IGNORECASE
+)
+_EX_NOT_DEFINED_RE = re.compile(
+    r"Obliquity\s*=\s*[\d.]+\s*&\s*Exit\s*=\s*NOT\s+DEFINED", re.IGNORECASE
+)
+# Plug weights: "Normal = 817.3 & Delta = 100.1"
+# OR the no-plugs message "No plugs ejected from plate."
+_PLUGS_RE = re.compile(
+    r"Plug Weights,\s*pounds:\s*Normal\s*=\s*([-\d.]+)\s*&\s*Delta\s*=\s*([-\d.]+)",
+    re.IGNORECASE,
+)
+_NO_PLUGS_RE = re.compile(r"No plugs ejected from plate\.", re.IGNORECASE)
+# Normal plug velocity: "Normal Plug Velocity = 1212 ft/sec"
+_VNPLUG_RE = re.compile(
+    r"Normal Plug Velocity\s*=\s*(\d+)\s*ft/sec", re.IGNORECASE
+)
+# "Proj Remaining Velocity:" line — wording varies by PENTYP and damage state.
+# We capture the full row text after the colon, then dispatch by PENTYP to
+# decide whether the trailing fps is VR (complete pen, PENTYP=6) or VDPLUG
+# (partial pen, PENTYP=4/5 — broken-up body / nose pieces). For PENTYP=6
+# with body break the BAS prints two velocities: lower body (= VR) AND
+# nose pieces & upper body (= VDPLUG).
+_VR_LINE_RE = re.compile(
+    r"Proj Remaining Velocity:\s*([^\n\r]+?)(?=\r?\n|$)", re.IGNORECASE
+)
+_VR_NUMS_RE = re.compile(r"=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+_VR_NOT_DEFINED_RE = re.compile(
+    r"Projectile Remaining Velocity\s+NOT DEFINED", re.IGNORECASE
+)
+
+# PENTYP descriptors — first line of PENPRINT output uniquely identifies the
+# penetration type (FH80SBM2.BAS:793-818).
+_PENTYP_PATTERNS: list[tuple[int, re.Pattern[str]]] = [
+    (0, re.compile(r"NO HOLING OF PLATE:\s*Only impact shock", re.IGNORECASE)),
+    (1, re.compile(r"NO HOLING OF PLATE:\s*Impact shock.*splinters",
+                   re.IGNORECASE)),
+    (2, re.compile(r"PLATE HOLED.*INTACT PROJECTILE REJECTED", re.IGNORECASE)),
+    (3, re.compile(r"PLATE HOLED.*DAMAGED PROJECTILE REJECTED", re.IGNORECASE)),
+    (4, re.compile(r"PARTIAL PENETRATION:.*Broken-up lower body",
+                   re.IGNORECASE)),
+    (5, re.compile(r"PARTIAL PENETRATION:.*Broken-up nose", re.IGNORECASE)),
+    (6, re.compile(r"COMPLETE PENETRATION ACHIEVED", re.IGNORECASE)),
+]
+
+
+def parse_damage_state(text: str) -> dict:
+    """Extract damage-state numeric/categorical outputs from FH80 page 1."""
+    out: dict = {}
+
+    # PENTYP — first matching descriptor wins
+    out["pentyp"] = None
+    for code, pat in _PENTYP_PATTERNS:
+        if pat.search(text):
+            out["pentyp"] = code
+            break
+
+    # Exit angle
+    m_ex = _EX_DEFINED_RE.search(text)
+    if m_ex:
+        out["ex_deg"] = float(m_ex.group(1))
+    elif _EX_NOT_DEFINED_RE.search(text):
+        out["ex_deg"] = None  # FH80 sentinel — VS<HBL with no nose break
+    else:
+        out["ex_deg"] = "PARSE_ERROR"
+
+    # Plug weights
+    m_p = _PLUGS_RE.search(text)
+    if m_p:
+        out["normplugwt_lb"] = float(m_p.group(1))
+        out["deltaplugwt_lb"] = float(m_p.group(2))
+    elif _NO_PLUGS_RE.search(text):
+        out["normplugwt_lb"] = 0.0
+        out["deltaplugwt_lb"] = 0.0
+    else:
+        out["normplugwt_lb"] = None
+        out["deltaplugwt_lb"] = None
+
+    # Normal plug velocity
+    m_vnp = _VNPLUG_RE.search(text)
+    out["vnplug_fps"] = int(m_vnp.group(1)) if m_vnp else None
+
+    # Remaining velocity / delta-plug velocity — dispatch by PENTYP:
+    #   PENTYP=6 + intact body: single velocity = VR (= VDPLUG too)
+    #   PENTYP=6 + body break (BDYDM>0): "Lower Body = X & ... = Y"
+    #     — first number = VR, second = VDPLUG
+    #   PENTYP=4: broken lower body = VDPLUG, VR=-1 (no body intact above NBL)
+    #   PENTYP=5: broken nose & upper body = VDPLUG, VR=-1
+    #   PENTYP={0,1,2,3} or VS<VHOL: "NOT DEFINED" — both None
+    out["vr_fps"] = None
+    out["vdplug_fps"] = None
+    if _VR_NOT_DEFINED_RE.search(text):
+        pass  # both stay None
+    else:
+        m_line = _VR_LINE_RE.search(text)
+        if m_line:
+            line = m_line.group(1)
+            nums = [int(m.group(1)) for m in _VR_NUMS_RE.finditer(line)]
+            if out["pentyp"] == 6:
+                # First number = VR; if a second is present, it's VDPLUG
+                # (body-break case where nose pieces & upper body get VDPLUG).
+                if nums:
+                    out["vr_fps"] = nums[0]
+                    out["vdplug_fps"] = nums[1] if len(nums) > 1 else nums[0]
+                else:
+                    out["vr_fps"] = "PARSE_ERROR"
+            else:
+                # PENTYP < 6 — printed velocity is VDPLUG; VR remains undefined.
+                if nums:
+                    out["vdplug_fps"] = nums[0]
+                else:
+                    out["vdplug_fps"] = "PARSE_ERROR"
+
+    return out
+
 
 def run_case(case: FHCase) -> dict:
     with tempfile.TemporaryDirectory(prefix="fhcap_") as tmp:
@@ -225,6 +358,8 @@ def run_case(case: FHCase) -> dict:
             f"Last 500 chars:\n{text[-500:]}"
         )
 
+    damage = parse_damage_state(text)
+
     return {
         "name": case.name,
         "inputs": dataclasses.asdict(case),
@@ -232,7 +367,8 @@ def run_case(case: FHCase) -> dict:
         "expected_n4_nbl_undamaged_fps": int(n4.group(1)),
         "expected_h1_hbl_with_damage_fps": int(h1.group(1)),
         "expected_h4_hbl_undamaged_fps": int(h4.group(1)),
-        "raw_output_tail": text[-2000:],
+        "expected_damage": damage,
+        "raw_output_tail": text[-6000:],
     }
 
 

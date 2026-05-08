@@ -21,7 +21,10 @@ from pathlib import Path
 
 import pytest
 
+from navpen.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
+from navpen.calc.facehard.damage import DamageInputs, compute_facehard_damage
 from navpen.calc.facehard.nbl_pipeline import FacehardInputs, compute_facehard_nbl_hbl
+from navpen.calc.facehard.projectile_data import get_projectile
 
 
 def _load_facehard_fixtures() -> list[dict]:
@@ -179,4 +182,133 @@ def test_facehard_dispatch_picks_same_row_as_exe(fixture: dict) -> None:
         )
     assert not failures, (
         f"FACEHARD dispatch FAIL [{fixture['name']}]:\n  " + "\n  ".join(failures)
+    )
+
+
+# ----- Damage state parity (PENTYP / EX / plug weights / plug+residual vels) -
+
+
+@pytest.mark.regression
+@pytest.mark.facehard_parity
+@pytest.mark.parametrize(
+    "fixture",
+    _FH_FIXTURES,
+    ids=[f["name"] for f in _FH_FIXTURES] if _FH_FIXTURES else ["no_fixtures"],
+)
+def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
+    """Compare damage-state outputs (PENTYP, EX, plug weights, VNPLUG, VR)
+    against captured FACEHD80 page-1 output.
+
+    Tolerances:
+      - EX: ±0.05° (BAS prints to 2 decimals)
+      - NORMPLUGWT: ±0.5 lb (BAS prints to 1 decimal)
+      - DELTAPLUGWT: ±0.5 lb
+      - VNPLUG: ±1 fps (BAS uses INT)
+      - VR: ±2 fps (small accumulated rounding through energy chain)
+    """
+    if "_xfail_reason" in fixture:
+        pytest.skip(f"Numeric parity blocked: {fixture['_xfail_reason']}")
+    if not _FH_FIXTURES:
+        pytest.skip("No FACEHARD fixtures captured")
+    if "expected_damage" not in fixture:
+        pytest.skip("Fixture lacks expected_damage; re-run capture_facehard.py")
+
+    inp = fixture["inputs"]
+    bas = fixture["expected_damage"]
+
+    bl = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=inp["armor_index"],
+        nation=inp["nation_index"],
+        projectile_index=inp["projectile_index"],
+        plate_thickness_in=inp["plate_thickness_in"],
+        diameter_in=inp["diameter_in"],
+        weight_lb=inp["weight_lb"],
+        obliquity_deg=inp["obliquity_deg"],
+        body_weight_lb=inp.get("body_weight_lb"),
+        striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
+    ))
+
+    proj = get_projectile(inp["nation_index"], inp["projectile_index"])
+    armor_idx = FH80ArmorIndex(inp["armor_index"])
+    dmg_inputs = DamageInputs(
+        vs_fps=inp.get("striking_velocity_fps", 0.0),
+        ob_deg=inp["obliquity_deg"],
+        plate_thickness_in=inp["plate_thickness_in"],
+        diameter_in=inp["diameter_in"],
+        body_weight_lb=inp.get("body_weight_lb", inp["weight_lb"]),
+        armor=ARMOR_TABLE[armor_idx],
+        armor_idx=int(armor_idx),
+        proj=proj,
+    )
+    out = compute_facehard_damage(bl.intermediates, dmg_inputs)
+
+    failures: list[str] = []
+
+    # PENTYP — exact match required (categorical)
+    if bas.get("pentyp") is not None and bas["pentyp"] != out.pentyp:
+        failures.append(
+            f"PENTYP: bas={bas['pentyp']} port={out.pentyp}"
+        )
+
+    # EX — None means BAS printed "NOT DEFINED" (port returns -1)
+    if bas["ex_deg"] is None:
+        if out.ex_deg >= 0:
+            failures.append(f"EX: bas=None port={out.ex_deg:.2f}")
+    else:
+        if abs(bas["ex_deg"] - out.ex_deg) > 0.05:
+            failures.append(
+                f"EX: bas={bas['ex_deg']:.2f} port={out.ex_deg:.2f}"
+            )
+
+    # Plug weights
+    if bas["normplugwt_lb"] is not None and abs(
+        bas["normplugwt_lb"] - out.normplugwt_lb
+    ) > 0.5:
+        failures.append(
+            f"NORMPLUGWT: bas={bas['normplugwt_lb']:.1f} port={out.normplugwt_lb:.1f}"
+        )
+    if bas["deltaplugwt_lb"] is not None and abs(
+        bas["deltaplugwt_lb"] - out.deltaplugwt_lb
+    ) > 0.5:
+        failures.append(
+            f"DELTAPLUGWT: bas={bas['deltaplugwt_lb']:.1f} port={out.deltaplugwt_lb:.1f}"
+        )
+
+    # VNPLUG — None means BAS printed no normal-plug-velocity row (no holing)
+    if bas["vnplug_fps"] is None:
+        if out.vnplug_fps > 0:
+            failures.append(f"VNPLUG: bas=None port={out.vnplug_fps:.0f}")
+    else:
+        if abs(bas["vnplug_fps"] - out.vnplug_fps) > 1:
+            failures.append(
+                f"VNPLUG: bas={bas['vnplug_fps']} port={out.vnplug_fps:.0f}"
+            )
+
+    # VR — None means BAS printed "Projectile Remaining Velocity NOT DEFINED"
+    # OR the impact was a partial pen (PENTYP<6) where only VDPLUG is defined.
+    if bas["vr_fps"] is None:
+        if out.vr_fps > 0:
+            failures.append(f"VR: bas=None port={out.vr_fps:.0f}")
+    else:
+        if abs(bas["vr_fps"] - out.vr_fps) > 2:
+            failures.append(
+                f"VR: bas={bas['vr_fps']} port={out.vr_fps:.0f}"
+            )
+
+    # VDPLUG — separately tracked (PENTYP<6 partial pen carries this even
+    # when VR is sentinel-undefined). For PENTYP=6 with intact body, BAS
+    # parser sets vdplug=vr; tolerance comparison is the same.
+    if bas.get("vdplug_fps") is not None:
+        if out.vdplug_fps < 0:
+            failures.append(
+                f"VDPLUG: bas={bas['vdplug_fps']} port=undefined"
+            )
+        elif abs(bas["vdplug_fps"] - out.vdplug_fps) > 2:
+            failures.append(
+                f"VDPLUG: bas={bas['vdplug_fps']} port={out.vdplug_fps:.0f}"
+            )
+
+    assert not failures, (
+        f"FACEHARD damage parity FAIL [{fixture['name']}]:\n  "
+        + "\n  ".join(failures)
     )
