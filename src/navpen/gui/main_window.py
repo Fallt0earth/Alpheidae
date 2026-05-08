@@ -1,4 +1,5 @@
-"""Top-level QMainWindow with four tabs: Calculation, Pen vs Range, Damage, About."""
+"""Top-level QMainWindow with five tabs: Calculation, Pen vs Range,
+Bearing Sweep, Damage, About."""
 
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from navpen.data.loader import load_all
 from navpen.data.registry import RegistryBundle
 from navpen.data.user_data_io import save_user_armor, save_user_gun
 from navpen.gui.about_panel import AboutPanel
+from navpen.gui.bearing_view import BearingSweepView
 from navpen.gui.calc_view import CalcView
 from navpen.gui.chart_view import ChartView
 from navpen.gui.damage_view import DamageView
@@ -35,6 +37,7 @@ class MainWindow(QMainWindow):
 
         self.calc_view = CalcView(registry)
         self.chart_view = ChartView(registry)
+        self.bearing_view = BearingSweepView(registry)
         self.damage_view = DamageView()
         self.about_panel = AboutPanel()
 
@@ -42,12 +45,17 @@ class MainWindow(QMainWindow):
         # so the chart view subscribes to the calc view's "Plot vs range" button.
         self.calc_view.plot_requested.connect(self._handle_plot_request)
 
+        # The bearing-sweep tab subscribes to the calc view's "Sweep all bearings"
+        # button (v1.6 historian-feedback wind-rose chart).
+        self.calc_view.bearing_sweep_requested.connect(self._handle_bearing_sweep_request)
+
         # The damage tab subscribes to the calc view's FACEHARD signals.
         self.calc_view.damage_computed.connect(self.damage_view.update_damage)
         self.calc_view.damage_unavailable.connect(self.damage_view.show_empty_state)
 
         tabs.addTab(self.calc_view, "Calculation")
         tabs.addTab(self.chart_view, "Pen vs Range")
+        tabs.addTab(self.bearing_view, "Bearing Sweep")
         tabs.addTab(self.damage_view, "Damage State")
         tabs.addTab(self.about_panel, "About")
         self._tabs = tabs
@@ -163,6 +171,7 @@ class MainWindow(QMainWindow):
         # Rebuild each view in place. (Cheap — same load takes < 100ms.)
         self.calc_view.replace_registry(new_registry)
         self.chart_view.registry = new_registry
+        self.bearing_view.registry = new_registry
 
     def _handle_plot_request(self, gun_id: str, shell_id: str,
                               armor_id: str, plate_thickness_in: float,
@@ -174,3 +183,8 @@ class MainWindow(QMainWindow):
             kernel_name=kernel_name,
         )
         self._tabs.setCurrentWidget(self.chart_view)
+
+    def _handle_bearing_sweep_request(self, request) -> None:
+        """User clicked 'Sweep all bearings' — switch to bearing tab and run it."""
+        self.bearing_view.run_sweep(request)
+        self._tabs.setCurrentWidget(self.bearing_view)

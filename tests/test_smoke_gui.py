@@ -86,6 +86,68 @@ def test_chart_view_plots_pen_vs_range(qapp, registry) -> None:
     assert len(window.chart_view.figure.axes) >= 1
 
 
+def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
+    """v1.6 historian-feedback wind-rose chart: clicking 'Sweep all bearings →'
+    on the calc tab populates the bearing-sweep tab's table + polar chart."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+
+    # Set up a deterministic shot — Iowa AP Mk 8 vs WWII Class A 12" via De Marre
+    # (avoids FACEHARD's heavier compute path while still exercising the signal).
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    cv.kernel_combo.setCurrentText("De Marre")
+    cv.thickness_spin.setValue(12.0)
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(1740.0)
+    cv.aof_manual.setValue(14.92)
+
+    # Click the sweep button (signal-driven path)
+    cv._on_sweep_clicked()
+
+    # Bearing tab now active and populated
+    bv = window.bearing_view
+    assert window._tabs.currentWidget() is bv
+    # Default resolution = 1.0° → 360 rows
+    assert bv.table.rowCount() == 360
+    # Chart figure has at least one polar axes
+    assert len(bv.figure.axes) >= 1
+    # Status label updated
+    assert "kernel = De Marre" in bv.status_label.text()
+
+
+def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
+    """CSV export writes a header block + one row per bearing."""
+    from navpen.gui.bearing_view import BearingSweepRequest
+    from navpen.geometry.compound_angle import DetailedAngleInputs
+
+    window = MainWindow(registry)
+    bv = window.bearing_view
+    request = BearingSweepRequest(
+        gun_id="US_16in_50_Mk7",
+        shell_id="US_AP_Mk8",
+        armor_id="US_STS_ClassB_WWII",
+        plate_thickness_in=8.0,
+        kernel_name="De Marre",
+        striking_velocity_fps=1740.0,
+        base_angle_inputs=DetailedAngleInputs(
+            angle_of_fall_deg=14.92, target_angle_deg=90.0,
+        ),
+    )
+    bv.run_sweep(request)
+    # Use the lower-level _write_csv to avoid the QFileDialog
+    out_path = tmp_path / "sweep.csv"
+    bv._write_csv(out_path)
+    assert out_path.exists()
+    content = out_path.read_text(encoding="utf-8-sig")
+    # Header block contains scenario inputs
+    assert "# Gun" in content
+    assert "US_AP_Mk8" in content
+    assert "De Marre" in content
+    # Column header + 360 data rows
+    assert content.count("\n") >= 360
+
+
 def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
     """Iowa AP Mk 8 vs WWII Class A at 30° / VS=2200 fps fires the FACEHARD
     damage chain. The damage tab should display PENTYP, EX, plug weights,

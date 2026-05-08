@@ -12,8 +12,8 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 
 ## Where to start each session
 
-1. **`Docs/v1.5-CHECKPOINT.md`** — current state, v1.5 priorities, "I cut corners here" notes that capture cut-corners that would otherwise be lost across compactions. Read this first. (Earlier cycles: `v1.4-CHECKPOINT.md`, `v1.3-CHECKPOINT.md`.)
-2. **`Docs/v1.5-research-request.md`** — researcher-blocked Item 5 data shopping list (42+ guns, full non-capital-ship coverage).
+1. **`Docs/v1.6-CHECKPOINT.md`** — current state, v1.6 priorities, "I cut corners here" notes that capture cut-corners that would otherwise be lost across compactions. Read this first. (Earlier cycles: `v1.5-CHECKPOINT.md`, `v1.4-CHECKPOINT.md`, `v1.3-CHECKPOINT.md`.)
+2. **`Docs/v1.5-research-request.md`** — researcher-blocked Item 5 data shopping list, carried forward to v1.6 (42+ guns, full non-capital-ship coverage).
 3. **`Docs/naval_penetration_data.md`** — domain reference (formulae, sign conventions, validity envelopes, controversies).
 4. **`Docs/facehard/FH80MAIN.BAS`** + `FH80SBM1.BAS` + `FH80SBM2.BAS` — Okun's actual QuickBASIC source, kept in-repo so port functions can cite BAS line ranges in docstrings (e.g., `# Port of FH80MAIN.BAS:805-879`).
 
@@ -23,7 +23,7 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 # Working environment is the project's venv (Python 3.11.4)
 .venv/Scripts/python.exe -m navpen                  # launch GUI from source
 
-# Tests — must remain ≥ 385 passing, 2 xfailed (current as of v1.4 close)
+# Tests — must remain ≥ 430 passing, 0 xfailed (current as of v1.5 close)
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest tests/test_facehard_parity.py -v
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -k "mk8" -v   # one keyword
@@ -131,19 +131,21 @@ CSVs store AoF in degrees from horizontal (matching navweaps convention). The co
 
 ## Cut-corner notes (don't auto-compact these away)
 
-These are documented in `Docs/v1.5-CHECKPOINT.md` and replicated here for pre-compaction durability. See checkpoint for closures (v1.4 closed cut corners 2/3/6/9/10):
+These are documented in `Docs/v1.6-CHECKPOINT.md` and replicated here for pre-compaction durability. As of v1.5 close, only #1 remains in the open list — the rest are kept here with strikethrough as a closure ledger so future sessions don't re-open them.
 
 1. **Vector-path obliquity diverges ~1° from cosine product** on simple cases by design (Okun's formula assumes cosine-product convention; vector path is for arbitrary plate normals). Documented in `geometry/compound_angle.py` and `test_vector_path_close_to_cosine_product_on_simple_belt`.
-2. **`shtrmult_select` drops the NSSHAT condition** — dormant; activates with v1.3 SHAT=1 dispatch port.
-3. **`_apply_proj_quality` simplifies SOFTQPMAX to 1.0** — un-exercised (no APCAP=1 fixtures in our corpus).
-4. **CAPHDLOSS hardcoded to 0** — no GUI exposure.
-5. **Iowa range table is the only one with full row data** — historian gets manual V_strike / AoF override for everything else.
-6. **DOSBox capture pipeline hardcodes the DOSBox-Staging path** in `tests/dosbox/capture_*.py`.
-7. **Mk 8 override only plumbs PLM** — PDM, CRITAGL, NSDAMAGL feed the (unported) post-impact damage state machine.
-8. **VITRU is approximated as VLTRU** in dispatch — full PNI/POIMOD chain not ported. Affects only marker logic, not velocities.
-9. **SHAT detection logic NOT ported** — SHAT (impact-shatter flag) is hardcoded to 0; we miss the SHAT=1 dispatch branch (rare cap-head-only-shatter cases).
-10. **VSCRIT (Cardonald critical velocity) hardcoded to 0** — only affects British Cardonald projectiles (BR proj 17), unused in current corpus.
+2. ~~`shtrmult_select` drops the NSSHAT condition~~ — closed by v1.4 Item 1.
+3. ~~`_apply_proj_quality` simplifies SOFTQPMAX to 1.0~~ — closed by v1.4 Item 1 (full BAS:370-372 formula now used).
+4. ~~CAPHDLOSS hardcoded to 0~~ — closed by v1.5 Item 9 (formula ported; GUI exposure deferred to v1.6 follow-on).
+5. **Iowa range table is the only one with full row data** — historian gets manual V_strike / AoF override for everything else. Item 5 data expansion (kicked to v1.6) addresses this.
+6. ~~DOSBox capture pipeline hardcodes the DOSBox-Staging path~~ — closed by v1.5 Item 9 (`find_dosbox_exe()`).
+7. ~~Mk 8 override only plumbs PLM~~ — closed by v1.4 Item 3 (full clone via `dataclasses.replace`).
+8. ~~VITRU is approximated as VLTRU~~ — closed by v1.4 Item 2 (full PNI/POIMOD chain).
+9. ~~SHAT detection logic NOT ported~~ — closed by v1.4 Item 1 (SHAT=1 sub-trees + dispatch).
+10. ~~VSCRIT (Cardonald critical velocity) hardcoded to 0~~ — closed by v1.5 Item 9 (BAS:925 formula).
+
+Closures added in v1.5 not in the original numbered list: #11 (M79APCLC post-impact pieces) closed by Item 7; #12 (BEND=2 VR delta xfails) closed by Item 8 (parser bug fix).
 
 ## Test-corpus discipline
 
-253 passing, 1 skipped, 0 xfailed as of v1.2 (commit `f63a495`). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
+430 passing, 1 skipped, 0 xfailed as of v1.5 close. Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).

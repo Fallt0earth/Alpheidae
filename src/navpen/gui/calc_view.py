@@ -88,6 +88,9 @@ class CalcView(QWidget):
     plot_requested = Signal(str, str, str, float, str)
     """Args: gun_id, shell_id, armor_id, plate_thickness_in, kernel_name."""
 
+    bearing_sweep_requested = Signal(object)
+    """Args: BearingSweepRequest. v1.6 historian-feedback wind-rose chart."""
+
     damage_computed = Signal(object, object)
     """Emitted on every successful FACEHARD calculation. Args: (DamageOutputs,
     context_dict). The damage tab subscribes and renders. Emitted with
@@ -301,6 +304,14 @@ class CalcView(QWidget):
         self.plot_button = QPushButton("Plot vs Range →")
         self.plot_button.clicked.connect(self._on_plot_clicked)
         kernel_form.addRow(self.plot_button)
+
+        self.sweep_button = QPushButton("Sweep all bearings →")
+        self.sweep_button.setToolTip(
+            "Run the kernel across all relative bearings 0..360° and display "
+            "as a polar wind-rose chart with a per-bearing table."
+        )
+        self.sweep_button.clicked.connect(self._on_sweep_clicked)
+        kernel_form.addRow(self.sweep_button)
 
         layout.addWidget(kernel_box)
         layout.addStretch()
@@ -789,3 +800,61 @@ class CalcView(QWidget):
             float(self.thickness_spin.value()),
             self.kernel_combo.currentText(),
         )
+
+    def _on_sweep_clicked(self) -> None:
+        """Build a BearingSweepRequest from current inputs and emit it.
+
+        Reuses the same V_strike/AoF resolution as the Calculate button (range
+        table lookup or manual override). The detailed-angle inputs are used
+        as-is; target_angle is overwritten per bearing by the sweep engine.
+        """
+        from navpen.gui.bearing_view import BearingSweepRequest
+
+        gun = self._current_gun()
+        shell = self._current_shell()
+        armor = self._current_armor()
+        if not (gun and shell and armor):
+            self.audit_text.setPlainText(
+                "Select gun, shell, and armor before running a bearing sweep."
+            )
+            return
+
+        v_strike, aof, v_audit = self._resolve_v_and_aof(gun, shell)
+        if v_strike is None:
+            self.audit_text.setPlainText(
+                "Cannot sweep bearings: V_strike unresolved.\n\n" + "\n".join(v_audit)
+            )
+            return
+
+        # Build base angle inputs from the detailed panel (target_angle gets
+        # overwritten per bearing). If the user is in expert mode, fall back
+        # to a default DetailedAngleInputs with just the AoF — expert mode's
+        # raw θ_v/θ_h doesn't generalize across all bearings.
+        if self.detailed_radio.isChecked():
+            base_angles = DetailedAngleInputs(
+                angle_of_fall_deg=float(self.aof_detailed.value()) or aof,
+                belt_inclination_deg=float(self.belt_inc.value()),
+                deck_inclination_deg=float(self.deck_inc.value()),
+                target_pitch_deg=float(self.target_pitch.value()),
+                target_heel_deg=float(self.target_heel.value()),
+                target_angle_deg=90.0,  # placeholder; overwritten per bearing
+                yaw_deg=float(self.yaw_spin.value()),
+                hull_flare_deg=float(self.flare_spin.value()),
+                target_class=self.target_class_combo.currentData(),
+            )
+        else:
+            base_angles = DetailedAngleInputs(
+                angle_of_fall_deg=aof,
+                target_angle_deg=90.0,
+            )
+
+        request = BearingSweepRequest(
+            gun_id=gun.id,
+            shell_id=shell.id,
+            armor_id=armor.id,
+            plate_thickness_in=float(self.thickness_spin.value()),
+            kernel_name=self.kernel_combo.currentText(),
+            striking_velocity_fps=v_strike,
+            base_angle_inputs=base_angles,
+        )
+        self.bearing_sweep_requested.emit(request)
