@@ -57,7 +57,12 @@ from navpen.geometry.compound_angle import DetailedAngleInputs
 
 @dataclass(frozen=True, slots=True)
 class BearingSweepRequest:
-    """Bundle of inputs for a bearing sweep, emitted by the Calculation tab."""
+    """Bundle of inputs for a bearing sweep, emitted by the Calculation tab.
+
+    `range_yd` is None when V_strike came from a manual override rather than
+    a range-table lookup; the input-summary legend on the chart elides the
+    range row in that case.
+    """
 
     gun_id: str
     shell_id: str
@@ -66,6 +71,7 @@ class BearingSweepRequest:
     kernel_name: str
     striking_velocity_fps: float
     base_angle_inputs: DetailedAngleInputs
+    range_yd: float | None = None
 
 
 _RESOLUTION_OPTIONS: list[tuple[str, float]] = [
@@ -390,7 +396,65 @@ class BearingSweepView(QWidget):
         ax.set_xticklabels(["BOW", "45°", "STBD", "135°", "STERN",
                              "225°", "PORT", "315°"])
 
+        # Second legend (historian-feedback): short-form input summary in the
+        # lower-left corner. Complements the title and the trace legend by
+        # showing the scenario inputs at a glance.
+        self._draw_input_summary(request, gun, shell, armor)
+
         self.canvas.draw_idle()
+
+    def _draw_input_summary(
+        self,
+        request: "BearingSweepRequest",
+        gun: Gun,
+        shell: Shell,
+        armor: Armor,
+    ) -> None:
+        """Render a short-form input summary legend in the lower-left corner.
+
+        Captured from `Docs/historian_feedback.md`: the historian wants a
+        second legend with a quick reference for what's being shown.
+        Fields: gun/shell, range, AoF, plate thickness, armor type.
+        """
+        # Format armor type (face_hardened → "FH", homogeneous → "homog.")
+        armor_type_short = {
+            "face_hardened": "FH",
+            "homogeneous": "homog.",
+        }.get(armor.type.value, armor.type.value)
+
+        ai = request.base_angle_inputs
+        rows: list[str] = [
+            f"Gun:       {gun.name}",
+            f"Shell:     {shell.id}  ({shell.weight_lb:.0f} lb)",
+        ]
+        if request.range_yd is not None:
+            rows.append(f"Range:     {request.range_yd:,.0f} yd")
+        else:
+            rows.append("Range:     (manual override)")
+        rows.append(f"AoF:       {ai.angle_of_fall_deg:.2f}°")
+        rows.append(
+            f"Plate:     {request.plate_thickness_in:.1f}\"  "
+            f"{armor.id} ({armor_type_short})"
+        )
+        rows.append(f"V_strike:  {request.striking_velocity_fps:.0f} fps")
+        rows.append(f"Kernel:    {request.kernel_name}")
+
+        # Underlined title row
+        body = "Inputs\n" + "─" * 28 + "\n" + "\n".join(rows)
+
+        self.figure.text(
+            0.01, 0.01, body,
+            fontsize=8,
+            family="monospace",
+            verticalalignment="bottom",
+            horizontalalignment="left",
+            bbox=dict(
+                boxstyle="round,pad=0.5",
+                facecolor="#f5f5f5",
+                edgecolor="#888888",
+                alpha=0.9,
+            ),
+        )
 
     @staticmethod
     def _draw_ship_outline(ax) -> None:

@@ -854,6 +854,14 @@ class CalcView(QWidget):
                 target_angle_deg=90.0,
             )
 
+        # Carry the range_spin value only when V_strike came from a range-table
+        # lookup; manual override means there is no meaningful single range to
+        # show on the chart's input-summary legend.
+        range_yd = (
+            None if self.override_check.isChecked()
+            else float(self.range_spin.value())
+        )
+
         request = BearingSweepRequest(
             gun_id=gun.id,
             shell_id=shell.id,
@@ -862,5 +870,6 @@ class CalcView(QWidget):
             kernel_name=self.kernel_combo.currentText(),
             striking_velocity_fps=v_strike,
             base_angle_inputs=base_angles,
+            range_yd=range_yd,
         )
         self.bearing_sweep_requested.emit(request)

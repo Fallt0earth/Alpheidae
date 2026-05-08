@@ -148,6 +148,65 @@ def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     assert content.count("\n") >= 360
 
 
+def test_bearing_sweep_chart_renders_input_summary_legend(
+    qapp, registry, tmp_path
+) -> None:
+    """Historian-feedback round 2: the polar chart carries a second legend
+    summarizing the scenario inputs (gun/shell/range/AoF/plate/armor type).
+
+    Drives both modes (range-table lookup and manual override) since the
+    summary's range row is conditional on `range_yd is not None`.
+    """
+    from navpen.gui.bearing_view import BearingSweepRequest
+    from navpen.geometry.compound_angle import DetailedAngleInputs
+
+    window = MainWindow(registry)
+    bv = window.bearing_view
+
+    # Mode 1: range-table lookup → range_yd populated, "Range:" row shows yd
+    req_with_range = BearingSweepRequest(
+        gun_id="US_16in_50_Mk7",
+        shell_id="US_AP_Mk8",
+        armor_id="US_ClassA_WWII",
+        plate_thickness_in=12.0,
+        kernel_name="De Marre",
+        striking_velocity_fps=1740.0,
+        base_angle_inputs=DetailedAngleInputs(
+            angle_of_fall_deg=14.92, target_angle_deg=90.0,
+        ),
+        range_yd=20000.0,
+    )
+    bv.run_sweep(req_with_range)
+    # Pull all figure texts (suptitle + legends + free text annotations)
+    texts_with_range = [t.get_text() for t in bv.figure.texts]
+    summary = next(t for t in texts_with_range if t.startswith("Inputs"))
+    assert "20,000 yd" in summary
+    assert "Mark 7" in summary
+    assert "US_AP_Mk8" in summary
+    assert "US_ClassA_WWII" in summary
+    assert "(FH)" in summary  # face-hardened shorthand
+
+    # Mode 2: manual override → range_yd=None, summary shows "(manual override)"
+    req_override = BearingSweepRequest(
+        gun_id="US_16in_50_Mk7",
+        shell_id="US_AP_Mk8",
+        armor_id="US_STS_ClassB_WWII",
+        plate_thickness_in=8.0,
+        kernel_name="M79APCLC",
+        striking_velocity_fps=2000.0,
+        base_angle_inputs=DetailedAngleInputs(
+            angle_of_fall_deg=10.0, target_angle_deg=90.0,
+        ),
+        range_yd=None,
+    )
+    bv.run_sweep(req_override)
+    summary_override = next(
+        t.get_text() for t in bv.figure.texts if t.get_text().startswith("Inputs")
+    )
+    assert "manual override" in summary_override
+    assert "(homog.)" in summary_override
+
+
 def test_bearing_sweep_csv_export_via_calc_tab_signal_path(
     qapp, registry, tmp_path
 ) -> None:
