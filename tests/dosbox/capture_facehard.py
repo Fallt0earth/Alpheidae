@@ -243,17 +243,38 @@ _VNPLUG_RE = re.compile(
     r"Normal Plug Velocity\s*=\s*(\d+)\s*ft/sec", re.IGNORECASE
 )
 # "Proj Remaining Velocity:" line — wording varies by PENTYP and damage state.
-# We capture the full row text after the colon, then dispatch by PENTYP to
-# decide whether the trailing fps is VR (complete pen, PENTYP=6) or VDPLUG
-# (partial pen, PENTYP=4/5 — broken-up body / nose pieces). For PENTYP=6
-# with body break the BAS prints two velocities: lower body (= VR) AND
-# nose pieces & upper body (= VDPLUG).
+# FH80 SBM2 lines 1115-1130 print BSNS1$ (VDPLUG label) then optionally BSNS2$
+# (VR label) on a SECOND line. So when the projectile breaks in two, BAS
+# emits two separate `Proj Remaining Velocity:` lines, NOT one combined line:
+#
+#     Proj Remaining Velocity: All Nose Pieces & Delta Plug = 1332 ft/sec
+#     Proj Remaining Velocity: Body Pieces = 1307 ft/sec
+#
+# Single-velocity cases ("Entire Projectile", "All Pieces") emit one line
+# where both VR and VDPLUG equal the printed number.
 _VR_LINE_RE = re.compile(
     r"Proj Remaining Velocity:\s*([^\n\r]+?)(?=\r?\n|$)", re.IGNORECASE
 )
 _VR_NUMS_RE = re.compile(r"=\s*(\d+)\s*ft/sec", re.IGNORECASE)
+# Labels for the BAS BSNS2$ row (the second line) — these always carry VR.
+# Distilled from FH80SBM2.BAS:1015-1115. Label categories that appear ONLY
+# in the second-row BSNS2$ position:
+#   - "Lower Body " / "Lower Body Pieces "       (SHAT=0 OB<45 BDYDM)
+#   - "Body Pieces "                             (SHAT=1 OB<45 BDYDM)
+#   - "Nose Pieces & Upper Body " / "Nose & ..." (SHAT=0 OB>=45)
+#   - "Most Nose Pieces "                        (SHAT=1 OB>=45)
+_VR_SECOND_LINE_LABELS = (
+    "Body Pieces",
+    "Lower Body",
+    "Most Nose Pieces",
+    "Nose & Upper Body",
+    "Nose Pieces & Upper Body",
+)
 _VR_NOT_DEFINED_RE = re.compile(
     r"Projectile Remaining Velocity\s+NOT DEFINED", re.IGNORECASE
+)
+_VR_VERY_SLOW_RE = re.compile(
+    r"Proj Remaining Velocity:[^\n\r]*\bARE VERY SLOW\b", re.IGNORECASE,
 )
 
 # PENTYP descriptors — first line of PENPRINT output uniquely identifies the
@@ -307,36 +328,60 @@ def parse_damage_state(text: str) -> dict:
     m_vnp = _VNPLUG_RE.search(text)
     out["vnplug_fps"] = int(m_vnp.group(1)) if m_vnp else None
 
-    # Remaining velocity / delta-plug velocity — dispatch by PENTYP:
-    #   PENTYP=6 + intact body: single velocity = VR (= VDPLUG too)
-    #   PENTYP=6 + body break (BDYDM>0): "Lower Body = X & ... = Y"
-    #     — first number = VR, second = VDPLUG
-    #   PENTYP=4: broken lower body = VDPLUG, VR=-1 (no body intact above NBL)
-    #   PENTYP=5: broken nose & upper body = VDPLUG, VR=-1
-    #   PENTYP={0,1,2,3} or VS<VHOL: "NOT DEFINED" — both None
+    # Remaining velocity / delta-plug velocity — BAS prints up to two
+    # `Proj Remaining Velocity:` lines (FH80SBM2.BAS:1115-1130):
+    #   - One-line case (PENTYP=6 intact, or PENTYP<6 single-piece partial pen):
+    #     VR = VDPLUG = the printed number.
+    #   - Two-line case (body break OR SHAT=1 with nose+body splitting):
+    #     line 1 carries BSNS1$ → VDPLUG, line 2 carries BSNS2$ → VR. Identify
+    #     the VR line by its BSNS2$ label (Body Pieces / Lower Body / etc.).
     out["vr_fps"] = None
     out["vdplug_fps"] = None
     if _VR_NOT_DEFINED_RE.search(text):
         pass  # both stay None
     else:
-        m_line = _VR_LINE_RE.search(text)
-        if m_line:
-            line = m_line.group(1)
+        # Collect all "Proj Remaining Velocity:" lines (zero, one, or two).
+        all_lines = _VR_LINE_RE.findall(text)
+        parsed: list[tuple[str, int | None]] = []
+        for line in all_lines:
             nums = [int(m.group(1)) for m in _VR_NUMS_RE.finditer(line)]
+            value = nums[0] if nums else None  # `ARE VERY SLOW` → None
+            parsed.append((line, value))
+
+        if not parsed:
+            return out
+
+        if len(parsed) == 1:
+            line, val = parsed[0]
+            if val is None:
+                # "ARE VERY SLOW" — treat as 0 fps for both VR and VDPLUG
+                # when PENTYP=6, else as VDPLUG only.
+                val = 0
             if out["pentyp"] == 6:
-                # First number = VR; if a second is present, it's VDPLUG
-                # (body-break case where nose pieces & upper body get VDPLUG).
-                if nums:
-                    out["vr_fps"] = nums[0]
-                    out["vdplug_fps"] = nums[1] if len(nums) > 1 else nums[0]
-                else:
-                    out["vr_fps"] = "PARSE_ERROR"
+                out["vr_fps"] = val
+                out["vdplug_fps"] = val
             else:
-                # PENTYP < 6 — printed velocity is VDPLUG; VR remains undefined.
-                if nums:
-                    out["vdplug_fps"] = nums[0]
+                out["vdplug_fps"] = val
+        else:
+            # Two-line case: assign by BSNS2$ label match. First line is
+            # always VDPLUG; if any line matches a known VR label, that's VR.
+            vr_val: int | None = None
+            vdplug_val: int | None = None
+            for line, val in parsed:
+                stripped_val = 0 if val is None else val
+                if any(label in line for label in _VR_SECOND_LINE_LABELS):
+                    vr_val = stripped_val
                 else:
-                    out["vdplug_fps"] = "PARSE_ERROR"
+                    if vdplug_val is None:
+                        vdplug_val = stripped_val
+            # Fallback: if no VR label matched (rare; defensive), assume
+            # second line is VR per BAS structure.
+            if vr_val is None and len(parsed) >= 2:
+                vr_val = 0 if parsed[1][1] is None else parsed[1][1]
+            if vdplug_val is None:
+                vdplug_val = 0 if parsed[0][1] is None else parsed[0][1]
+            out["vr_fps"] = vr_val
+            out["vdplug_fps"] = vdplug_val
 
     return out
 
