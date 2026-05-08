@@ -19,6 +19,36 @@ Scope:
 Holing Limit handling:
 - M79APCLC does NOT distinguish HBL from NBL natively. We report HBL = 0.92×NBL
   per Okun's customary approximation, with a note in the result.
+
+PORT STATUS (v1.4 audit, 2026-05-08):
+
+Ported & parity-validated (12/12 fixtures within ±1 fps of M79apclc.exe):
+  - Master NBL formula (BAS:66) and PE scale-effect penalty (BAS:68).
+  - Geometric scale factor (BAS:30).
+  - Greens-function correction J for thin plates (BAS:196-199).
+  - M' obliquity multiplier — both low-OB MPLTBITE table (BAS:206-207) and
+    high-OB MPTABLE 2D interpolation (BAS:211-217).
+  - 11-row TSLASHDMAX/NC/TCOEF coefficient selector (BAS:177-187).
+
+NOT PORTED — post-impact analytics gap (cut corner #11 in v1.4 checkpoint):
+  - NBL_NF — nose-first NBL at OB > 65/67.5° + thin plate (BAS:1000-1015).
+    The MPNF table is loaded but unused.
+  - VMIN — effective NBL for VR calc when nose-first pen at OB > 45°
+    (BAS:1100-1105).
+  - BFPEN — base-first vs nose-first penetration regime flag (BAS:75-77).
+  - EX/DF — exit angle and deflection angle at NBL (BAS:1200-1213).
+  - VR — remaining velocity (BAS:145).
+  - Energy density and cos²(OB)·energy density outputs (BAS:130-131).
+
+The un-ported pieces are roughly analogous to the FACEHARD post-impact damage
+state machine (v1.3 Phases 1-3). Adding them would extend M79APCLC's
+historian-facing outputs to include VR, EX, and the nose-first-vs-base-first
+regime. Estimated cost ~5% context.
+
+No analogous bugs to the FACEHARD ones closed in v1.4 (cut corners #2 / #3 /
+#6 / #9 / #10) found here — the homogeneous-armor formula is single-equation
+and does not have the projectile-quality / dispatch / Mk 8 override machinery
+that drove those.
 """
 
 from __future__ import annotations
