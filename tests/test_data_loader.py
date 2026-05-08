@@ -79,6 +79,33 @@ def test_cross_reference_gun_links_range_table(data_root) -> None:
 # ----- v1.5 Item 10a: user-data directory loading ---------------------------
 
 
+def test_find_dosbox_exe_env_override(tmp_path, monkeypatch) -> None:
+    """NAVPEN_DOSBOX_EXE env var must take precedence over auto-discovery."""
+    from navpen.data.packaging import find_dosbox_exe
+
+    fake_exe = tmp_path / "fake_dosbox.exe"
+    fake_exe.write_bytes(b"")
+    monkeypatch.setenv("NAVPEN_DOSBOX_EXE", str(fake_exe))
+    assert find_dosbox_exe() == fake_exe
+
+
+def test_find_dosbox_exe_returns_none_when_missing(tmp_path, monkeypatch) -> None:
+    """Missing dosbox returns None (caller raises a friendly SystemExit)."""
+    from navpen.data.packaging import find_dosbox_exe
+
+    monkeypatch.setenv("NAVPEN_DOSBOX_EXE", str(tmp_path / "nope.exe"))
+    monkeypatch.setenv("DOSBOX_EXE", str(tmp_path / "nope2.exe"))
+    # Stub PATH lookups + skip Windows install paths by pointing
+    # LOCALAPPDATA / ProgramFiles at empty dirs
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("ProgramFiles", str(tmp_path))
+    monkeypatch.setenv("ProgramFiles(x86)", str(tmp_path))
+    # which() lookup — patch shutil.which to return None
+    import shutil
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    assert find_dosbox_exe() is None
+
+
 def test_user_data_root_returns_platform_path() -> None:
     """user_data_root() must return a platform-appropriate Path under
     the navpen application directory."""

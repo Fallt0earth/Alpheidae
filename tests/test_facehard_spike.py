@@ -555,6 +555,81 @@ def test_vitru_clamp_to_vltru_floor() -> None:
         assert vitru >= vltru
 
 
+# ----- v1.5 Item 9: CAPHDLOSS formula (cut corner #4 closure) ----------------
+
+
+def test_caphdloss_zero_for_non_japtype91() -> None:
+    """CAPHDLOSS = 0 unless CAPHD=2 (Japanese Type 88/91/1)."""
+    from navpen.calc.facehard.nbl_pipeline import compute_caphdloss
+
+    assert compute_caphdloss(caphd=0, caphd_removed=True, ob_deg=30.0) == 0.0
+    assert compute_caphdloss(caphd=1, caphd_removed=True, ob_deg=30.0) == 0.0
+    assert compute_caphdloss(caphd=3, caphd_removed=True, ob_deg=30.0) == 0.0
+
+
+def test_caphdloss_zero_when_cap_head_intact() -> None:
+    """CAPHDRMV=False (default) → CAPHDLOSS=0 even for CAPHD=2 projectiles."""
+    from navpen.calc.facehard.nbl_pipeline import compute_caphdloss
+
+    assert compute_caphdloss(caphd=2, caphd_removed=False, ob_deg=30.0) == 0.0
+
+
+def test_caphdloss_constant_below_45deg() -> None:
+    """OB < 45° + CAPHD=2 + CAPHDRMV=True → CAPHDLOSS = 0.045 (BAS:444)."""
+    from navpen.calc.facehard.nbl_pipeline import compute_caphdloss
+
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=0.0) == 0.045
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=30.0) == 0.045
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=44.99) == 0.045
+
+
+def test_caphdloss_decreases_above_45deg() -> None:
+    """OB ≥ 45° → CAPHDLOSS = 0.045·cos²(2·(OB-45°)) — falls toward 0 at 90°."""
+    from navpen.calc.facehard.nbl_pipeline import compute_caphdloss
+
+    # At OB=45°: cos(0°)² = 1.0, full 0.045
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=45.0) == pytest.approx(0.045)
+    # At OB=90°: cos(90°)² = 0, full reduction to 0
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=90.0) == pytest.approx(0.0, abs=1e-9)
+    # At OB=67.5° (halfway): cos(45°)² = 0.5
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=67.5) == pytest.approx(0.0225, abs=1e-4)
+
+
+def test_caphdloss_pipeline_intermediate_exposed() -> None:
+    """CAPHDLOSS is surfaced on Result.intermediates regardless of value."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2500.0, striking_velocity_fps=2000.0,
+    ))
+    assert "CAPHDLOSS" in out.intermediates
+    # Default (no Type 91, no CAPHDRMV) → 0
+    assert out.intermediates["CAPHDLOSS"] == 0.0
+
+
+# ----- v1.5 Item 9: VSCRIT formula (cut corner #8 closure) -------------------
+
+
+def test_vscrit_intermediate_formula() -> None:
+    """VSCRIT = VHSHAT / (1 - 0.83·VDFSTD), INT-floored.
+
+    For a typical AP vs KCNA2 case with VDFSTD = 0.1257 (WW2 standard),
+    VSCRIT = VHSHAT / (1 - 0.1043) ≈ VHSHAT / 0.8957 ≈ 1.1164·VHSHAT.
+    Exposed via Result.intermediates regardless of whether the projectile
+    is Cardonald — only consumed by dispatch when proj.cardonald == 1.
+    """
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=10, nation=3, projectile_index=15,
+        plate_thickness_in=14.0, diameter_in=14.96, weight_lb=1764.0,
+        obliquity_deg=30.0, body_weight_lb=1300.0, striking_velocity_fps=2200.0,
+    ))
+    vhshat = out.intermediates["VHSHAT"]
+    vdfstd = out.intermediates["VDFSTD"]
+    expected = math.floor(vhshat / (1.0 - 0.83 * vdfstd))
+    assert out.intermediates["VSCRIT"] == pytest.approx(expected, abs=1.0)
+    assert out.intermediates["VSCRIT"] > vhshat  # multiplier > 1
+
+
 # ----- DOSBox parity placeholder ----------------------------------------------
 
 

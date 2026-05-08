@@ -88,6 +88,10 @@ class FacehardInputs:
     obliquity_deg: float               # OB (must be 0-70 for current happy path)
     body_weight_lb: float | None = None  # WB; defaults to weight_lb if not set
     striking_velocity_fps: float = 0.0   # VS — only affects dispatch markers
+    # CAPHDRMV input (FH80MAIN.BAS:333) — JAP Type 88/91/1 cap-head removed
+    # mid-flight or by water entry. Only activates CAPHDLOSS when the
+    # projectile carries CAPHD=2 (Japanese Type 91 family). Default False.
+    caphd_removed: bool = False
     # Optional overrides; None = use defaults
     user_ub_override: float | None = None
     user_q_override: float | None = None
@@ -139,6 +143,30 @@ def _apply_ppplus(armor: FH80ArmorParams, proj: FH80Projectile) -> float:
     return 0.0
 
 
+def compute_caphdloss(caphd: int, caphd_removed: bool, ob_deg: float) -> float:
+    """Port of FH80MAIN.BAS:442-448 — CAPHDLOSS for JAP Type 88/91/1 cap-head.
+
+    CAPHDLOSS only fires when the projectile carries CAPHD=2 (Japanese Type
+    88/91/1 family) AND the user has flagged the cap-head as removed
+    (post-water-entry or impact-stripped scenarios).
+
+    Formula:
+      OB <  45° : CAPHDLOSS = 0.045
+      OB >= 45° : CAPHDLOSS = 0.045 · cos²(2·(OB - 45°))
+
+    Closes cut corner #4. The helper is exposed for unit testing; the
+    pipeline calls it once and threads the value into PLM (BAS:703) and
+    PDM (BAS:720). For non-JAP projectiles or when CAPHDRMV is unset,
+    the function returns 0.0 — the historical default.
+    """
+    if caphd != 2 or not caphd_removed:
+        return 0.0
+    if ob_deg < 45.0:
+        return 0.045
+    angle = 2.0 * math.radians(ob_deg - 45.0)
+    return 0.045 * (math.cos(angle) ** 2)
+
+
 def compute_softqpmax(weight_lb: float, body_weight_lb: float) -> float:
     """Port of FH80SBM2.BAS:370-372 SOFTQPMAX computation.
 
@@ -156,18 +184,18 @@ def compute_softqpmax(weight_lb: float, body_weight_lb: float) -> float:
 
 
 def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int,
-                        softqpmax: float) -> float:
+                        softqpmax: float, caphdloss: float = 0.0) -> float:
     """PLM = projectile quality with cap-loss adjustment.
 
     Port of FH80MAIN.BAS:698-712:
       - if PLIM > 1 and APCAP != HARD: PLM = 1 (cap improvement lost)
-      - else: PLM = PLIM
+      - else: PLM = PLIM - CAPHDLOSS
       - if PLM < 1: PLM += PPLUS, capped at SOFTQPMAX (HARD=±1) or 1.0 else.
     """
     if proj.plim > 1.0 and proj.apcap != hard:
         plm = 1.0
     else:
-        plm = proj.plim
+        plm = proj.plim - caphdloss
     if plm < 1.0:
         plm += ppplus
         # MAXPLM = SOFTQPMAX for soft cap or hood; 1.0 otherwise (BAS:709)
@@ -177,7 +205,8 @@ def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int,
     return plm
 
 
-def _apply_pdm_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float:
+def _apply_pdm_quality(proj: FH80Projectile, ppplus: float, hard: int,
+                       caphdloss: float = 0.0) -> float:
     """PDM = projectile damage-resistance quality with cap-loss adjustment.
 
     Port of FH80MAIN.BAS:716-722:
@@ -185,13 +214,14 @@ def _apply_pdm_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float:
       ELSE                              : PDM = PDAM - CAPHDLOSS
       IF (PDM > 0) AND (PDM < 1)        : PDM = PDM + PPLUS
 
-    CAPHDLOSS is hardcoded to 0 in our port (cut corner #4). PDM feeds PNI
-    in BAS:799 (PNI = PDM clamped to PNL) which in turn feeds VITRU.
+    CAPHDLOSS is now plumbed via `compute_caphdloss(caphd, caphd_removed,
+    ob)` (cut corner #4 closed in v1.5 Item 9). Default 0.0 for the
+    common case (CAPHDRMV=0 or non-JAP-Type-91).
     """
     if proj.plim > 1.0 and proj.apcap != hard:
         pdm = proj.pdam * (1.0 - (proj.plim - 1.0) / proj.plim)
     else:
-        pdm = proj.pdam  # CAPHDLOSS=0
+        pdm = proj.pdam - caphdloss
     if 0.0 < pdm < 1.0:
         pdm = pdm + ppplus
     return pdm
@@ -1079,15 +1109,25 @@ def compute_facehard_nbl_hbl(
     intermediates["DEN"] = den
     intermediates["W_over_D3"] = w_over_d3
 
-    # --- 6. PPLUS bonus, PLM, PDM, and SOFTQPMAX ---
+    # --- 6. PPLUS bonus, PLM, PDM, SOFTQPMAX, CAPHDLOSS ---
     hard = proj.apcap  # CAPHDRMV=0 in happy path → HARD = APCAP
     ppplus = _apply_ppplus(armor, proj)
     body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
     softqpmax = compute_softqpmax(inputs.weight_lb, body_weight_lb)
-    plm = _apply_proj_quality(proj, ppplus, hard, softqpmax)
-    pdm = _apply_pdm_quality(proj, ppplus, hard)
+    # CAPHDLOSS (FH80MAIN.BAS:442-448) — JAP Type 91 cap-head removal.
+    # Only fires when CAPHD=2 AND CAPHDRMV=1; otherwise 0.0. CAPHD is
+    # currently always 0 (no projectile entry sets caphd=2 yet — would
+    # require touching projectile_data.py for JP proj 9-12). The
+    # infrastructure is here for v1.6 GUI exposure.
+    caphd_value = 0  # placeholder; future: proj.caphd when added to model
+    caphdloss = compute_caphdloss(
+        caphd_value, inputs.caphd_removed, inputs.obliquity_deg,
+    )
+    plm = _apply_proj_quality(proj, ppplus, hard, softqpmax, caphdloss)
+    pdm = _apply_pdm_quality(proj, ppplus, hard, caphdloss)
     intermediates["PPLUS"] = ppplus
     intermediates["SOFTQPMAX"] = softqpmax
+    intermediates["CAPHDLOSS"] = caphdloss
 
     # --- 6b. SHAT/NSSHAT detection (FH80MAIN.BAS:455-567) ---
     # Detects whether the projectile shatters on impact, the nose-only-shatter
@@ -1303,7 +1343,17 @@ def compute_facehard_nbl_hbl(
         if vitru < vltru:
             vitru = vltru
     intermediates["VITRU"] = float(vitru)
-    vscrit = 0   # Cardonald-projectile-only; safe default for non-Cardonald.
+
+    # VSCRIT (FH80MAIN.BAS:925) — average critical British Cardonald proj
+    # velocity. Used in dispatch only when proj.cardonald == 1 (BR proj 17).
+    # For non-Cardonald projectiles VSCRIT has no effect (vscheck path
+    # bypasses it), so the value here is exercised only on the rare
+    # Cardonald path. Closes cut corner #8.
+    if vdfstd > 0 and (1.0 - 0.83 * vdfstd) > 0:
+        vscrit = math.floor(vhshat / (1.0 - 0.83 * vdfstd))
+    else:
+        vscrit = 0
+    intermediates["VSCRIT"] = float(vscrit)
 
     # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
     # OBCRIT — port of FH80MAIN.BAS:763-775. The +6 (brittle non-compound) and

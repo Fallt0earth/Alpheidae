@@ -24,6 +24,51 @@ def data_root() -> Path:
     return Path(__file__).resolve().parents[3] / "data"
 
 
+def find_dosbox_exe() -> Path | None:
+    """Locate dosbox.exe across common install paths. v1.5 Item 9 (cut corner #5).
+
+    Search order:
+      1. `$NAVPEN_DOSBOX_EXE` environment variable (explicit override)
+      2. `$DOSBOX_EXE` environment variable (general convention)
+      3. Standard DOSBox-Staging install locations on Windows
+      4. `dosbox` / `dosbox-staging` on $PATH (Linux/macOS package managers)
+
+    Returns the first path that exists, or None if nothing is found. The
+    capture scripts raise SystemExit with a useful message in that case
+    rather than crashing on an obviously-missing binary.
+    """
+    # 1 & 2 — environment override
+    for env_var in ("NAVPEN_DOSBOX_EXE", "DOSBOX_EXE"):
+        if (env := os.environ.get(env_var)):
+            p = Path(env)
+            if p.exists():
+                return p
+
+    # 3 — Windows standard locations
+    if sys.platform == "win32":
+        local_app = os.environ.get("LOCALAPPDATA")
+        program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+        program_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+        candidates = [
+            Path(local_app) / "Programs" / "DOSBox Staging" / "dosbox.exe"
+            if local_app else None,
+            Path(program_files) / "DOSBox Staging" / "dosbox.exe",
+            Path(program_files_x86) / "DOSBox Staging" / "dosbox.exe",
+            Path(program_files) / "DOSBox-X" / "dosbox-x.exe",
+        ]
+        for p in candidates:
+            if p is not None and p.exists():
+                return p
+
+    # 4 — Linux / macOS PATH
+    import shutil
+    for name in ("dosbox-staging", "dosbox"):
+        if (resolved := shutil.which(name)):
+            return Path(resolved)
+
+    return None
+
+
 def user_data_root() -> Path:
     """Return the absolute path to the per-user navpen data directory.
 

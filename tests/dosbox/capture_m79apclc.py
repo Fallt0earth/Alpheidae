@@ -21,7 +21,18 @@ import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DOSBOX_EXE = Path(r"C:\Users\dstok\AppData\Local\Programs\DOSBox Staging\dosbox.exe")
+
+# v1.5 Item 9: path discovery via env var > standard install locations.
+import sys as _sys
+_sys.path.insert(0, str(REPO_ROOT / "src"))
+from navpen.data.packaging import find_dosbox_exe  # noqa: E402
+
+DOSBOX_EXE = find_dosbox_exe()
+if DOSBOX_EXE is None:
+    raise SystemExit(
+        "Could not locate dosbox.exe. Set $NAVPEN_DOSBOX_EXE to the absolute "
+        "path, or install DOSBox-Staging in a standard location."
+    )
 M79_EXE = REPO_ROOT / "Docs" / "M79APCLC" / "M79apclc.exe"
 BRUN45_EXE = REPO_ROOT / "Docs" / "facehard" / "BRUN45.EXE"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "m79apclc"
