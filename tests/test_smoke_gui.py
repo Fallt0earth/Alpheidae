@@ -24,7 +24,7 @@ def qapp():
 
 @pytest.fixture(scope="module")
 def registry():
-    return load_all(Path(__file__).resolve().parents[1] / "data")
+    return load_all(Path(__file__).resolve().parents[1] / "data", user_root=False)
 
 
 def test_mainwindow_constructs_and_runs_a_calculation(qapp, registry) -> None:
