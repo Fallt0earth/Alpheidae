@@ -382,6 +382,151 @@ def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
     return shatmult
 
 
+@dataclass(frozen=True, slots=True)
+class ShatState:
+    """Result of FH80 SHAT/NSSHAT detection (FH80MAIN.BAS:455-567)."""
+
+    shat: int          # 0 = no shatter, 1 = shatter
+    nsshat: int        # 0 = none, 1/4 = soft-cap or hood nose-only-shatter rule,
+                       # 2 = nose-only by low-velocity, 3 = curved-plate-rule
+    cart: int          # working cartwheel flag (0 if SHAT=1, else CARTWL)
+    hf: int            # high-flag: 1 if SHAT=0 AND OB>70° (no complete pen)
+    minshvel: float    # min velocity for full (vs nose-only) shatter
+    shatprt: int       # informational flag for "no shatter" reason printout
+
+
+def detect_shat_state(
+    proj: FH80Projectile, armor: FH80ArmorParams,
+    armor_idx: FH80ArmorIndex,
+    hard: int, td_over_d: float,
+    ob_deg: float, vs_fps: float,
+    caphd: int = 0,
+    softcap_works_in_zomr: bool = True,
+) -> ShatState:
+    """Port of FH80MAIN.BAS:455-567 — SHAT / NSSHAT / CART / HF detection.
+
+    Determines whether the projectile shatters on impact and the cap-related
+    nose-only-shatter sub-state. Outputs flow into:
+      - dispatch (SHAT=1 sub-trees at FH80MAIN.BAS:998-1012, 1180-1193)
+      - SHATRDAM (FH80SBM2.BAS:1154-1166) for damage-flag wiring
+      - shtrmult_select NSSHAT condition (currently dropped — cut corner #2)
+      - PLUGCALC (CART=0 if SHAT=1; SHAT enlarges plug)
+
+    The OB=15-20° "Zone of Mixed Results" prompt for soft caps & hoods
+    (BAS:536-545) is interactive in the BAS. Our happy-path port defaults to
+    `softcap_works_in_zomr=True` (no SHAT override), matching how a user
+    would normally answer.
+
+    `caphd` is the JAP Type 91 cap-head flag (0 in our happy path; only
+    fires for specific 8"/15.5cm IJN projectiles with the cap head still
+    attached on impact).
+    """
+    shat = 0
+    nsshat = 0
+    cart = armor.cartwl
+    shatprt = 0
+
+    obrad = ob_deg / 57.29578
+    cos_ob = math.cos(obrad)
+
+    # TOTHNFLG — plate too thin to damage steel proj much (BAS:464-465).
+    tothnflg = 0
+    if cos_ob > 0 and (td_over_d / cos_ob) < 0.25:
+        tothnflg = 1
+
+    skipshtr = 0  # 0 = continue, 1 = skip (no shatter), 2 = check ZOMR
+
+    # First-tier check chain (BAS:466-498)
+    cond1 = (proj.shatres != 2) or (
+        proj.shatres == 2 and hard == 1 and ob_deg < 20.0
+    )
+    if cond1 and tothnflg == 1:
+        if armor.cmpnd == 1:
+            skipshtr = 2
+        else:
+            skipshtr = 1
+            shatprt = 1
+    elif proj.shatres != 2 and armor_idx in (
+        FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS,
+    ):
+        # Harvey vs steel proj: only weakest projectiles can shatter
+        if proj.braak < 2 or proj.bend == 2:
+            skipshtr = 1
+            shatprt = 2
+    elif armor.cmpnd == 1:
+        # Compound armor logic (BAS:480-497)
+        skipshtr = 2  # default — check ZOMR
+        if proj.shatres == 2:
+            # Chilled cast iron projectile
+            if hard == 0:
+                shat = 1
+                cart = 0
+                skipshtr = 1
+        else:
+            # Steel proj vs compound — never shatters
+            skipshtr = 1
+            shatprt = 3
+
+    # Regular shatter logic (BAS:508-533) — only if not skipped
+    if skipshtr == 0:
+        toothick = 1 if td_over_d >= 0.67 else 0
+
+        if hard == 0 or hard == -1:
+            # No cap or hood vs most FH armor → shatter
+            shat = 1
+        elif hard == 1:
+            # Soft cap: works only at OB ≤ 20° AND not vs SOFTSHAT=1 armor
+            if ob_deg > 20.0 or armor.softshat == 1:
+                shat = 1
+        elif hard == 3:
+            # Tough cap: shatters only on softshat=1 + thick + high-OB
+            if armor.softshat == 1 and toothick == 1 and ob_deg > 30.0:
+                shat = 1
+        elif caphd == 1 and hard == 2:
+            # JAP Type 91 with cap head still attached
+            shat = 1
+
+        # NSSHAT detection (BAS:526-532)
+        if shat == 1:
+            if hard == 1 and (
+                (armor.softshat == 2 and proj.cardonald < 2)
+                or armor.softshat == 1
+            ) and ob_deg <= 20.0:
+                nsshat = 1
+            elif (
+                hard == -1 and armor.softshat == 0
+                and proj.shatres < 2 and ob_deg <= 20.0
+            ):
+                nsshat = 4
+
+    # CASTIRONCMPND label — Z-O-M-R prompt at OB ∈ (15°, 20°] with soft cap
+    # (BAS:536-545). User chooses; default = soft cap works (no override).
+    if 15.0 < ob_deg <= 20.0 and abs(hard) == 1 and not softcap_works_in_zomr:
+        shat = 1
+        cart = 0
+        nsshat = 0
+
+    # MINSHVEL — nose-only-shatter velocity cutoff (BAS:562-567).
+    minshvel = 1.0
+    if shat == 1 and nsshat == 0:
+        if proj.nsdamagl > 0 and ob_deg <= 15.0:
+            vnoshatmax = 1170.0
+            nsvalue = proj.nsdamagl / 20.0
+            minshvel = 1.0 + math.sqrt(nsvalue) * vnoshatmax * cos_ob
+            if vs_fps < minshvel:
+                nsshat = 2
+
+    # IRONPROJ label — final adjustments (BAS:569-575)
+    if shat == 1:
+        cart = 0
+    hf = 1 if (shat == 0 and ob_deg > 70.0) else 0
+
+    return ShatState(
+        shat=shat, nsshat=nsshat, cart=cart, hf=hf,
+        minshvel=minshvel, shatprt=shatprt,
+    )
+
+
 def modify_vdf_basic(
     vltru: float, vlnd: float,
     vdfstd: float, vdfbnd: float,
@@ -389,12 +534,20 @@ def modify_vdf_basic(
     plate_thickness_in: float,
     proj: FH80Projectile,
     armor: FH80ArmorParams,
+    vlshat: int, vlshatmax: int,
+    vhshat: int, vhshatmax: int,
     *,
+    shatvdf: float = 0.0,
     vltruwk: float | None = None,
     vltru_rounded_for_swap: int | None = None,
-) -> tuple[float, float]:
+) -> tuple[float, float, int, int, float, float]:
     """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (covers Harvey, BEND=1,
     standard AP, and PLIM<0.85 weak-projectile paths).
+
+    Also reassigns VHSHAT/VHSHATMAX in the Harvey (BAS:508-509) and
+    weak-bodied (BAS:533-534) branches — both apply the same VDF factor as
+    the corresponding VHTRU/VHND lines. In other branches the caller's
+    incoming vhshat/vhshatmax pass through unchanged.
 
     `vltruwk` and `vltru_rounded_for_swap` enable the FH80SBM2.BAS:543-546
     PLIM<0.85 swap (weak projectiles always use shattered-OB-curve NBL for
@@ -403,11 +556,21 @@ def modify_vdf_basic(
 
     The damage-state dispatch at FH80MAIN.BAS:1000+ is NOT covered here —
     that's a separate piece (high-OB shatter regime).
+
+    Returns (vhtru, vhnd, vhshat, vhshatmax, vdfusedpr, shatvdfpr). The
+    VDFUSEDPR/SHATVDFPR pair (BAS:490, 510-511, 521, 525, 535-536) drives
+    the post-impact energy-chain TOPVEL formula in FINALRESULTS — the
+    damage state machine consumes them.
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
 
+    # Defaults (BAS:490): VDFUSEDPR = SHATVDFPR = VDFUSED (= VDFSTD)
+    vdfusedpr = vdfstd
+    shatvdfpr = vdfstd
+
     if is_harvey:
-        # Harvey branch (BAS:492-511)
+        # Harvey branch (BAS:492-511) — applies VDFBRK+VDFTHIN to VHTRU/VHND
+        # AND VHSHAT/VHSHATMAX (lines 505-509).
         if plate_thickness_in >= 8.0:
             vdfthin = 0.0
         else:
@@ -415,24 +578,41 @@ def modify_vdf_basic(
         vdf_combined = VDFBRK + vdfthin
         vhtru = (1.0 - vdf_combined) * vltru
         vhnd = (1.0 - vdf_combined) * vlnd
+        vhshat = math.floor((1.0 - vdf_combined) * vlshat)
+        vhshatmax = math.floor((1.0 - vdf_combined) * vlshatmax)
+        # BAS:510-511
+        vdfusedpr = vdf_combined
+        if vdf_combined < shatvdf:
+            shatvdfpr = vdf_combined
     elif vdfbnd == 0.0 and (proj.braak == 0 or proj.ltcase == 2):
-        # Standard AP path (BAS:514-516)
+        # Standard AP path (BAS:514-516) — VHSHAT/VHSHATMAX unchanged.
+        # VDFUSEDPR / SHATVDFPR stay at VDFSTD default.
         vhtru = (1.0 - vdfstd) * vltru
         vhnd = (1.0 - vdfstd) * vlnd
     elif vdfbnd > 0.0:
-        # BEND=1 British deformable projectile (BAS:517-526)
-        # Special averaging for medium-face SOFTSHAT=1 armors with no cartwheel
+        # BEND=1 British deformable projectile (BAS:517-526) — VHSHAT/VHSHATMAX
+        # unchanged. Special averaging for medium-face SOFTSHAT=1 armors with
+        # no cartwheel.
         if 45.0 < armor.ub < 70.0 and armor.cartwl == 0 and armor.softshat == 1:
             avg_vdf = (vdfstd + vdfbnd) / 2.0
             vhtru = (1.0 - avg_vdf) * vltru
             vhnd = (1.0 - avg_vdf) * vlnd
+            vdfusedpr = avg_vdf  # BAS:521
         else:
             vhtru = (1.0 - vdfbnd) * vltru
             vhnd = (1.0 - vdfbnd) * vlnd
+            vdfusedpr = vdfbnd  # BAS:525
     else:
-        # Weak-bodied projectile, BRAIK>0 and LTCASE!=2 (BAS:528-536)
+        # Weak-bodied projectile, BRAIK>0 and LTCASE!=2 (BAS:528-536) — applies
+        # VDFBRK to VHTRU/VHND AND VHSHAT/VHSHATMAX (lines 530-534).
         vhtru = (1.0 - VDFBRK) * vltru
         vhnd = (1.0 - VDFBRK) * vlnd
+        vhshat = math.floor((1.0 - VDFBRK) * vlshat)
+        vhshatmax = math.floor((1.0 - VDFBRK) * vlshatmax)
+        # BAS:535-536
+        vdfusedpr = VDFBRK
+        if VDFBRK < shatvdf:
+            shatvdfpr = VDFBRK
 
     # PLIM<0.85 weak-projectile HBL adjustment (FH80SBM2.BAS:543-546).
     # The BAS uses *rounded* VLTRU for the denominator, *unrounded* VLTRUWK
@@ -443,7 +623,7 @@ def modify_vdf_basic(
         # VHND adjustment is NOT in the BAS — the swap only affects the damaged
         # HBL (VHTRU), since the undamaged path uses shatter-OB-curve already.
 
-    return math.floor(vhtru), math.floor(vhnd)
+    return math.floor(vhtru), math.floor(vhnd), vhshat, vhshatmax, vdfusedpr, shatvdfpr
 
 
 @dataclass(frozen=True, slots=True)
@@ -784,6 +964,34 @@ def compute_facehard_nbl_hbl(
     plm = _apply_proj_quality(proj, ppplus, hard)
     intermediates["PPLUS"] = ppplus
 
+    # --- 6b. SHAT/NSSHAT detection (FH80MAIN.BAS:455-567) ---
+    # Detects whether the projectile shatters on impact, the nose-only-shatter
+    # subtype (NSSHAT), the cartwheel flag (cleared by SHAT=1), and the
+    # OB>70°+SHAT=0 high-flag HF. Hardcoded to SHAT=0 prior to v1.3 Phase 3.
+    shat_state = detect_shat_state(
+        proj=proj, armor=armor, armor_idx=armor_idx,
+        hard=hard, td_over_d=td / inputs.diameter_in,
+        ob_deg=inputs.obliquity_deg,
+        vs_fps=inputs.striking_velocity_fps,
+        caphd=0,  # JAP cap-head flag — happy path always 0
+    )
+    intermediates["SHAT"] = float(shat_state.shat)
+    intermediates["NSSHAT"] = float(shat_state.nsshat)
+    intermediates["CART"] = float(shat_state.cart)
+    intermediates["HF"] = float(shat_state.hf)
+    intermediates["MINSHVEL"] = shat_state.minshvel
+    if shat_state.shat == 1:
+        # SHAT=1 dispatch sub-trees (FH80MAIN.BAS:998-1012, 1180-1193) and
+        # full SHATRDAM body-damage chain are not yet ported; raise rather
+        # than silently use the SHAT=0 dispatch.
+        raise NotImplementedError(
+            f"SHAT=1 detected (HARD={hard}, SOFTSHAT={armor.softshat}, "
+            f"OB={inputs.obliquity_deg}°, NSSHAT={shat_state.nsshat}). "
+            "FACEHARD SHAT=1 dispatch sub-tree not yet ported. "
+            "If you reached this, capture parity fixtures for the SHAT=1 "
+            "case to drive that port; see v1.3 CHECKPOINT cut corner #10."
+        )
+
     # US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734).
     # Fires for NATION=1, PROJ=20, PPLUS=0 when (TD/D)·OB > 32.175.
     plm_override, mk8_fired = _apply_us_mk8_extreme_conditions(
@@ -904,17 +1112,10 @@ def compute_facehard_nbl_hbl(
     intermediates["VLTRU"] = float(vltru)
     intermediates["VLND"] = float(vlnd)
 
-    # --- 14. MODIFYVDF ---
-    vhtru, vhnd = modify_vdf_basic(
-        vltru, vlnd, vdfstd, vdfbnd, armor_idx,
-        inputs.plate_thickness_in, proj, armor,
-        vltruwk=vltruwk,
-        vltru_rounded_for_swap=vltru,
-    )
-    intermediates["VHTRU"] = float(vhtru)
-    intermediates["VHND"] = float(vhnd)
-
-    # --- 15. Shatter velocities (FH80MAIN.BAS:805-879) ---
+    # --- 14. Shatter velocities (FH80MAIN.BAS:805-879) ---
+    # Computed BEFORE MODIFYVDF — Harvey/weak-bodied branches of MODIFYVDF
+    # reassign VHSHAT/VHSHATMAX from VLSHAT/VLSHATMAX (FH80SBM2.BAS:508-509,
+    # 533-534), so the shatter velocities must already exist at that point.
     body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
     lcdam = 0.5 if (proj.ltcase == 2 and (td / inputs.diameter_in) > 0.67) else 0.0
     lcmod = lcdam * (td / inputs.diameter_in - 0.67)
@@ -930,8 +1131,25 @@ def compute_facehard_nbl_hbl(
     intermediates["SHATVDF"] = shatvdf
     intermediates["VLSHAT"] = float(vlshat)
     intermediates["VLSHATMAX"] = float(vlshatmax)
+
+    # --- 15. MODIFYVDF (FH80SBM2.BAS:478-552) ---
+    # Returns potentially-modified VHSHAT/VHSHATMAX in Harvey and weak-bodied
+    # branches; pass-through in standard AP and BEND=1 branches. Also returns
+    # VDFUSEDPR/SHATVDFPR which feed the post-impact damage TOPVEL formula.
+    vhtru, vhnd, vhshat, vhshatmax, vdfusedpr, shatvdfpr = modify_vdf_basic(
+        vltru, vlnd, vdfstd, vdfbnd, armor_idx,
+        inputs.plate_thickness_in, proj, armor,
+        vlshat, vlshatmax, vhshat, vhshatmax,
+        shatvdf=shatvdf,
+        vltruwk=vltruwk,
+        vltru_rounded_for_swap=vltru,
+    )
+    intermediates["VHTRU"] = float(vhtru)
+    intermediates["VHND"] = float(vhnd)
     intermediates["VHSHAT"] = float(vhshat)
     intermediates["VHSHATMAX"] = float(vhshatmax)
+    intermediates["VDFUSEDPR"] = vdfusedpr
+    intermediates["SHATVDFPR"] = shatvdfpr
 
     # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
     # VITRU and VSCRIT only feed the dispatch's VSCHKFLG marker logic. For our
@@ -939,7 +1157,15 @@ def compute_facehard_nbl_hbl(
     # and VSCRIT only matters for British Cardonald projectiles (rare).
     vitru = vltru
     vscrit = 0   # Cardonald-projectile-only; safe default for non-Cardonald.
-    obcrit = -1.0 if proj.bend != 1 else abs(proj.critagl)
+    # OBCRIT — port of FH80MAIN.BAS:763-775. The +6 (brittle non-compound) and
+    # +12 (compound) bonuses kick in only for BEND=1 against armors that satisfy
+    # (SOFTSHAT=0 OR CARTWL>0) AND THNCHL=0.
+    if proj.bend == 1:
+        obcrit = abs(proj.critagl)
+        if (armor.softshat == 0 or armor.cartwl > 0) and armor.thnchl == 0:
+            obcrit += 12.0 if armor.cmpnd == 1 else 6.0
+    else:
+        obcrit = -1.0
 
     dispatch = dispatch_shat0(
         vltru=vltru, vlnd=vlnd, vhtru=vhtru, vhnd=vhnd,
