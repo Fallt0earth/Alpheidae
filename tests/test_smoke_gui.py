@@ -112,6 +112,87 @@ def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
     assert dv.empty_banner.isHidden() or not dv.empty_banner.isVisible()
 
 
+def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
+                                                    monkeypatch) -> None:
+    """Driving AddGunDialog programmatically: fill in fields, click Save,
+    save to a tmp user-data root, reload, verify the gun appears in the
+    CalcView gun_combo with the (user) suffix.
+
+    Uses monkeypatch to redirect user_data_root() to tmp_path so the test
+    leaves no filesystem trace outside the pytest tmp dir.
+    """
+    from navpen.data import user_data_io
+    from navpen.gui.main_window import MainWindow
+    from navpen.gui.user_data_dialogs import AddGunDialog
+
+    # Redirect user-data writes to tmp_path
+    monkeypatch.setattr(user_data_io, "user_data_root", lambda: tmp_path)
+
+    window = MainWindow(registry)
+    cv = window.calc_view
+
+    # Drive the dialog
+    dialog = AddGunDialog(set(window.registry.guns.keys()), window)
+    dialog.id_edit.setText("ZZ_test_user_gun")
+    dialog.name_edit.setText("Test User Gun")
+    # Find ZZ in the combo
+    zz_idx = dialog.nation_combo.findData("ZZ")
+    dialog.nation_combo.setCurrentIndex(zz_idx)
+    dialog.caliber_in_spin.setValue(8.0)
+    dialog.calibers_spin.setValue(50.0)
+    dialog.year_spin.setValue(1925)
+    dialog.shell_id_edit.setText("ZZ_test_shell")
+    dialog.shell_w_lb_spin.setValue(256.0)
+    dialog.source_text_edit.setText("Test fixture for v1.5 Item 10b")
+    # Trigger Save through the validation path
+    dialog._on_save()
+    gun = dialog.result_gun()
+    assert gun is not None
+    assert gun.id == "ZZ_test_user_gun"
+
+    # Persist and reload
+    user_data_io.save_user_gun(gun, root=tmp_path)
+    new_registry = __import__("navpen.data.loader", fromlist=["load_all"]).load_all(
+        Path(__file__).resolve().parents[1] / "data", user_root=tmp_path,
+    )
+    cv.replace_registry(new_registry)
+
+    # Combo now has the user entry, flagged with "(user)"
+    idx = cv.gun_combo.findData("ZZ_test_user_gun")
+    assert idx >= 0
+    assert "(user)" in cv.gun_combo.itemText(idx)
+
+
+def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
+    """An armor with is_sourced=False must require pqf_neighbors and
+    pass Pydantic validation."""
+    from navpen.gui.user_data_dialogs import AddArmorDialog
+
+    dialog = AddArmorDialog(set(registry.armors.keys()))
+    dialog.id_edit.setText("ZZ_test_unsourced")
+    dialog.name_edit.setText("Test Unsourced")
+    zz_idx = dialog.nation_combo.findData("ZZ")
+    dialog.nation_combo.setCurrentIndex(zz_idx)
+    # Switch to homogeneous (BHN single field)
+    homog_idx = dialog.type_combo.findData("homogeneous")
+    dialog.type_combo.setCurrentIndex(homog_idx)
+    dialog.bhn_spin.setValue(250.0)
+    dialog.pe_spin.setValue(0.20)
+
+    # Toggle to unsourced — must add at least one neighbor
+    dialog.pqf_sourced_check.setChecked(False)
+    dialog.neighbor_id_edit.setText("US_STS_classB_WWII")
+    dialog._add_neighbor()
+    dialog.source_text_edit.setText("Test fixture")
+    dialog._on_save()
+    armor = dialog.result_armor()
+    assert armor is not None
+    assert armor.pqf_m79apclc is not None
+    assert armor.pqf_m79apclc.is_sourced is False
+    assert armor.pqf_m79apclc.pqf_neighbors is not None
+    assert len(armor.pqf_m79apclc.pqf_neighbors) == 1
+
+
 def test_damage_view_shows_empty_state_for_non_facehard_kernel(qapp, registry) -> None:
     """Switching to M79APCLC should clear the damage tab back to empty state."""
     window = MainWindow(registry)

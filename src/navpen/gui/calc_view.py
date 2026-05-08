@@ -114,6 +114,52 @@ class CalcView(QWidget):
         self._refresh_shell_choices()
         self._refresh_range_table_lookup()
 
+    # --- Registry hot-reload (Item 10c) -------------------------------------
+
+    def replace_registry(self, registry: RegistryBundle) -> None:
+        """Rebuild gun + armor dropdowns from a new registry.
+
+        Called by MainWindow after Add Gun / Add Armor / Reload Data so user
+        entries appear in the dropdowns without an app restart. User-origin
+        entries are flagged with a `(user)` suffix.
+        """
+        self.registry = registry
+        # Preserve current selections so a save/reload doesn't reset the form.
+        prev_gun = self.gun_combo.currentData()
+        prev_armor = self.armor_combo.currentData()
+        self.gun_combo.blockSignals(True)
+        self.gun_combo.clear()
+        for gun_id, gun in sorted(self.registry.guns.items()):
+            label = f"{gun.nation} — {gun.name} ({gun.year_introduced or '?'})"
+            if registry.is_user_gun(gun_id):
+                label += "  (user)"
+            self.gun_combo.addItem(label, gun_id)
+        if prev_gun:
+            idx = self.gun_combo.findData(prev_gun)
+            if idx >= 0:
+                self.gun_combo.setCurrentIndex(idx)
+        self.gun_combo.blockSignals(False)
+
+        self.armor_combo.blockSignals(True)
+        self.armor_combo.clear()
+        for armor_id, armor in sorted(self.registry.armors.items()):
+            label = f"{armor.nation} — {armor.name}"
+            if armor.pqf_facehard and not armor.pqf_facehard.is_sourced:
+                label = "⚠ " + label + " (PQF unsourced)"
+            elif armor.pqf_m79apclc and not armor.pqf_m79apclc.is_sourced:
+                label = "⚠ " + label + " (PQF unsourced)"
+            if registry.is_user_armor(armor_id):
+                label += "  (user)"
+            self.armor_combo.addItem(label, armor_id)
+        if prev_armor:
+            idx = self.armor_combo.findData(prev_armor)
+            if idx >= 0:
+                self.armor_combo.setCurrentIndex(idx)
+        self.armor_combo.blockSignals(False)
+
+        self._refresh_shell_choices()
+        self._refresh_range_table_lookup()
+
     # --- Input pane ----------------------------------------------------------
 
     def _build_input_pane(self) -> QWidget:
