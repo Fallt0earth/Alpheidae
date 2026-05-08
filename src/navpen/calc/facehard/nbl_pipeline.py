@@ -41,6 +41,7 @@ NOT YET PORTED (exotic/special cases — refused with clear messages):
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from dataclasses import dataclass
 
@@ -138,14 +139,30 @@ def _apply_ppplus(armor: FH80ArmorParams, proj: FH80Projectile) -> float:
     return 0.0
 
 
-def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float:
+def compute_softqpmax(weight_lb: float, body_weight_lb: float) -> float:
+    """Port of FH80SBM2.BAS:370-372 SOFTQPMAX computation.
+
+    `SOFTQPMAX = 1 - (1.1·(WT-WB)/WT - 0.0268)` with INT(1000·x + .5)/1000
+    rounding and a 1.0 ceiling. Models the energy loss when a soft AP cap
+    or hood is stripped from the projectile body on impact.
+
+    For hard-capped projectiles (WT == WB) this returns 1.0 (no penalty).
+    """
+    softqp_tmp = 1.0 - (1.1 * (weight_lb - body_weight_lb) / weight_lb - 0.0268)
+    softqpmax = math.floor(1000.0 * softqp_tmp + 0.5) / 1000.0
+    if softqpmax > 1.0:
+        softqpmax = 1.0
+    return softqpmax
+
+
+def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int,
+                        softqpmax: float) -> float:
     """PLM = projectile quality with cap-loss adjustment.
 
-    Port of FH80MAIN.BAS:698-712 simplified for the happy path (no cap loss):
+    Port of FH80MAIN.BAS:698-712:
       - if PLIM > 1 and APCAP != HARD: PLM = 1 (cap improvement lost)
       - else: PLM = PLIM
-      - if PLM < 1: PLM += PPLUS, capped at 1.0 (or SOFTQPMAX for soft cap)
-    For the happy path we assume APCAP == HARD (no cap loss), so PLM = PLIM.
+      - if PLM < 1: PLM += PPLUS, capped at SOFTQPMAX (HARD=±1) or 1.0 else.
     """
     if proj.plim > 1.0 and proj.apcap != hard:
         plm = 1.0
@@ -153,16 +170,38 @@ def _apply_proj_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float
         plm = proj.plim
     if plm < 1.0:
         plm += ppplus
-        if plm > 1.0:
-            plm = 1.0
+        # MAXPLM = SOFTQPMAX for soft cap or hood; 1.0 otherwise (BAS:709)
+        maxplm = softqpmax if abs(hard) == 1 else 1.0
+        if plm > maxplm:
+            plm = maxplm
     return plm
+
+
+def _apply_pdm_quality(proj: FH80Projectile, ppplus: float, hard: int) -> float:
+    """PDM = projectile damage-resistance quality with cap-loss adjustment.
+
+    Port of FH80MAIN.BAS:716-722:
+      IF (PLIM > 1) AND (APCAP <> HARD): PDM = PDAM * (1 - (PLIM-1)/PLIM)
+      ELSE                              : PDM = PDAM - CAPHDLOSS
+      IF (PDM > 0) AND (PDM < 1)        : PDM = PDM + PPLUS
+
+    CAPHDLOSS is hardcoded to 0 in our port (cut corner #4). PDM feeds PNI
+    in BAS:799 (PNI = PDM clamped to PNL) which in turn feeds VITRU.
+    """
+    if proj.plim > 1.0 and proj.apcap != hard:
+        pdm = proj.pdam * (1.0 - (proj.plim - 1.0) / proj.plim)
+    else:
+        pdm = proj.pdam  # CAPHDLOSS=0
+    if 0.0 < pdm < 1.0:
+        pdm = pdm + ppplus
+    return pdm
 
 
 def _apply_us_mk8_extreme_conditions(
     nation: int, projectile_index: int, ppplus: float,
     plate_thickness_in: float, qdam: float, diameter_in: float,
     obliquity_deg: float,
-) -> tuple[float, bool]:
+) -> tuple[float, float, float, float, bool]:
     """Port of FH80MAIN.BAS:725-734 — US AP Mk 8 extreme-conditions override.
 
     For the US Best AP projectile (NATION=1, PROJ=20) with no PPLUS bonus,
@@ -170,19 +209,16 @@ def _apply_us_mk8_extreme_conditions(
     obliquity"), the projectile is downgraded to next-best (Mk 8 → Mk 7-class)
     behavior: PLM = PDM = 0.94, CRITAGL = NSDAMAGL = 25.
 
-    Returns (plm_override, fired) where fired=True means the override applied.
-    Caller uses plm_override only when fired=True.
-
-    Note: only PLM is plumbed through this happy-path port. PDM, CRITAGL, and
-    NSDAMAGL feed the post-impact damage-state machine which is not yet ported.
+    Returns (plm_override, pdm_override, critagl_override, nsdamagl_override,
+    fired). Caller uses overrides only when fired=True.
     """
     if nation != 1 or projectile_index != 20 or ppplus != 0.0:
-        return 0.0, False
+        return 0.0, 0.0, 0.0, 0.0, False
     td = plate_thickness_in * qdam        # TD = TA · QDAM
     damchk = (td / diameter_in) * obliquity_deg
     if damchk > 32.175:
-        return 0.94, True
-    return 0.0, False
+        return 0.94, 0.94, 25.0, 25.0, True
+    return 0.0, 0.0, 0.0, 0.0, False
 
 
 def projqmods(
@@ -258,6 +294,7 @@ def compute_pnlshat_pshmax(
     proj: FH80Projectile, pnl: float,
     weight_lb: float, body_weight_lb: float,
     obliquity_deg: float, lcmod: float,
+    softqpmax: float = 1.0,
 ) -> tuple[float, float]:
     """Port of FH80MAIN.BAS:805-835 — PNLSHAT / PSHMAX.
 
@@ -274,7 +311,7 @@ def compute_pnlshat_pshmax(
         # Soft AP cap or hood (APCAP = ±1) WITH a windscreen layer (WT != WB)
         # steals extra energy; otherwise capped at 1.0.
         if abs(proj.apcap) == 1 and weight_lb != body_weight_lb:
-            pshmax = SOFTQPMAX
+            pshmax = softqpmax
         else:
             pshmax = 1.0
         if pnlshat < 0.095:
@@ -341,19 +378,17 @@ def compute_shatter_velocities(
 
 def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
                     armor_idx: FH80ArmorIndex, plate_thickness_in: float,
-                    obliquity_deg: float, hard: int) -> float:
+                    obliquity_deg: float, hard: int, nsshat: int = 0) -> float:
     """Port of FH80SBM2.BAS:1168-1199 SUB SHTRMULTSELECT.
 
     Returns SHATMULT — multiplier for shattered-projectile NBL/HBL.
 
-    KNOWN PORT GAP (DORMANT): the original BAS conditions for SHATMULT=1.2
-    and SHATMULT=1.4 include NSSHAT flag checks (BAS:1184, 1186) that this
-    port omits. NSSHAT is the nose-only-shatter flag set in the post-impact
-    damage state machine (NOSEDAM/SHATRDAM), which the happy-path port does
-    not yet model. SHATMULT only feeds VLSHAT/VHSHAT (the shatter limits
-    N2/N3) which are NOT exposed by the happy-path NBL/HBL output, so this
-    omission is unreachable today. Will need fixing if/when the shatter
-    regime is added in v1.1.
+    The NSSHAT condition (FH80SBM2.BAS:1184, 1186) is now active —
+    closes cut corner #2. NSSHAT is the nose-only-shatter flag from
+    detect_shat_state (FH80MAIN.BAS:455-567):
+      - NSSHAT=1: complete shatter (BAS:1184 1.2 case fires only here)
+      - NSSHAT=0/2: regular or low-velocity shatter (BAS:1186 1.4 case
+        fires here — or anytime OB > 20°)
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
     if is_harvey:
@@ -363,13 +398,18 @@ def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
             shatmult = 1.25 - 0.03125 * plate_thickness_in
     elif (
         armor.softshat == 2 and abs(hard) == 1
-        # NSSHAT==1 path: nose-only shatter at OB<=20, not exercised in happy path
+        and nsshat == 1
         and obliquity_deg <= 20.0
     ):
+        # BAS:1184 — 1.2 bonus for improved British WWI plates with regular
+        # soft-capped proj at OB ≤ 20° AND NSSHAT=1 (complete shatter).
         shatmult = 1.2
     elif (
         armor.softshat == 1 and hard < 3 and proj.bend == 0
+        and (nsshat == 0 or nsshat == 2 or obliquity_deg > 20.0)
     ):
+        # BAS:1186 — 1.4 bonus for best-SOFTSHAT plates when proj has either
+        # complete shatter (NSSHAT=0/2) or nose-only shatter at OB > 20°.
         shatmult = 1.4
     else:
         shatmult = 1.3
@@ -773,6 +813,87 @@ def dispatch_shat0(
     )
 
 
+def dispatch_shat1_hard2(
+    *, vltru: int, vhtru: int,
+    vlshat: int, vlshatmax: int, vhshat: int, vhshatmax: int,
+) -> DispatchResult:
+    """Port of FH80MAIN.BAS:998-1012 — SHAT=1 + HARD=2 sub-tree.
+
+    JAP uncapped Type 91 with cap-head still attached: shatter occurred
+    but the hard cap-head allows the projectile to use unshattered HBL
+    logic. The cap doesn't prevent shatter, only changes which limit
+    governs the post-impact path.
+
+    Logic:
+      VLMT = VLDAM = VLSHAT (shattered NBL governs penetration)
+      VHOL = VHDAM = VHTRU (unshattered HBL governs holing — initially)
+      IF VHOL >= VHSHAT: VHOL = VHDAM = VHSHAT (regular high-OB shatter HBL)
+      IF VHSHAT == VHSHATMAX: best-case markers shift to N3/H3
+    """
+    vlmt = vlshat
+    vldam = vlshat
+    vhol = vhtru
+    vhdam = vhtru
+    n1, n2, n3, n4 = "", "-!#-", "", ""
+    h1, h2, h3, h4 = "-!#-", "", "", ""
+
+    if vhol >= vhshat:
+        vhol = vhshat
+        vhdam = vhshat
+        h1 = ""
+        h2 = "-!#-"
+
+    if vhshat == vhshatmax:
+        # Best-possible shatter result (BAS:1008-1011)
+        n2 = ""
+        n3 = "-!#-"
+        if h2 == "-!#-":
+            h2 = ""
+            h3 = "-!#-"
+
+    return DispatchResult(
+        vlmt=int(vlmt), vhol=int(vhol),
+        vldam=int(vldam), vhdam=int(vhdam),
+        n1_marker=n1, n2_marker=n2, n3_marker=n3, n4_marker=n4,
+        h1_marker=h1, h2_marker=h2, h3_marker=h3, h4_marker=h4,
+    )
+
+
+def dispatch_shat1_other(
+    *, vlshat: int, vlshatmax: int, vhshat: int, vhshatmax: int,
+) -> DispatchResult:
+    """Port of FH80MAIN.BAS:1180-1193 — SHAT=1 + HARD≠2 sub-tree.
+
+    Normal shatter case (most historical SHAT=1 fixtures). The shatter
+    velocities VLSHAT/VHSHAT govern both penetration and holing. There's
+    no lid logic at all — the projectile broke up on impact, so it
+    cannot use any unshattered limit.
+
+    Logic:
+      VLMT = VLDAM = VLSHAT, VHOL = VHDAM = VHSHAT
+      IF VHSHAT == VHSHATMAX: best-case markers shift to N3/H3
+    """
+    vlmt = vlshat
+    vldam = vlshat
+    vhol = vhshat
+    vhdam = vhshat
+    n1, n2, n3, n4 = "", "-!#-", "", ""
+    h1, h2, h3, h4 = "", "-!#-", "", ""
+
+    if vhshat == vhshatmax:
+        n2 = ""
+        n3 = "-!#-"
+        h2 = ""
+        h3 = "-!#-"
+
+    return DispatchResult(
+        vlmt=int(vlmt), vhol=int(vhol),
+        vldam=int(vldam), vhdam=int(vhdam),
+        n1_marker=n1, n2_marker=n2, n3_marker=n3, n4_marker=n4,
+        h1_marker=h1, h2_marker=h2, h3_marker=h3, h4_marker=h4,
+    )
+
+
 def _hbl_lid(
     vhol: int, vhdam: int, vhshat: int, vhshatmax: int,
     vlshat: int, vlshatmax: int,
@@ -958,11 +1079,15 @@ def compute_facehard_nbl_hbl(
     intermediates["DEN"] = den
     intermediates["W_over_D3"] = w_over_d3
 
-    # --- 6. PPLUS bonus and PLM ---
+    # --- 6. PPLUS bonus, PLM, PDM, and SOFTQPMAX ---
     hard = proj.apcap  # CAPHDRMV=0 in happy path → HARD = APCAP
     ppplus = _apply_ppplus(armor, proj)
-    plm = _apply_proj_quality(proj, ppplus, hard)
+    body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
+    softqpmax = compute_softqpmax(inputs.weight_lb, body_weight_lb)
+    plm = _apply_proj_quality(proj, ppplus, hard, softqpmax)
+    pdm = _apply_pdm_quality(proj, ppplus, hard)
     intermediates["PPLUS"] = ppplus
+    intermediates["SOFTQPMAX"] = softqpmax
 
     # --- 6b. SHAT/NSSHAT detection (FH80MAIN.BAS:455-567) ---
     # Detects whether the projectile shatters on impact, the nose-only-shatter
@@ -980,33 +1105,32 @@ def compute_facehard_nbl_hbl(
     intermediates["CART"] = float(shat_state.cart)
     intermediates["HF"] = float(shat_state.hf)
     intermediates["MINSHVEL"] = shat_state.minshvel
-    if shat_state.shat == 1:
-        # SHAT=1 dispatch sub-trees (FH80MAIN.BAS:998-1012, 1180-1193) and
-        # full SHATRDAM body-damage chain are not yet ported; raise rather
-        # than silently use the SHAT=0 dispatch.
-        raise NotImplementedError(
-            f"SHAT=1 detected (HARD={hard}, SOFTSHAT={armor.softshat}, "
-            f"OB={inputs.obliquity_deg}°, NSSHAT={shat_state.nsshat}). "
-            "FACEHARD SHAT=1 dispatch sub-tree not yet ported. "
-            "If you reached this, capture parity fixtures for the SHAT=1 "
-            "case to drive that port; see v1.3 CHECKPOINT cut corner #10."
-        )
 
     # US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734).
     # Fires for NATION=1, PROJ=20, PPLUS=0 when (TD/D)·OB > 32.175.
-    plm_override, mk8_fired = _apply_us_mk8_extreme_conditions(
-        nation=int(inputs.nation), projectile_index=inputs.projectile_index,
-        ppplus=ppplus, plate_thickness_in=inputs.plate_thickness_in,
-        qdam=qdam, diameter_in=inputs.diameter_in,
-        obliquity_deg=inputs.obliquity_deg,
+    plm_override, pdm_override, critagl_override, nsdamagl_override, mk8_fired = (
+        _apply_us_mk8_extreme_conditions(
+            nation=int(inputs.nation), projectile_index=inputs.projectile_index,
+            ppplus=ppplus, plate_thickness_in=inputs.plate_thickness_in,
+            qdam=qdam, diameter_in=inputs.diameter_in,
+            obliquity_deg=inputs.obliquity_deg,
+        )
     )
     if mk8_fired:
         plm = plm_override
+        pdm = pdm_override
+        # Replace the projectile so downstream damage chain (NOSEDAM uses
+        # NSDAMAGL, DOCRTGOOD/CRTAPR uses CRITAGL) sees the Mk 7-class values.
+        proj = dataclasses.replace(
+            proj, critagl=critagl_override, nsdamagl=nsdamagl_override,
+        )
         audit.append(
-            f"US Mk 8 extreme-conditions override fired: DAMCHK > 32.175 → PLM=0.94 "
+            f"US Mk 8 extreme-conditions override fired: DAMCHK > 32.175 → "
+            f"PLM=PDM=0.94, CRITAGL=NSDAMAGL=25 "
             f"(downgrade to Mk 7-class behavior; FH80MAIN.BAS:725-734)"
         )
     intermediates["PLM"] = plm
+    intermediates["PDM"] = pdm
     intermediates["MK8_OVERRIDE_FIRED"] = float(mk8_fired)
 
     # --- 7. PROJQMODS ---
@@ -1019,19 +1143,24 @@ def compute_facehard_nbl_hbl(
     penconst = PENCONST_C * inputs.diameter_in * sc * den
     intermediates["PENCONST"] = penconst
 
-    # --- 9. PNL & PNLPR ---
+    # --- 9. PNL & PNLPR & PNI (FH80MAIN.BAS:786-799) ---
     pnl = plm  # FH80MAIN.BAS:738
     if (pnl < 1.0 and hard > 1) or hard == 0:
         pnlpr = 1.0
     elif abs(hard) == 1:
-        pnlpr = 1.0  # SOFTQPMAX simplified (no soft-cap weight calculation in happy path)
-        audit.append("Note: SOFTQPMAX simplified to 1.0 (soft-cap weight calc not yet ported)")
+        pnlpr = softqpmax  # BAS:792 — soft cap or hood max quality
     else:
         pnlpr = pnl
     if pnl > pnlpr:
         pnl = pnlpr
+    # PNI = PDM with PNL clamp (FH80MAIN.BAS:799). PNI < 0 sentinel forces
+    # PNI = PNL (PDAM = -1 projectiles like UCMN2 use this).
+    pni = pdm
+    if pni < 0 or pni > pnl:
+        pni = pnl
     intermediates["PNL"] = pnl
     intermediates["PNLPR"] = pnlpr
+    intermediates["PNI"] = pni
 
     # --- 10. SETOBMULT — obliquity multiplier ---
     thresholds = get_thin_thresholds(armor.thkthn)
@@ -1066,7 +1195,8 @@ def compute_facehard_nbl_hbl(
     # --- 12. SHTRMULTSELECT ---
     shatmult = shtrmult_select(armor, proj, armor_idx,
                                inputs.plate_thickness_in,
-                               inputs.obliquity_deg, hard)
+                               inputs.obliquity_deg, hard,
+                               nsshat=shat_state.nsshat)
     intermediates["SHATMULT"] = shatmult
 
     # --- 13. Master NBL formula (FH80MAIN.BAS:883) ---
@@ -1121,6 +1251,7 @@ def compute_facehard_nbl_hbl(
     lcmod = lcdam * (td / inputs.diameter_in - 0.67)
     pnlshat, pshmax = compute_pnlshat_pshmax(
         proj, pnl, inputs.weight_lb, body_weight_lb, inputs.obliquity_deg, lcmod,
+        softqpmax=softqpmax,
     )
     shatvdf = compute_shatvdf(vdfstd, inputs.obliquity_deg)
     vlshat, vhshat, vlshatmax, vhshatmax = compute_shatter_velocities(
@@ -1131,6 +1262,13 @@ def compute_facehard_nbl_hbl(
     intermediates["SHATVDF"] = shatvdf
     intermediates["VLSHAT"] = float(vlshat)
     intermediates["VLSHATMAX"] = float(vlshatmax)
+
+    # FH80MAIN.BAS:836 — SHAT=1 path replaces PNI with PNLSHAT (no separate
+    # effective limit exists in the shatter regime). Always computed; only
+    # affects VITRU when v1.4 Item 1 lights up the SHAT=1 dispatch.
+    if shat_state.shat == 1:
+        pni = pnlshat
+        intermediates["PNI"] = pni
 
     # --- 15. MODIFYVDF (FH80SBM2.BAS:478-552) ---
     # Returns potentially-modified VHSHAT/VHSHATMAX in Harvey and weak-bodied
@@ -1151,12 +1289,23 @@ def compute_facehard_nbl_hbl(
     intermediates["VDFUSEDPR"] = vdfusedpr
     intermediates["SHATVDFPR"] = shatvdfpr
 
-    # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
-    # VITRU and VSCRIT only feed the dispatch's VSCHKFLG marker logic. For our
-    # happy path we approximate them: VITRU = VLTRU (treat impact as effective)
-    # and VSCRIT only matters for British Cardonald projectiles (rare).
-    vitru = vltru
+    # --- 15b. VITRU (FH80MAIN.BAS:915-922) — effective-limit velocity ---
+    # VITRU = -1 sentinel when PNL=PNI AND CRITAGL≠0 (DOCRTGOOD owns body
+    # damage in that case). Otherwise:
+    #   VITRU = (TEFF · MO / (PENCONST · PNI · POIMOD))^VXP, INT-floored,
+    #   clamped to ≥ VLTRU (you cannot penetrate intact if you cannot pen
+    #   at all).
+    if pnl == pni and proj.critagl != 0.0:
+        vitru = -1
+    else:
+        vitru_unrounded = (teff * mo / (penconst * pni * poimod)) ** VXP
+        vitru = math.floor(vitru_unrounded)
+        if vitru < vltru:
+            vitru = vltru
+    intermediates["VITRU"] = float(vitru)
     vscrit = 0   # Cardonald-projectile-only; safe default for non-Cardonald.
+
+    # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
     # OBCRIT — port of FH80MAIN.BAS:763-775. The +6 (brittle non-compound) and
     # +12 (compound) bonuses kick in only for BEND=1 against armors that satisfy
     # (SOFTSHAT=0 OR CARTWL>0) AND THNCHL=0.
@@ -1167,15 +1316,33 @@ def compute_facehard_nbl_hbl(
     else:
         obcrit = -1.0
 
-    dispatch = dispatch_shat0(
-        vltru=vltru, vlnd=vlnd, vhtru=vhtru, vhnd=vhnd,
-        vlshat=vlshat, vlshatmax=vlshatmax,
-        vhshat=vhshat, vhshatmax=vhshatmax,
-        obliquity_deg=inputs.obliquity_deg,
-        proj=proj,
-        vs_fps=inputs.striking_velocity_fps,
-        vitru=vitru, vscrit=vscrit, obcrit=obcrit,
-    )
+    # Dispatch routing per FH80MAIN.BAS:994 outer IF:
+    #   SHAT=0 OR (SHAT=1 AND HARD=2)  → SHAT=0 sub-tree (or HARD=2 sub-tree)
+    #   SHAT=1 AND HARD!=2             → SHAT=1 normal-shatter sub-tree
+    if shat_state.shat == 1 and hard == 2:
+        # JAP uncapped Type 91 with cap-head (BAS:998-1012)
+        dispatch = dispatch_shat1_hard2(
+            vltru=vltru, vhtru=vhtru,
+            vlshat=vlshat, vlshatmax=vlshatmax,
+            vhshat=vhshat, vhshatmax=vhshatmax,
+        )
+    elif shat_state.shat == 1:
+        # Normal shatter (BAS:1180-1193)
+        dispatch = dispatch_shat1_other(
+            vlshat=vlshat, vlshatmax=vlshatmax,
+            vhshat=vhshat, vhshatmax=vhshatmax,
+        )
+    else:
+        # SHAT=0 (most common path; BAS:1013-1178)
+        dispatch = dispatch_shat0(
+            vltru=vltru, vlnd=vlnd, vhtru=vhtru, vhnd=vhnd,
+            vlshat=vlshat, vlshatmax=vlshatmax,
+            vhshat=vhshat, vhshatmax=vhshatmax,
+            obliquity_deg=inputs.obliquity_deg,
+            proj=proj,
+            vs_fps=inputs.striking_velocity_fps,
+            vitru=vitru, vscrit=vscrit, obcrit=obcrit,
+        )
     vlmt_nbl = float(dispatch.vlmt)
     vhol_hbl = float(dispatch.vhol)
     intermediates["VLMT"] = vlmt_nbl

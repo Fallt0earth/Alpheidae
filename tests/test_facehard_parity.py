@@ -208,6 +208,10 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
     """
     if "_xfail_reason" in fixture:
         pytest.skip(f"Numeric parity blocked: {fixture['_xfail_reason']}")
+    if "_xfail_damage_reason" in fixture:
+        request.node.add_marker(pytest.mark.xfail(
+            reason=fixture["_xfail_damage_reason"], strict=True,
+        ))
     if not _FH_FIXTURES:
         pytest.skip("No FACEHARD fixtures captured")
     if "expected_damage" not in fixture:
@@ -228,7 +232,8 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
         striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
     ))
 
-    proj = get_projectile(inp["nation_index"], inp["projectile_index"])
+    # Use bl.projectile (post-Mk-8-override clone) rather than re-fetching
+    # via get_projectile() — closes cut corner #6 for the damage chain.
     armor_idx = FH80ArmorIndex(inp["armor_index"])
     dmg_inputs = DamageInputs(
         vs_fps=inp.get("striking_velocity_fps", 0.0),
@@ -238,7 +243,7 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
         body_weight_lb=inp.get("body_weight_lb", inp["weight_lb"]),
         armor=ARMOR_TABLE[armor_idx],
         armor_idx=int(armor_idx),
-        proj=proj,
+        proj=bl.projectile,
     )
     out = compute_facehard_damage(bl.intermediates, dmg_inputs)
 

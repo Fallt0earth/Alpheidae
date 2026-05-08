@@ -659,12 +659,10 @@ def _compute_damage_flags(
     Phase 2: covers SHAT=0 paths only. SHAT=1 → SHATRDAM is Phase 3.
     Returns final damage flags + the (potentially modified) VHDAM/VLDAM.
 
-    The `vitru` parameter is the BAS VITRU = -1 sentinel (used when
-    CRITAGL ≠ 0 to indicate that DOCRTGOOD's logic owns body damage).
-    Caller computes via:
-        vitru = -1 if proj.critagl != 0 else vlmt
-    (since our happy-path port has PNI = PNL = PLM, so the BAS:915 check
-    `IF (PNL = PNI) AND (CRITAGL <> 0)` reduces to CRITAGL ≠ 0).
+    The `vitru` parameter is sourced from the BL pipeline VITRU intermediate
+    (FH80MAIN.BAS:915-922): -1 sentinel when PNL=PNI AND CRITAGL≠0 (DOCRTGOOD
+    owns body damage); otherwise the full effective-limit velocity used by the
+    BAS:1377 "VITRU > VLMT break" check.
     """
     nsbrk = 0
     brk = 0
@@ -705,8 +703,9 @@ def _compute_damage_flags(
             elif armor_idx in (3, 4) and proj.bend == 2:
                 nsbrk = 8
 
-    # VITRU = -1 path: CRITAGL ≠ 0 projectiles use DOCRTGOOD + BENDLOGIC
+    # VITRU = -1 vs ≥ 0 split (BAS:1347-1362)
     if vitru == -1.0:
+        # CRITAGL ≠ 0 + PNL=PNI: DOCRTGOOD + BENDLOGIC own body damage
         crtgd, vhdam, vldam = _docrtgood(
             proj, ob_deg, ex_deg, nsbrk, penflg, shat, hard, crtapr,
             vhdam, vldam, vhnd, vlnd, vhshat, vhshatmax, vlshatmax,
@@ -715,9 +714,7 @@ def _compute_damage_flags(
             brk = 4
         brk = _bendlogic(proj, ob_deg, vs_fps, obcrit, vscrit, penflg, shat, brk)
     else:
-        # VITRU > VLMT branch (BAS:1377): in our port VITRU≈VLTRU and
-        # VLMT>=VLTRU after dispatch, so this never fires. Documented as
-        # cut corner #9.
+        # BAS:1360 — break proj on complete pen if VS < VITRU (regular logic)
         if vs_fps < vitru and brk == 0 and penflg == 2:
             brk = 3
 
@@ -733,7 +730,12 @@ def _compute_damage_flags(
             brk = 5
         elif ob_deg > obrk and (penflg == 0 or proj.shatres > 0):
             brk = 6
-        # VITRU > VLMT clause skipped — see note above.
+        elif vitru > vlmt:
+            # BAS:1377 — VITRU > VLMT means effective limit has been exceeded
+            # but penetration still failed; the proj breaks. Now reachable
+            # since real VITRU can exceed dispatch-selected VLMT (e.g. when a
+            # shatter lid lowers VLMT below the formula VITRU).
+            brk = 3
 
     # NSSHAT special cases (BAS:1386-1397): all SHAT=1 territory, Phase 3.
 
@@ -963,10 +965,10 @@ def compute_facehard_damage(
     )
 
     # 3. Damage-flag chain (NSBRK / BRK / BDYDM / CRTGD + modified VHDAM/VLDAM)
-    # VITRU = -1 when CRITAGL ≠ 0 (BAS:915-916, simplified per cut corner #9
-    # since our PNI = PNL approximation makes that condition reduce to
-    # CRITAGL ≠ 0).
-    vitru_sentinel = -1.0 if inputs.proj.critagl != 0.0 else vlmt
+    # VITRU is now sourced from the BL pipeline (FH80MAIN.BAS:915-922):
+    # -1 sentinel when PNL=PNI AND CRITAGL≠0 (DOCRTGOOD owns body damage),
+    # else the full effective-limit velocity. Closes cut corner #9.
+    vitru_sentinel = float(facehard_intermediates.get("VITRU", vlmt))
     flags = _compute_damage_flags(
         inputs.proj, inputs.armor,
         armor_idx=inputs.armor_idx,

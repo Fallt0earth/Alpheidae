@@ -135,6 +135,22 @@ CASES: list[FHCase] = [
     # 28. KGV 14" APC (BR proj 16, BEND=1) vs WWI_CLA (idx 19, SOFTSHAT=0) — fires
     #     the OBCRIT +6° bonus restored by Bug 002.
     FHCase("kgv_14in_wwicla_8in_30deg",      8.0, 19, 2, 16, 14.0, 1590.0, 1180.0, 2000, 30),
+
+    # ---- v1.4 batch — SHAT=1 dispatch sub-trees (FH80MAIN.BAS:998-1012, 1180-1193)
+    #     Item 1 / cut corner #2. These cases fire SHAT=1 detection in our port:
+    #     proj.apcap=0/-1 (uncapped/hood) → HARD=0/-1 → SHAT=1 vs all FH armors;
+    #     proj.apcap=1 (soft cap) → SHAT=1 at OB > 20° or vs SOFTSHAT=1 armor.
+
+    # 29. US Midvale tough-steel AP uncapped (US proj 5, apcap=0) vs KCAA1894
+    #     (armor 7) — Tsushima-era pre-cap path. SHAT=1 + HARD≠2 sub-tree.
+    FHCase("us_pre1900_ap_kcaa1894_8in_15deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 15),
+    FHCase("us_pre1900_ap_kcaa1894_8in_30deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 30),
+    # 30. US post-1911 soft-capped APC (US proj 8, apcap=1, cardonald=2)
+    #     vs WWII Class A (armor 20) at OB=30° — soft cap fails at OB > 20°.
+    FHCase("us_softcap_wwiicla_12in_30deg",   12.0, 20, 1, 8, 14.0, 1500.0, 1100.0, 2200, 30),
+    # 31. British 8" Mk 1B SAPC (BR proj 11, apcap=-1 hood) vs KCNA2 (SOFTSHAT=1)
+    #     — interwar Hood-only path. SHAT=1 + HARD≠2 sub-tree.
+    FHCase("br_8in_sapc_kcna2_8in_25deg",      8.0, 10, 2, 11, 8.0, 256.0, 200.0, 2700, 25),
 ]
 
 

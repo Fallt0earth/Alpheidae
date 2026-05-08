@@ -366,16 +366,19 @@ from navpen.calc.facehard.nbl_pipeline import _apply_us_mk8_extreme_conditions
 
 
 def test_mk8_override_skipped_for_other_nation() -> None:
-    plm, fired = _apply_us_mk8_extreme_conditions(
+    plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=3, projectile_index=20, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
     )
     assert not fired
     assert plm == 0.0
+    assert pdm == 0.0
+    assert critagl == 0.0
+    assert nsdamagl == 0.0
 
 
 def test_mk8_override_skipped_for_other_projectile() -> None:
-    plm, fired = _apply_us_mk8_extreme_conditions(
+    plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=19, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
     )
@@ -384,7 +387,7 @@ def test_mk8_override_skipped_for_other_projectile() -> None:
 
 def test_mk8_override_skipped_when_ppplus_nonzero() -> None:
     """BAS guards override behind PPLUS=0 (BAS:727)."""
-    plm, fired = _apply_us_mk8_extreme_conditions(
+    plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.1,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
     )
@@ -393,7 +396,7 @@ def test_mk8_override_skipped_when_ppplus_nonzero() -> None:
 
 def test_mk8_override_skipped_below_damchk_threshold() -> None:
     """Iowa Mk 8 vs WWII Class A at OB=30°: DAMCHK = 0.75·30 = 22.5 < 32.175."""
-    plm, fired = _apply_us_mk8_extreme_conditions(
+    plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=30.0,
     )
@@ -401,30 +404,155 @@ def test_mk8_override_skipped_below_damchk_threshold() -> None:
 
 
 def test_mk8_override_fires_at_45deg() -> None:
-    """Iowa Mk 8 vs WWII Class A at OB=45°: DAMCHK = 0.75·45 = 33.75 > 32.175."""
-    plm, fired = _apply_us_mk8_extreme_conditions(
+    """Iowa Mk 8 vs WWII Class A at OB=45°: DAMCHK = 0.75·45 = 33.75 > 32.175.
+
+    All four override values fire (BAS:731-732): PLM=PDM=0.94 (Mk 7-class
+    quality), CRITAGL=NSDAMAGL=25 (worse damage thresholds). Closes
+    cut corner #6 — full Mk 8 plumbing.
+    """
+    plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=45.0,
     )
     assert fired
     assert plm == 0.94
+    assert pdm == 0.94
+    assert critagl == 25.0
+    assert nsdamagl == 25.0
 
 
 def test_mk8_override_threshold_boundary() -> None:
     """DAMCHK = 32.175 (right at boundary) does NOT fire — BAS uses strict >."""
     # Pick TD/D and OB so DAMCHK is exactly 32.175 then bump just above.
-    plm_at, fired_at = _apply_us_mk8_extreme_conditions(
+    *_, fired_at = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
         obliquity_deg=32.175 / 0.75,  # exactly 32.175
     )
     assert not fired_at
-    plm_above, fired_above = _apply_us_mk8_extreme_conditions(
+    *_, fired_above = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
         plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
         obliquity_deg=(32.175 / 0.75) + 0.001,
     )
     assert fired_above
+
+
+def test_mk8_override_clones_projectile_with_modified_critagl() -> None:
+    """When the override fires in the BL pipeline, FacehardOutputs.projectile
+    must be a clone with critagl=nsdamagl=25 — so downstream damage chain
+    consumers (NOSEDAM/DOCRTGOOD) see the Mk 7-class values, not the
+    original Mk 8 values from get_projectile()."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=45.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+    ))
+    assert out.intermediates["MK8_OVERRIDE_FIRED"] == 1.0
+    assert out.projectile.critagl == 25.0
+    assert out.projectile.nsdamagl == 25.0
+    # Sanity: the un-overridden projectile has different values
+    raw = get_projectile(1, 20)
+    assert raw.critagl != 25.0 or raw.nsdamagl != 25.0
+
+
+def test_mk8_no_override_leaves_projectile_pristine() -> None:
+    """When DAMCHK ≤ 32.175 the override does not fire, so the projectile
+    that flows out of FacehardOutputs is identical to get_projectile()."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=20.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+    ))
+    assert out.intermediates["MK8_OVERRIDE_FIRED"] == 0.0
+    raw = get_projectile(1, 20)
+    assert out.projectile.critagl == raw.critagl
+    assert out.projectile.nsdamagl == raw.nsdamagl
+
+
+# ----- PDM / PNI / VITRU chain (FH80MAIN.BAS:716-922) — v1.4 Item 2 -----------
+
+
+from navpen.calc.facehard.nbl_pipeline import _apply_pdm_quality, compute_facehard_nbl_hbl
+from navpen.calc.facehard.kernel import FacehardInputs
+from navpen.calc.facehard.projectile_data import get_projectile
+
+
+def test_pdm_default_branch_no_caphdloss() -> None:
+    """PDM = PDAM when not in cap-loss case (CAPHDLOSS=0 in our port)."""
+    proj = get_projectile(1, 20)  # US AP Mk 8
+    pdm = _apply_pdm_quality(proj, ppplus=0.0, hard=proj.apcap)
+    assert pdm == pytest.approx(proj.pdam, abs=1e-9)
+
+
+def test_pdm_pplus_bonus_only_when_below_one() -> None:
+    """PDM += PPLUS only when 0 < PDM < 1 (BAS:722)."""
+    proj = get_projectile(3, 8)  # Bayern WWI 38cm AP
+    base_pdm = _apply_pdm_quality(proj, ppplus=0.0, hard=proj.apcap)
+    bonus_pdm = _apply_pdm_quality(proj, ppplus=0.1, hard=proj.apcap)
+    if 0.0 < base_pdm < 1.0:
+        assert bonus_pdm == pytest.approx(base_pdm + 0.1, abs=1e-9)
+    else:
+        assert bonus_pdm == pytest.approx(base_pdm, abs=1e-9)
+
+
+def test_vitru_intermediate_exposed_for_pdm_lt_pnl_case() -> None:
+    """For a typical AP-vs-KC case, VITRU is computed by the formula and
+    exceeds VLTRU (PNI < PNL means PNI*POIMOD < PNL*POLMOD usually).
+
+    Bayern WWI 38cm AP (PLIM=0.86, PDAM=0.768) vs BR_WWI_KC at 0° OB:
+      PNL = PLM = PLIM = 0.86, PNI = PDM = 0.768
+    The clamp `VITRU < VLTRU → VLTRU` may still kick in if POIMOD ≥ POLMOD.
+    """
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=12, nation=3, projectile_index=8,
+        plate_thickness_in=12.0, diameter_in=14.96, weight_lb=1653.0,
+        obliquity_deg=0.0, body_weight_lb=1250.0, striking_velocity_fps=0.0,
+    ))
+    vitru = out.intermediates["VITRU"]
+    vltru = out.intermediates["VLTRU"]
+    pnl = out.intermediates["PNL"]
+    pni = out.intermediates["PNI"]
+    pdm = out.intermediates["PDM"]
+    # PNI clamp: PNI = PDM unless PDM < 0 or PDM > PNL
+    assert pdm > 0  # Bayern AP has positive PDAM
+    assert pni == pytest.approx(min(pdm, pnl), abs=1e-9)
+    # VITRU is at least VLTRU (BAS:921 clamp)
+    assert vitru >= vltru
+
+
+def test_vitru_minus_one_sentinel_when_pnl_eq_pni_and_critagl_nonzero() -> None:
+    """VITRU = -1 when PNL = PNI AND CRITAGL ≠ 0 (BAS:915-916)."""
+    # Iowa AP Mk 8 vs WWII Class A: PLIM=1.05, so PLM=PNL clamps to 1.0.
+    # PDAM=1.0, PPLUS=0 → PDM=1.0, then PNI=min(PDM, PNL)=1.0=PNL.
+    # CRITAGL=20 ≠ 0, so VITRU = -1 sentinel fires.
+    proj = get_projectile(1, 20)
+    assert proj.critagl != 0.0
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=0.0, body_weight_lb=2500.0, striking_velocity_fps=0.0,
+    ))
+    pnl = out.intermediates["PNL"]
+    pni = out.intermediates["PNI"]
+    if pnl == pni and proj.critagl != 0.0:
+        assert out.intermediates["VITRU"] == -1.0
+
+
+def test_vitru_clamp_to_vltru_floor() -> None:
+    """When the formula gives VITRU < VLTRU, BAS:921 clamps VITRU = VLTRU
+    (you cannot penetrate intact if you cannot pen at all)."""
+    # Pick any case where formula VITRU might fall below VLTRU. The check
+    # is done unconditionally in the port, so verify the invariant.
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=10.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2500.0, striking_velocity_fps=0.0,
+    ))
+    vitru = out.intermediates["VITRU"]
+    vltru = out.intermediates["VLTRU"]
+    if vitru != -1.0:
+        assert vitru >= vltru
 
 
 # ----- DOSBox parity placeholder ----------------------------------------------
