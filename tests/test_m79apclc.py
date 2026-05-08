@@ -383,3 +383,145 @@ def test_m79apclc_parity_vs_exe(fixture: dict) -> None:
         f"M79APCLC parity FAIL for case {fixture['name']!r}: "
         f"port={nbl:.4f} (rounded {nbl_rounded}), exe={expected_nbl}, |delta|={delta} fps"
     )
+
+
+# ----- v1.5 Item 7: post-impact analytics (cut corner #11 closure) -----------
+
+
+from navpen.calc.m79apclc import (  # noqa: E402
+    M79PostImpact,
+    _bfpen_regime,
+    _exit_and_deflection,
+    _nbl_nose_first,
+    _vmin_energy_nbl,
+    compute_m79_post_impact,
+)
+
+
+def test_bfpen_zero_when_ob_le_45() -> None:
+    """OB ≤ 45° always nose-first → BFPEN = 0 (BAS:75)."""
+    assert _bfpen_regime(0.0, 1500.0, 1200.0, 1200.0) == 0
+    assert _bfpen_regime(45.0, 2000.0, 1200.0, 1200.0) == 0
+
+
+def test_bfpen_minus_one_when_nbl_nf_equals_nbl() -> None:
+    """OB > 45° + NBL_NF == NBL → always nose-first (BFPEN = -1)."""
+    assert _bfpen_regime(60.0, 1500.0, 1200.0, 1200.0) == -1
+
+
+def test_bfpen_minus_two_when_vs_above_nbl_nf() -> None:
+    """OB > 45° + VS ≥ NBL_NF → nose-first at this VS (BFPEN = -2)."""
+    assert _bfpen_regime(60.0, 1800.0, 1200.0, 1500.0) == -2
+
+
+def test_bfpen_one_when_vs_between_nbl_and_nbl_nf() -> None:
+    """OB > 45° + VS between NBL and NBL_NF → base-first (BFPEN = 1)."""
+    assert _bfpen_regime(60.0, 1300.0, 1200.0, 1500.0) == 1
+
+
+def test_nbl_nf_equals_nbl_outside_thin_high_ob_region() -> None:
+    """For T/D = 0.5 + OB = 30° (typical battleship case), NBL_NF == NBL."""
+    nbl = 1500.0
+    out = _nbl_nose_first(30.0, 0.5, nbl, m_prime=1.0)
+    assert out == nbl
+
+
+def test_nbl_nf_differs_in_thin_plate_high_ob_region() -> None:
+    """T/D = 0.05, OB = 70° hits the BAS:1010 region; NBL_NF != NBL."""
+    nbl = 1500.0
+    out = _nbl_nose_first(70.0, 0.05, nbl, m_prime=1.0)
+    assert out != nbl
+    assert out > 0
+
+
+def test_vmin_equals_nbl_for_low_obliquity() -> None:
+    """OB ≤ 45° → VMIN = NBL (no Energy NBL adjustment)."""
+    assert _vmin_energy_nbl(30.0, 1500.0) == 1500.0
+    assert _vmin_energy_nbl(45.0, 1500.0) == 1500.0
+
+
+def test_vmin_below_nbl_above_45deg() -> None:
+    """OB > 45° produces VMIN < NBL (energy lost to deflection)."""
+    vmin_60 = _vmin_energy_nbl(60.0, 1500.0)
+    assert 0 < vmin_60 < 1500.0
+
+
+def test_exit_and_deflection_normal_impact_returns_zero() -> None:
+    """Near-normal impact (OB ≈ 0) returns EX=0, DF=OB (BAS:1208)."""
+    ex, df = _exit_and_deflection(ob_deg=0.0, vs_fps=2000.0, vmin_fps=1500.0, bfpen=0)
+    assert ex == 0.0
+    assert df == 0.0
+
+
+def test_exit_angle_obeys_ex_plus_df_eq_ob() -> None:
+    """Identity OB = EX + DF must always hold."""
+    ob = 30.0
+    ex, df = _exit_and_deflection(ob_deg=ob, vs_fps=2000.0, vmin_fps=1500.0, bfpen=0)
+    assert abs(ex + df - ob) < 1e-6
+
+
+def test_compute_m79_post_impact_below_nbl_returns_sentinel() -> None:
+    """VS < NBL → EX/DF/VR all -1 (not defined per BAS:133-134)."""
+    out = compute_m79_post_impact(
+        nbl_fps=1500.0,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, striking_velocity_fps=1000.0,
+    )
+    assert out.ex_deg == -1.0
+    assert out.df_deg == -1.0
+    assert out.vr_fps == -1.0
+
+
+def test_compute_m79_post_impact_above_nbl_produces_vr() -> None:
+    """VS > NBL produces a positive remaining velocity."""
+    out = compute_m79_post_impact(
+        nbl_fps=1500.0,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, striking_velocity_fps=2000.0,
+    )
+    assert out.vr_fps > 0
+    # OB = 30 → BFPEN = 0 (always nose-first), VMIN = NBL
+    assert out.bfpen == 0
+    assert out.vmin_fps == 1500.0
+
+
+def test_compute_m79_post_impact_energy_density_positive() -> None:
+    """Energy density should be a meaningful positive number for any realistic shot."""
+    out = compute_m79_post_impact(
+        nbl_fps=1500.0,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, striking_velocity_fps=2000.0,
+    )
+    assert out.energy_density_ft_lbs_in3 > 0
+    # Normal energy is energy_density · cos²(30°) = 0.75 · energy_density
+    assert abs(out.energy_normal_ft_lbs_in3 - 0.75 * out.energy_density_ft_lbs_in3) < 1.0
+
+
+def test_kernel_intermediates_expose_post_impact_outputs(
+    armor_us_sts_b_wwii, shell_us_ap_mk8,
+) -> None:
+    """M79APCLCKernel.compute() must surface NBL_NF / VMIN / EX / VR / BFPEN
+    on Result.intermediates so the GUI / audit trail can render them."""
+    kernel = M79APCLCKernel()
+    inp = ShotInputs(
+        projectile_diameter_in=16.0,
+        projectile_weight_lb=2700.0,
+        projectile_body_weight_lb=2000.0,
+        striking_velocity_fps=2000.0,
+        obliquity_deg=30.0,
+        plate_thickness_in=12.0,
+        armor=armor_us_sts_b_wwii,
+        shell=shell_us_ap_mk8,
+    )
+    result = kernel.compute(inp)
+    assert result.applicability.level is Applicability.OK
+    inter = result.intermediates
+    assert "NBL_NF" in inter
+    assert "VMIN" in inter
+    assert "BFPEN" in inter
+    assert "EX" in inter
+    assert "VR" in inter
+    assert "EnergyDensity_ft_lbs_in3" in inter
+    # OB=30 + VS=2000 + thick plate → BFPEN=0, VR > 0
+    assert inter["BFPEN"] == 0.0
+    assert inter["VR"] >= 0  # could be 0 if VS < NBL for this shot

@@ -1,5 +1,9 @@
 """Okun M79APCLC — faithful Python port of M79apclc.bas (419 lines).
 
+In v1.5 Item 7 we added the post-impact analytics (NBL_NF, VMIN/Energy NBL,
+EX/DF, VR, energy density, BFPEN regime flag) to close cut corner #11.
+See `M79PostImpact` and `compute_m79_post_impact()` below.
+
 Source: Nathan Okun's M79APCLC (combinedfleet.com / navweaps.com), distributed
 freely. The original BAS source is bundled at Docs/M79APCLC/M79apclc.bas.
 
@@ -30,20 +34,15 @@ Ported & parity-validated (12/12 fixtures within ±1 fps of M79apclc.exe):
     high-OB MPTABLE 2D interpolation (BAS:211-217).
   - 11-row TSLASHDMAX/NC/TCOEF coefficient selector (BAS:177-187).
 
-NOT PORTED — post-impact analytics gap (cut corner #11 in v1.4 checkpoint):
+Post-impact analytics (v1.5 Item 7, closes cut corner #11):
   - NBL_NF — nose-first NBL at OB > 65/67.5° + thin plate (BAS:1000-1015).
-    The MPNF table is loaded but unused.
   - VMIN — effective NBL for VR calc when nose-first pen at OB > 45°
     (BAS:1100-1105).
   - BFPEN — base-first vs nose-first penetration regime flag (BAS:75-77).
   - EX/DF — exit angle and deflection angle at NBL (BAS:1200-1213).
   - VR — remaining velocity (BAS:145).
   - Energy density and cos²(OB)·energy density outputs (BAS:130-131).
-
-The un-ported pieces are roughly analogous to the FACEHARD post-impact damage
-state machine (v1.3 Phases 1-3). Adding them would extend M79APCLC's
-historian-facing outputs to include VR, EX, and the nose-first-vs-base-first
-regime. Estimated cost ~5% context.
+See `M79PostImpact` dataclass and `compute_m79_post_impact()` entry point.
 
 No analogous bugs to the FACEHARD ones closed in v1.4 (cut corners #2 / #3 /
 #6 / #9 / #10) found here — the homogeneous-armor formula is single-equation
@@ -54,6 +53,7 @@ that drove those.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 from navpen.calc.kernels import (
     PenetrationKernel,
@@ -183,6 +183,259 @@ assert all(len(row) == 19 for row in _MPTABLE)
 # MPNF[0..5]: special M' for nose-first penetration above 65° (port of line 278).
 _MPNF = (1.519, 1.414, 1.232, 1.134, 1.099, 1.094)
 assert len(_MPNF) == 6
+
+
+# Standard gravity used by BAS:80 for slug-mass conversion (ft/s²).
+_G_FT_S2 = 32.186
+
+
+# ---------------------------------------------------------------------------
+# Post-impact outputs (v1.5 Item 7)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class M79PostImpact:
+    """All post-impact outputs computed by M79APCLC.
+
+    Field semantics mirror the BAS COMMON variables. Velocities in fps,
+    angles in degrees, energy density in ft·lbs/in³.
+
+    `bfpen` regime flag values:
+      - 0  — OB ≤ 45°, nose-first penetration always
+      - 1  — base-first penetration (OB > 45°, VS > NBL_NF unreachable)
+      - -1 — OB > 45° but NBL_NF == NBL (always nose-first anyway)
+      - -2 — OB > 45° AND VS ≥ NBL_NF, nose-first at this VS
+
+    `vr_fps` and `ex_deg` are -1 sentinels when VS < NBL (no complete pen).
+    """
+
+    nbl_fps: float                # NAVYBLM79 — same value the kernel returns
+    nbl_nf_fps: float             # NBLNF — nose-first NBL (== NBL when not in NF region)
+    vmin_fps: float               # Energy NBL used in VR calc
+    bfpen: int                    # Penetration-regime flag (-2..1)
+    ex_deg: float                 # Exit angle (degrees from-normal); -1 if VS<NBL
+    df_deg: float                 # Deflection angle OB - EX; -1 if VS<NBL
+    vr_fps: float                 # Remaining velocity; -1 if VS<NBL
+    energy_density_ft_lbs_in3: float  # ENERGYDENSITY — energy per hole-volume
+    energy_normal_ft_lbs_in3: float   # ENERGYDENSITY · cos²(OB)
+
+
+def _nbl_nose_first(
+    ob_deg: float,
+    t_over_d: float,
+    nbl_fps: float,
+    m_prime: float,
+) -> float:
+    """Port of M79apclc.bas:1000-1015 SUB 1000 — nose-first NBL.
+
+    Only differs from regular NBL inside the (T/D, OB) region where
+    base-first penetration could occur:
+      - 0.1 < T/D < 0.25 AND OB > 65°, OR
+      - T/D ≤ 0.1 AND OB > 67.5°.
+    Outside that region NBL_NF = NBL.
+
+    Inside the region the BAS uses MPNF (M' for OB ≥ 65° at NF velocities),
+    interpolated by T/D, then linearly faded back toward the regular M' as
+    T/D → 0.25.
+    """
+    in_thin_plate_region = (
+        (0.1 < t_over_d < 0.25 and ob_deg > 65.0)
+        or (t_over_d <= 0.1 and ob_deg > 67.5)
+    )
+    if not in_thin_plate_region:
+        return nbl_fps
+
+    # MPNF table covers T/D in 0.05-caliber steps from 0.0 to 0.25.
+    # Index 0 → T/D = 0.0, index 5 → T/D = 0.25.
+    t1_float = t_over_d / 0.05
+    t1 = int(t1_float)
+    if t1 >= len(_MPNF) - 1:
+        t1 = len(_MPNF) - 2
+    t2 = (t_over_d - 0.05 * t1) / 0.05
+
+    mp_rnf_0 = _MPNF[t1]
+    mp_rnf_1 = _MPNF[t1 + 1]
+    mp_max = mp_rnf_0 + t2 * (mp_rnf_1 - mp_rnf_0)
+    # Fade toward regular M' as T/D → 0.25 (BAS:1015)
+    mp_nf = mp_max - (mp_max - m_prime) * (t_over_d / 0.25)
+    if m_prime <= 0:
+        return nbl_fps
+    return (mp_nf / m_prime) * nbl_fps
+
+
+def _vmin_energy_nbl(ob_deg: float, nbl_fps: float) -> float:
+    """Port of M79apclc.bas:1100-1105 SUB 1100 — VMIN / Energy NBL.
+
+    Only meaningful for nose-first penetration at OB > 45°. The BAS
+    formula:
+        E1 = 1 + (OB - 45)/45                  # fraction of OB over 45°
+        E2 = 2 · sin(OB) · cos(OB)             # 1/(deflection at 45°) · (defl at OB)
+        E3 = E1 / E2
+        E4 = sqrt(2·E3 - 1) / E3
+        VMIN = E4 · NBL
+    Returns NBL itself for OB ≤ 45° (caller's responsibility to pick the
+    right path; included here as a safe fallback).
+    """
+    if ob_deg <= 45.0:
+        return nbl_fps
+    e1 = 1.0 + (ob_deg - 45.0) / 45.0
+    ob_rad = math.radians(ob_deg)
+    e2 = 2.0 * math.sin(ob_rad) * math.cos(ob_rad)
+    if e2 <= 0:
+        return nbl_fps  # OB ≥ 90° edge — formula degenerates
+    e3 = e1 / e2
+    inner = 2.0 * e3 - 1.0
+    if inner < 0 or e3 <= 0:
+        return nbl_fps
+    e4 = math.sqrt(inner) / e3
+    return e4 * nbl_fps
+
+
+def _exit_and_deflection(
+    ob_deg: float, vs_fps: float, vmin_fps: float, bfpen: int,
+) -> tuple[float, float]:
+    """Port of M79apclc.bas:1200-1213 SUB 1200 — EX and DF.
+
+    Returns (ex_deg, df_deg). Caller must ensure VS ≥ NBL — at lower VS
+    these are sentinel -1 returned by `compute_m79_post_impact`.
+
+    BAS guards: at OB ≤ 0.005° (effectively normal) returns EX=0, DF=OB
+    to prevent divide-by-zero. VS/VMIN ratio clamped to ≥ 1 to absorb
+    rounding error.
+    """
+    # Guard near-normal impacts (BAS:1208-1209)
+    if ob_deg <= 0.005:
+        return 0.0, ob_deg
+
+    if vmin_fps <= 0:
+        return 0.0, ob_deg
+    vrat = max(vs_fps / vmin_fps, 1.0)
+    inner = vrat * vrat - 1.0
+    tmpvel = vrat * vrat + vrat * math.sqrt(inner)
+
+    ob_rad = math.radians(ob_deg)
+    sn_cs_test = math.sin(ob_rad) * math.cos(ob_rad)
+    if bfpen == 1:
+        # Base-first at OB > 45° — use sin(45°)·cos(45°) = 0.5
+        sn_cs = 0.5
+    else:
+        sn_cs = sn_cs_test
+
+    if tmpvel <= 0:
+        return 0.0, ob_deg
+    tmpdf1 = sn_cs / tmpvel
+    tmpdf2 = 1.0 - 4.0 * tmpdf1 * tmpdf1
+    if tmpdf2 < 0:
+        tmpdf2 = 0.0
+    tan_df = (1.0 - math.sqrt(tmpdf2)) / (2.0 * tmpdf1) if tmpdf1 != 0 else 0.0
+    df_deg = math.degrees(math.atan(tan_df))
+
+    if sn_cs != sn_cs_test:
+        # Base-first scaling (BAS:1212): widen DF as OB increases above 45°
+        ob_m_45 = (ob_deg - 45.0) / 45.0
+        df_deg = df_deg * (1.0 + ob_m_45)
+
+    ex_deg = ob_deg - df_deg
+    return ex_deg, df_deg
+
+
+def _bfpen_regime(
+    ob_deg: float, vs_fps: float, nbl_fps: float, nbl_nf_fps: float,
+) -> int:
+    """Port of M79apclc.bas:75-77 — BFPEN regime flag.
+
+    Default 1 (base-first). Becomes 0 (nose-first always) when OB ≤ 45°.
+    Becomes -1 (nose-first always) at OB > 45° when NBL_NF == NBL.
+    Becomes -2 (nose-first at this VS) at OB > 45° when VS ≥ NBL_NF.
+    """
+    bfpen = 1
+    if ob_deg <= 45.0:
+        return 0
+    # Round to int per BAS so the equality check matches FH80.EXE behavior
+    nbl_int = int(nbl_fps + 0.5)
+    nbl_nf_int = int(nbl_nf_fps + 0.5)
+    vs_int = int(vs_fps + 0.5)
+    if nbl_nf_int == nbl_int:
+        return -1
+    if vs_int >= nbl_nf_int:
+        return -2
+    return bfpen
+
+
+def compute_m79_post_impact(
+    *,
+    nbl_fps: float,
+    plate_thickness_in: float,
+    diameter_in: float,
+    weight_lb: float,
+    obliquity_deg: float,
+    striking_velocity_fps: float,
+) -> M79PostImpact:
+    """Compute all M79APCLC post-impact analytics for a shot.
+
+    Direct port of the M79apclc.bas:75-145 control flow (BFPEN, NBL_NF
+    selection, VMIN, EX/DF, VR, energy density). The caller already
+    computed `nbl_fps` via `m79apclc_navy_ballistic_limit`.
+    """
+    t_over_d = plate_thickness_in / diameter_in
+    ob_clamped = min(obliquity_deg, 79.9999)
+    m_prime, _ = _m_obliquity(ob_clamped, t_over_d)
+
+    nbl_nf = _nbl_nose_first(ob_clamped, t_over_d, nbl_fps, m_prime)
+    bfpen = _bfpen_regime(ob_clamped, striking_velocity_fps, nbl_fps, nbl_nf)
+
+    # VMIN selection per BAS:103-126:
+    #   - bfpen ∈ {0, 1}: VMIN = NBL (nose-first at OB ≤ 45° or base-first)
+    #   - bfpen < 0      : VMIN = sub-1100 result (nose-first at OB > 45°)
+    if bfpen < 0:
+        vmin = _vmin_energy_nbl(ob_clamped, nbl_fps)
+    else:
+        vmin = nbl_fps
+
+    # EX / DF / VR are undefined when VS < NBL (BAS:133-134).
+    # Use nearest-int rounding consistent with BAS for the comparison.
+    vs_int = int(striking_velocity_fps + 0.5)
+    nbl_int = int(nbl_fps + 0.5)
+    if vs_int < nbl_int:
+        ex_deg = -1.0
+        df_deg = -1.0
+        vr = -1.0
+    else:
+        ex_deg, df_deg = _exit_and_deflection(
+            ob_clamped, striking_velocity_fps, vmin, bfpen,
+        )
+        # VR formula (BAS:144-145): clamp VMIN ≤ VS to absorb round-off.
+        vmin_for_vr = min(vmin, striking_velocity_fps)
+        df_rad = math.radians(df_deg)
+        vsvmin = striking_velocity_fps ** 2 - vmin_for_vr ** 2
+        if vsvmin < 0:
+            vsvmin = 0.0
+        vr = math.cos(df_rad) * math.sqrt(vsvmin)
+
+    # Energy density (BAS:80-83): per ft·lbs/in³ at the impact hole.
+    cs_ob = math.cos(math.radians(ob_clamped))
+    radius_in = diameter_in / 2.0
+    if plate_thickness_in <= 0 or radius_in <= 0:
+        energy_density = 0.0
+    else:
+        energy_density = (
+            0.5 * (weight_lb / _G_FT_S2) * (nbl_fps ** 2)
+            / (math.pi * plate_thickness_in * radius_in ** 2)
+        )
+    energy_normal = energy_density * cs_ob ** 2
+
+    return M79PostImpact(
+        nbl_fps=nbl_fps,
+        nbl_nf_fps=nbl_nf,
+        vmin_fps=vmin,
+        bfpen=bfpen,
+        ex_deg=ex_deg,
+        df_deg=df_deg,
+        vr_fps=vr,
+        energy_density_ft_lbs_in3=energy_density,
+        energy_normal_ft_lbs_in3=energy_normal,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -422,6 +675,32 @@ class M79APCLCKernel(PenetrationKernel):
                 f"(D={inputs.projectile_diameter_in}\", PE={pe_pct:.1f}%)"
             )
 
+        # v1.5 Item 7: post-impact analytics. Closes cut corner #11.
+        post = compute_m79_post_impact(
+            nbl_fps=nbl,
+            plate_thickness_in=inputs.plate_thickness_in,
+            diameter_in=inputs.projectile_diameter_in,
+            weight_lb=inputs.projectile_weight_lb,
+            obliquity_deg=inputs.obliquity_deg,
+            striking_velocity_fps=inputs.striking_velocity_fps,
+        )
+        bfpen_label = {
+            0: "nose-first (OB ≤ 45°)",
+            1: "base-first (OB > 45°, VS < NBL_NF)",
+            -1: "nose-first (OB > 45°, NBL_NF=NBL)",
+            -2: "nose-first (OB > 45°, VS ≥ NBL_NF)",
+        }.get(post.bfpen, str(post.bfpen))
+        notes.append(f"Penetration regime: {bfpen_label}")
+        if post.vr_fps >= 0:
+            notes.append(
+                f"Post-impact: EX={post.ex_deg:.2f}°, "
+                f"VR={post.vr_fps:.0f} fps, VMIN={post.vmin_fps:.0f} fps"
+            )
+        notes.append(
+            f"Energy density: {post.energy_density_ft_lbs_in3:.0f} ft·lbs/in³ "
+            f"(normal component: {post.energy_normal_ft_lbs_in3:.0f})"
+        )
+
         return Result(
             kernel=self.name,
             naval_limit_fps=nbl,
@@ -442,6 +721,15 @@ class M79APCLCKernel(PenetrationKernel):
                     min(inputs.obliquity_deg, 79.9999),
                     inputs.plate_thickness_in / inputs.projectile_diameter_in,
                 )[1],
+                # Post-impact (Item 7) — sentinel -1 means "not defined"
+                "NBL_NF": post.nbl_nf_fps,
+                "VMIN": post.vmin_fps,
+                "BFPEN": float(post.bfpen),
+                "EX": post.ex_deg,
+                "DF": post.df_deg,
+                "VR": post.vr_fps,
+                "EnergyDensity_ft_lbs_in3": post.energy_density_ft_lbs_in3,
+                "EnergyNormal_ft_lbs_in3": post.energy_normal_ft_lbs_in3,
             },
             formula_used=(
                 "M79APCLC (Okun): "
