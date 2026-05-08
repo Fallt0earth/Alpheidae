@@ -1,0 +1,71 @@
+id: US_8_55_mk9
+nation: US
+name: '8"/55 (20.3 cm) Marks 9, 11, 13 and 14'
+caliber_mm: 203.2
+caliber_in: 8.0
+barrel_calibers: 55
+year_introduced: 1927
+ships: ['Lexington (CV-2)', 'Saratoga (CV-3)', 'Pensacola (CA-24)', 'Salt Lake City (CA-25)', 'Northampton (CA-26)', 'Chester', 'Louisville', 'Chicago', 'Houston', 'Augusta', 'Portland (CA-33)', 'Indianapolis', 'New Orleans (CA-32)', 'Astoria', 'Minneapolis']
+shells:
+  - id: US_AP_Mk19_8in_55
+    type: AP
+    weight_lb: 260
+    weight_kg: 118
+    body_weight_lb: 192
+    burster_lb: 3.64
+    burster_type: ExplosiveD
+    length_in: 36.0
+    crh_external: 10
+    crh_form: '~10crh (83 in radius)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2800  # Mk 9/11/13 at 2,800 fps
+    avg_gun_mv_fps: 2750
+    fuze: 'BuOrd base fuze'
+    fuze_delay_s: 0.033
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 8"/55 Marks 9, 10, 11, 13 and 14 (per BuOrd OP 1188 p.29-30)'
+        url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk9.php'
+      - source: 'BuOrd OP 1188, 13 June 1944'
+        url: ''
+  - id: US_HC_Mk24_8in_55
+    type: HC
+    weight_lb: 260
+    weight_kg: 118
+    body_weight_lb: ~
+    burster_lb: 21.34
+    burster_type: ExplosiveD
+    length_in: 34.56
+    crh_external: 10
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2800
+    avg_gun_mv_fps: 2750
+    fuze: 'PD or MT'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 8"/55 Marks 9-14 (BuOrd OP 1188 p.33)'
+        url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk9.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — USA 8"/55 (20.3 cm) Marks 9, 10, 11, 13 and 14'
+    url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk9.php'
+  - source: 'BuOrd OP 1188 (1944), BuOrd OP 1664 (1947), BuOrd OP 127 3rd Rev (1942)'
+    url: ''
+  - source: 'Friedman, US Cruisers: An Illustrated Design History'
+    url: ''
+notes: |
+  Original Mk 9 MV was 3,000 fps (914 mps), barrel life only ~500 rounds and
+  poor accuracy; reduced after 1933 Manila Bay tests to 2,800 fps. Mk 14
+  (relined Mk 9 with chrome bore + smaller chamber) used on most WW2
+  rearmings, MV reduced further to 2,700 fps with 85 lb SPD charge to match
+  the new Mk 12/15. None of these guns ever fired the super-heavy AP Mk 21
+  (335 lb) — hoists couldn't accept it. Range table at 2,800 fps applies to
+  Mk 9/11/13; at 2,700 fps applies to Mk 14 rebuilt cruisers.
+  USS Houston at Java Sea Feb 1942 maintained 5-6 rpm via "cue-balling".
+  Body weight 0.74×WT estimate. FH80 projectile_index uses nearest US AP entry.

@@ -1,0 +1,67 @@
+id: UK_6_50_mk23
+nation: UK
+name: '6"/50 (15.2 cm) BL Mark XXIII'
+caliber_mm: 152.4
+caliber_in: 6.0
+barrel_calibers: 50
+year_introduced: 1933
+ships:
+  - Leander class
+  - Perth class
+  - Arethusa class
+  - Southampton ("Town") class
+  - Edinburgh ("Modified Town") class — Belfast, Edinburgh
+  - Fiji ("Colony") class
+  - Ceylon class
+  - Swiftsure class
+shells:
+  - id: UK_CPBC_MkXXVB
+    type: APCBC
+    weight_lb: 112.0
+    weight_kg: 50.8
+    body_weight_lb: ~  # not separately tabulated; estimate ~83 lb (0.74×WT) if needed
+    burster_lb: 3.75
+    burster_type: TNT
+    length_in: 27.0
+    crh_external: 5  # NavWeaps states "Shells were 5/10crh" — 5crh body, 10crh windscreen
+    crh_form: '5crh body / 10crh windscreen (CPBC)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2758
+    avg_gun_mv_fps: 2700  # NavWeaps range table is for MV=2,700 fps (avg/worn)
+    fuze: BD No.6 (typ. RN base-detonating)
+    fuze_delay_s: 0.035
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # APPROXIMATION — nearest UK pre-WWII APCBC entry; mark as fallback
+    _sources:
+      - source: 'NavWeaps "United Kingdom / Britain 6\"/50 (15.2 cm) BL Mark XXIII" (Tony DiGiulian); Campbell, "Naval Weapons of World War Two"; Raven & Roberts, "British Cruisers of World War Two"; Brown, "Nelson to Vanguard"'
+        url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
+  - id: UK_HE_6in_Mk23
+    type: HE
+    weight_lb: 112.0
+    weight_kg: 50.8
+    burster_lb: 8.0
+    burster_type: TNT
+    length_in: 27.0
+    crh_external: 5
+    crh_form: '5crh body / 10crh windscreen'
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2758
+    avg_gun_mv_fps: 2700
+    fuze: nose time-fuze (HE)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE — FACEHARD penetration not applicable
+    _sources:
+      - source: 'NavWeaps WNBR_6-50_mk23'
+        url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNBR_6-50_mk23 (last updated 2025-05-07)'
+    url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
+notes: |
+  Standard British "Town/Colony" 6" cruiser gun. Bag propellant, hand-rammed, 6–8 rpm cyclic.
+  Earlier HMS Leander used 100 lb (45.36 kg) shells; all later ships used the 112 lb (50.8 kg) projectile per design change. Leander's MV with 100 lb is higher but not given by NavWeaps.
+  NavWeaps quotes armor penetration from "Nelson to Vanguard" (D.K. Brown): CPBC penetrates 3" (76 mm) NC side armor at 12,500 yd; 2.0" (51 mm) deck at 22,000 yd.
+  "5/10crh" shell shape is unusual in two-radius form; treat as 5crh effective ogive with windscreen tip.
+  fh80_projectile_index = 2 is an APPROXIMATION (nearest pre-WWII UK APCBC entry); flag for sensitivity testing. Mark XXIII* (relined) is ballistically identical.

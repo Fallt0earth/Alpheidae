@@ -1,0 +1,76 @@
+id: JP_203_50_3ns_no2
+nation: JP
+name: '50 caliber 3rd Year Type No. 2 20 cm gun'
+caliber_mm: 203.2
+caliber_in: 8.0
+barrel_calibers: 50
+year_introduced: 1932
+ships: ['Furutaka', 'Kako', 'Aoba', 'Kinugasa', 'Myōkō', 'Nachi', 'Haguro', 'Ashigara', 'Takao', 'Atago', 'Maya', 'Chōkai', 'Mogami (rebuild)', 'Mikuma', 'Suzuya', 'Kumano', 'Tone', 'Chikuma']
+shells:
+  - id: JP_AP_T91_8in
+    type: APC
+    weight_lb: 277.4
+    weight_kg: 125.85
+    body_weight_lb: ~
+    burster_lb: 6.9
+    burster_type: 'TNA (Trinitroanisole)'
+    length_in: 35.68
+    crh_external: 6  # 6/∞ crh per NavWeaps
+    crh_form: '6/∞ crh, boat-tail, two copper driving bands'
+    cap_type: soft  # NavWeaps: cap-head + windshield only, NOT true APC. Mod 1 was true APC but experimental
+    windscreen: true
+    new_gun_mv_fps: 2756
+    avg_gun_mv_fps: 2700
+    fuze: 'Type 13 No. 4 base fuze (typical IJN AP fuze, 0.4s delay) — verify per Mod'
+    fuze_delay_s: 0.4  # Type 91 fuze had unusually long delay for underwater trajectory
+    fh80_nation_index: 6
+    fh80_projectile_index: 6  # JP Type 91 is calibrated in FH80 (capped diving shell); use direct entry
+    _sources:
+      - source: 'NavWeaps — Japan 20 cm/50 3rd Year Type No. 2'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'
+      - source: 'NPG Report No. 269: Ballistic Test and Metallurgical Examination of Japanese 8", 14", 16" and 18" AP Projectiles'
+        url: ''
+      - source: 'USNTMJ Report O-19: Japanese Projectiles General Types'
+        url: ''
+  - id: JP_Common_T91_HE
+    type: HE
+    weight_lb: 277.4
+    weight_kg: 125.85
+    body_weight_lb: ~
+    burster_lb: 18.0
+    burster_type: TNT
+    length_in: 35.83
+    crh_external: 6
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2756
+    avg_gun_mv_fps: 2700
+    fuze: 'nose fuze (Type 0 used time fuze)'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 6
+    fh80_projectile_index: 6
+    _sources:
+      - source: 'NavWeaps — Japan 20 cm/50 3rd Year Type No. 2'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Japan 20 cm/50 (8") 3rd Year Type No. 2'
+    url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'
+  - source: 'Lacroix & Wells, Japanese Cruisers of the Pacific War'
+    url: ''
+  - source: 'Skulski, Anatomy of the Ship: The Heavy Cruiser Takao'
+    url: ''
+  - source: 'USNTMJ O-47(N)-1 Japanese Naval Guns and Mounts; NPG Report No. 269'
+    url: ''
+notes: |
+  ALL Japanese WW2 heavy cruisers used this gun (rebuilt classes regunned 1932-40).
+  No.1 (older 20cm/50 7.9", Furutaka/Aoba/Myoko/Akagi/Kaga as built) is a
+  SEPARATE gun — bore 20.0 cm vs 20.32 cm. Furutaka/Kako rearmed 1937-38 with
+  rebored ex-Haguro/Ashigara No.1 guns (production shortage); No.2 production
+  guns assumed in any wartime regunning. Type 91 AP was a "diving shell" with
+  flat AP cap, designed for underwater trajectory; long fuze delay (0.4 s).
+  Per NavWeaps: NOT a true APC — cap-head + windshield only; true APC was
+  Type 91 Mod 1 but experimental only. NPG Dahlgren post-war tests showed
+  Type 91 broke up at high obliquity due to thin shell wall (1/3-1/2 of
+  cavity filled with shock-absorbing liner).

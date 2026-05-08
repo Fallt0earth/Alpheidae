@@ -1,0 +1,58 @@
+id: UK_5_25_50_mk1_aa
+nation: UK
+name: '5.25"/50 (13.3 cm) QF Mark I — AA/DP role'
+caliber_mm: 133.0
+caliber_in: 5.25
+barrel_calibers: 50
+year_introduced: 1940
+ships:
+  - Dido class (main armament) — Dido, Phoebe, Bonaventure, Naiad, Hermione, Euryalus, Cleopatra, Sirius, Argonaut, Charybdis*, Scylla* (* = completed with 4.5" instead)
+  - Spartan (Bellona) class (main armament)
+  - King George V class (DP secondary) — KGV, Prince of Wales, Duke of York, Anson, Howe
+  - Lion class (planned DP secondary)
+  - Vanguard (DP secondary, RP10 Mk I*)
+  - Iron Duke (prototype, 1939)
+shells:
+  - id: UK_SAP_525_MkIC_aa
+    type: SAP
+    weight_lb: 80.0
+    weight_kg: 36.3
+    body_weight_lb: ~
+    burster_lb: 3.25
+    burster_type: TNT
+    length_in: 24.0
+    crh_external: ~
+    crh_form: 'SAP Mk IC, thin cap, windscreen'
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2672
+    avg_gun_mv_fps: 2625
+    fuze: BD
+    fuze_delay_s: 0.025
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # APPROXIMATION
+    _sources:
+      - source: 'NavWeaps WNBR_525-50_mk1; Brown "Nelson to Vanguard"; Raven & Roberts'
+        url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+  - id: UK_HE_525_MkI_aa
+    type: HE
+    weight_lb: 80.0
+    weight_kg: 36.3
+    burster_lb: 6.5
+    burster_type: TNT
+    new_gun_mv_fps: 2672
+    fuze: nose impact / VT (post-1944, 25–50% of HE by 1945)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNBR_525-50_mk1'
+        url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNBR_525-50_mk1 (last updated 2025-02-26)'
+    url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+notes: |
+  CROSS-REFERENCE: This file is the AA/DP role variant. Surface-engagement role is in UK_5_25_50_mk1_surface (P4.2). Same gun barrel, ballistic data, and ammunition — the split exists only for simulator role-tagging (turret training/elevation-rate constraints differ between Mk I (KGV battleship), Mk II (Dido cruiser, "long trunk"), and RP10 Mk I*/II (Vanguard, Spartan)).
+  Same penetration data as P4.2: 3.0" (76 mm) at 9,500 yd (Brown, Nelson to Vanguard p.85); 2.5" (64 mm) NC at 13,000 yd (Raven & Roberts, BBoWW2). Bracket uncertainty.
+  Anti-radar projectile (chaff/aluminum-foil filled) introduced late-war for Indian/Pacific Ocean ships, ~200 rds/ship.
+  fh80_projectile_index = 2 (APPROXIMATION).

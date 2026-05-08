@@ -1,0 +1,68 @@
+id: UK_8_50_mk8
+nation: UK
+name: 'BL 8"/50 Mark VIII (Mark VIII* and Mark VIII**)'
+caliber_mm: 203.2
+caliber_in: 8.0
+barrel_calibers: 50
+year_introduced: 1927
+ships: ['Kent', 'London', 'Norfolk', 'York', 'Australia (RAN)', 'Canarias (Spain, similar)']
+shells:
+  - id: UK_SAPC_Mk8_8in
+    type: SAP
+    weight_lb: 256
+    weight_kg: 116.1
+    body_weight_lb: ~
+    burster_lb: 11.5
+    burster_type: 'TNT (Shellite reportedly not used in 8" SAPC per NavWeaps; verify)'
+    length_in: 36
+    crh_external: ~
+    crh_form: ''
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2805
+    avg_gun_mv_fps: 2725  # NavWeaps range table uses 2,725 fps as service average
+    fuze: 'No.16D type base fuze (RN standard)'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # nearest UK analog; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — Britain 8"/50 Mark VIII, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
+  - id: UK_HE_Mk8_8in
+    type: HE
+    weight_lb: 256
+    weight_kg: 116.1
+    body_weight_lb: ~
+    burster_lb: 23  # ~23 lb per NavWeaps
+    burster_type: 'TNT'
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2805
+    avg_gun_mv_fps: 2725
+    fuze: 'nose fuze'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 2
+    fh80_projectile_index: 2
+    _sources:
+      - source: 'NavWeaps — Britain 8"/50 Mark VIII'
+        url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Britain 8"/50 (20.3 cm) Mark VIII'
+    url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
+  - source: 'C.B. 1797 — Handbook for 8-inch B.L. Mark VIII* Gun on Twin Mark I Mounting (Admiralty, Sept 1928)'
+    url: ''
+  - source: 'Buxton, British Naval Gun Mountings; Campbell, Naval Weapons of WW2'
+    url: ''
+notes: |
+  Original MV 2,900 fps with 72.25 lb SC charge; derated to 2,805 fps (66.0 lb)
+  for dispersion + liner life. NavWeaps range table further uses 2,725 fps as
+  the service-average (worn-gun) MV. Three sub-marks: Mk VIII (relined wire-
+  wound), Mk VIII* (original wire-wound), Mk VIII** (autofretted, no wire).
+  Mk II turret simpler/more reliable than Mk I (Norfolk/York/Exeter).
+  Exeter Mk II* limited to +50° elevation as weight saving.
+  HMS Devonshire 26 July 1929 turret accident (1 officer + 17 crew killed).
+  FH80 projectile_index = nearest UK 8" or 6" entry (approximation).

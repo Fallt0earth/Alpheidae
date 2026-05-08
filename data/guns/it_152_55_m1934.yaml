@@ -1,0 +1,57 @@
+id: IT_152_55_m1934
+nation: IT
+name: '152 mm/55 (6") Models 1934 and 1936'
+caliber_mm: 152.0
+caliber_in: 6.0
+barrel_calibers: 55
+year_introduced: 1940
+ships:
+  - Montecuccoli class — Raimondo Montecuccoli, Muzio Attendolo
+  - Aosta class — Eugenio di Savoia, Emanuele Filiberto Duca d'Aosta
+  - Garibaldi class (5th Condottieri) — Giuseppe Garibaldi, Luigi di Savoia Duca degli Abruzzi
+  - Littorio class secondary — Littorio, Vittorio Veneto, Roma
+shells:
+  - id: IT_APC_152_55_Palla
+    type: APC
+    weight_lb: 109.3
+    weight_kg: 49.60
+    body_weight_lb: ~
+    burster_lb: 1.85
+    burster_type: TNT
+    length_in: 24.8
+    crh_external: ~
+    crh_form: 'Palla da 152/55 APC'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2986
+    avg_gun_mv_fps: 2920
+    fuze: BD (base)
+    fuze_delay_s: 0.030
+    fh80_nation_index: 5
+    fh80_projectile_index: 5  # APPROXIMATION — nearest IT APC entry
+    _sources:
+      - source: 'NavWeaps "Italy 152 mm/55 (6\") Models 1934 and 1936"; Direttive e norme per l\u0027impiego della Squadra Navale (primary); Bagnasco & de Toro, "The Littorio Class"; Campbell, "Naval Weapons of World War Two"'
+        url: 'http://www.navweaps.com/Weapons/WNIT_6-55_m1936.php'
+  - id: IT_HE_152_55_Granata
+    type: HE
+    weight_lb: 98.3
+    weight_kg: 44.57
+    burster_lb: 5.27
+    burster_type: TNT
+    new_gun_mv_fps: 3100
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNIT_6-55_m1936; Direttive e norme per l\u0027impiego della Squadra Navale'
+        url: 'http://www.navweaps.com/Weapons/WNIT_6-55_m1936.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNIT_6-55_m1936 (last updated 2025-08-16); Mariperman memorandum 111/RP of 10 December 1939, AUSMM IAM box 2, file 3, pp.7-8 (primary archival)'
+    url: 'http://www.navweaps.com/Weapons/WNIT_6-55_m1936.php'
+notes: |
+  Shell weights are from Direttive e norme per l'impiego della Squadra Navale (primary RM source); secondary sources differ.
+  NavWeaps publishes Mariperman vertical-armor-penetration table for the Palla APC: 86 mm @ 14 km / 90°, 65 mm @ 18 km / 90°, 58 mm @ 20 km / 90° (homogeneous armor). These figures are also valid for the older 152/53 since both fired the same Palla projectile.
+  Model 1934 (Ansaldo, monobloc) and Model 1936 (OTO, two-tube + loose liner) are ballistically identical.
+  HE new-gun MV is 3,133 fps (995 mps) per NavWeaps note.
+  fh80_projectile_index = 5 (APPROXIMATION, nearest IT APC entry).

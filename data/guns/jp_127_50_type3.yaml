@@ -1,0 +1,64 @@
+id: JP_127_50_type3
+nation: JP
+name: '12.7 cm/50 (5") 3rd Year Type'
+caliber_mm: 127.0
+caliber_in: 5.0
+barrel_calibers: 50
+year_introduced: 1928
+ships:
+  - Fubuki class (Type A twin)
+  - Ayanami sub-class (Type B twin)
+  - Akatsuki sub-class (Type B twin)
+  - Hatsuharu class (Type B2 twin + Type A single)
+  - Shiratsuyu class (Type B3/C twin + Type B single)
+  - Asashio class (Type C twin)
+  - Kagero class (Type C twin)
+  - Yugumo class (Type D twin)
+  - Shimakaze (Type D twin)
+  - Chidori class TBs (until rebuild)
+shells:
+  - id: JP_CommonType0_127mm
+    type: Common   # marginal AP capability; soft cap or no cap
+    weight_lb: 50.7
+    weight_kg: 23.0
+    body_weight_lb: ~
+    burster_lb: 4.15
+    burster_type: TNT
+    length_in: 17.2
+    crh_external: ~
+    crh_form: 'Common Type 0 HE (per O-19 — point-detonating fuze)'
+    cap_type: none   # IJN destroyer-class Common shells did not generally have AP caps
+    windscreen: true
+    new_gun_mv_fps: 3002
+    avg_gun_mv_fps: 2940
+    fuze: nose PD or time
+    fuze_delay_s: ~
+    fh80_nation_index: 6
+    fh80_projectile_index: 6  # APPROXIMATION; flag as no-cap, marginal AP
+    _sources:
+      - source: 'NavWeaps "Japan 12.7 cm/50 (5\") 3rd Year Type"; USNTMJ O-19, O-47(N)-1, O-54(N); Lengerer, "Fubuki-Class Destroyers"'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_5-50_3ns.php'
+  - id: JP_CommonType1_127mm
+    type: HE
+    weight_lb: 50.7
+    weight_kg: 23.0
+    burster_lb: 4.86
+    burster_type: TNT
+    length_in: 17.2
+    new_gun_mv_fps: 3002
+    fuze: time fuze (AA-mode)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNJAP_5-50_3ns'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_5-50_3ns.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNJAP_5-50_3ns (last updated 2025-03-15)'
+    url: 'http://www.navweaps.com/Weapons/WNJAP_5-50_3ns.php'
+notes: |
+  USER NOTE PER BRIEF: "Common Type 0 has limited AP capability against light armor." Confirmed — NavWeaps does NOT list a true APC variant for this gun. The Common Type 0 is a fragmentation HE with PD nose fuze, treated here marginally as AP-capable against thin (≤25 mm) plate at very close range. The simulator should produce conservative penetration figures or treat this gun as effectively HE-only for armor calculations.
+  No published vertical-armor-penetration table on NavWeaps.
+  Bag propellant + Welin breech + hand ramming = surprising design for a destroyer DP gun. Loading angle 5–10° drops ROF when used at high elevation.
+  fh80_projectile_index = 6 (APPROXIMATION); flag as no-cap. Recommend the simulator user include this gun primarily for HE-effect modeling rather than armor penetration.
+  ASW shell (1943) is flat-nosed, 22.0 kg, MV 250 mps — not modeled here.

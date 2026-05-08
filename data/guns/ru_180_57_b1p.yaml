@@ -1,0 +1,55 @@
+id: RU_180_57_b1p
+nation: RU
+name: '180 mm/57 (7.1") B-1-K (Pattern 1931) / B-1-P (Pattern 1932)'
+caliber_mm: 180
+caliber_in: 7.087
+barrel_calibers: 57
+year_introduced: 1934
+ships: ['Krasnyi Kavkaz (B-1-K, single mounts)', 'Kirov-class (B-1-P, MK-3-180 triple turrets)', 'Maxim Gorky-class (B-1-P)']
+shells:
+  - id: RU_APC_180_b32
+    type: APC
+    weight_lb: 215  # 97.5 kg per user spec / Russian sources
+    weight_kg: 97.5
+    body_weight_lb: ~
+    burster_lb: ~  # not retrieved — Russian sources cite ~2.0 kg TNT
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 3018  # 920 mps
+    avg_gun_mv_fps: 2950
+    fuze: 'Soviet base fuze (designation not retrieved)'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 8
+    fh80_projectile_index: 1  # Soviet sub-12" — APPROXIMATION (Okun has limited Soviet entries)
+    _sources:
+      - source: 'NavWeaps — Russia 180 mm/57 B-1-P Pattern 1932 (URL approximate; navweaps Russian gun listing)'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_71-57_m1932.php'
+      - source: 'Shirokorad, Encyclopedia of Russian Artillery'
+        url: ''
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Russia 180 mm/57 B-1-K and B-1-P (URL not verified — see notes)'
+    url: 'http://www.navweaps.com/Weapons/WNRussian_71-57_m1932.php'
+  - source: 'Shirokorad, Entsiklopediya Otechestvennoi Artillerii'
+    url: ''
+  - source: 'Platonov, Sovetskie Boevye Korabli 1941-45 Vol IV'
+    url: ''
+notes: |
+  ⚠ NavWeaps URL was NOT successfully retrieved during this research session
+  (the user-supplied URL WNRussian_71-57_m1934.php returned permission errors
+  and search did not return a primary navweaps page hit). The values in this
+  file are taken from cross-referenced Russian-language sources (Shirokorad,
+  Platonov) as commonly cited in NavWeaps and Wikipedia. RECOMMEND manual
+  verification before production use.
+  - B-1-K: original Pattern 1931, single-mount on Krasnyi Kavkaz, severe
+    barrel-life problems (~50-60 rounds).
+  - B-1-P: Pattern 1932, lined, MK-3-180 triple turret on Kirov / Maxim
+    Gorky / Voroshilov / Molotov / Kalinin / Kaganovich. Fixed loading angle
+    (~6.5°) reduced ROF.
+  All numerical fields here marked low-confidence: is_sourced quality is
+  secondary-only; ideally re-verify against navweaps directly.
+  FH80 projectile_index APPROXIMATION.

@@ -1,0 +1,47 @@
+id: UK_16_45_mk2
+nation: UK
+name: 'BL 16"/45 Mark II / III / IV'
+caliber_mm: 406.4
+caliber_in: 16.0
+barrel_calibers: 45
+year_introduced: 1938
+ships: ['Lion (planned, never built)', 'Temeraire (planned, never built)']
+shells:
+  - id: UK_APC_MkII_16in
+    type: APCBC
+    weight_lb: 2375
+    weight_kg: 1080
+    body_weight_lb: ~  # not published
+    burster_lb: 59.5
+    burster_type: Shellite
+    length_in: 72.6
+    crh_external: 12  # 6/12crh
+    crh_form: '6/12 crh (per NavWeaps)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2450
+    avg_gun_mv_fps: 2400  # NavWeaps tabulates 2,400 fps as one of three values for "average gun"
+    fuze: 'No.16D type (assumed, RN APC standard)'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # closest match: UK 14"/45 KGV-class APC (Mk VIIB, 6/12 crh, Shellite); approximation
+    _sources:
+      - source: 'NavWeaps — UK 16"/45 Marks II, III and IV, Ammunition table'
+        url: 'http://www.navweaps.com/Weapons/WNBR_16-45_mk2.php'
+      - source: 'Campbell, Naval Weapons of World War Two (per NavWeaps citation)'
+        url: ''
+      - source: 'Roberts, Penultimate Battleships: The Lion Class 1937-1946'
+        url: ''
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — UK 16"/45 Marks II, III and IV'
+    url: 'http://www.navweaps.com/Weapons/WNBR_16-45_mk2.php'
+notes: |
+  CANCELLED / NEVER PRODUCED. Five guns built (3 Mk II + 2 Mk III, or vice
+  versa per source). One Mk III prototype relined and fired 47 rounds on
+  13 Nov 1947; development cancelled in 1949. NavWeaps shows three different
+  40° ranges for three different MVs (2,483 / 2,450 / 2,400 fps), reflecting
+  source disagreement; the simulator should bracket MV as
+  (low=2400, central=2425, high=2483) fps.
+  Mk IV was a flashless-powder redesign with heavier projectiles, never finalized.
+  FH80 projectile_index uses UK 14"/45 KGV APC as nearest analog — APPROXIMATION.

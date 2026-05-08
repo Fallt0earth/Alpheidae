@@ -1,0 +1,61 @@
+id: IT_135_45_m1937
+nation: IT
+name: '135 mm/45 (5.3") Models 1937 (OTO) and 1938 (Ansaldo)'
+caliber_mm: 135.0
+caliber_in: 5.3
+barrel_calibers: 45
+year_introduced: 1940
+ships:
+  - Andrea Doria class (BB secondary, post-1937 modernization) — Andrea Doria, Caio Duilio
+  - Capitani Romani class light cruisers — Attilio Regolo, Scipione Africano, Pompeo Magno
+  - Comandanti Medaglie d'Oro class (planned, not completed)
+  - Etna class CL (planned twin DP, not completed)
+  - Aquila CV (planned, never armed)
+  - Premuda (ex-YU Dubrovnik) — single shielded mounts
+  - Spalato (ex-YU Split) — single shielded mounts
+shells:
+  - id: IT_AP_135_45_GP
+    type: APC   # Granata Perforante / Palla type AP
+    weight_lb: 72.1   # 32.7 kg per user note × 2.2046; NavWeaps does not list weight explicitly but cross-confirmed by World-war.co.uk and naval-encyclopedia
+    weight_kg: 32.7
+    body_weight_lb: ~
+    burster_lb: ~  # not stated
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: 'Granata Perforante (AP)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2707
+    avg_gun_mv_fps: 2640
+    fuze: BD (base-detonating)
+    fuze_delay_s: 0.030
+    fh80_nation_index: 5
+    fh80_projectile_index: 5  # APPROXIMATION — nearest IT APC entry
+    _sources:
+      - source: 'NavWeaps "Italy 135 mm/45 (5.3\") Models 1937 and 1938"; Andò, "Capitani Romani" in Warship Volume II; Campbell, "Naval Weapons of World War Two"; Fraccaroli, "Italian Warships of World War II"; Direttive e norme per l\u0027impiego della Squadra Navale'
+        url: 'http://www.navweaps.com/Weapons/WNIT_53-45_m1938.php'
+  - id: IT_HE_135_45
+    type: HE
+    weight_lb: 72.1
+    weight_kg: 32.7
+    burster_lb: ~
+    burster_type: TNT
+    new_gun_mv_fps: 2707
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNIT_53-45_m1938'
+        url: 'http://www.navweaps.com/Weapons/WNIT_53-45_m1938.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNIT_53-45_m1938'
+    url: 'http://www.navweaps.com/Weapons/WNIT_53-45_m1938.php'
+notes: |
+  USER URL stub WNIT_53-45_m1937 is approximate; correct NavWeaps filename is WNIT_53-45_m1938.php (the Mod 1937 OTO and Mod 1938 Ansaldo are on the same page).
+  NavWeaps notes the gun was designed against the French 138.6 mm/50 and had only ¼ the dispersion of the Italian 120mm/50. Capitani Romani outfit: 440 AP + 756 HE + 84 AA per ship.
+  Mod 1937 (OTO) and Mod 1938 (Ansaldo) are interchangeable rounds; ballistically identical.
+  Bursters not numerically tabulated by NavWeaps — is_sourced=false for burster_lb.
+  Postwar (1961) Giuseppe Garibaldi rearmament used a different 135/45 firing 33.55 kg shells at 870 mps — DIFFERENT gun, not modeled here.
+  fh80_projectile_index = 5 (APPROXIMATION).

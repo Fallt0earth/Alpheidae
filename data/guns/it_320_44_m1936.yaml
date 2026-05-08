@@ -1,0 +1,66 @@
+id: IT_320_44_m1936
+nation: IT
+name: 'Cannone da 320/44 Modello 1934 (Ansaldo Cesare-class) / Modello 1936 (OTO Doria-class)'
+caliber_mm: 320
+caliber_in: 12.6
+barrel_calibers: 43.75  # actual bore length per NavWeaps; nominal 44
+year_introduced: 1940
+ships: ['Conte di Cavour', 'Giulio Cesare', 'Andrea Doria', 'Caio Duilio']
+shells:
+  - id: IT_PALLA_320
+    type: APC
+    weight_lb: 1157
+    weight_kg: 525
+    body_weight_lb: ~
+    burster_lb: 14.1
+    burster_type: TNT
+    length_in: ~  # NavWeaps: probably 4.46 calibers ≈ 56.2 in
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2723
+    avg_gun_mv_fps: 2700
+    fuze: 'Italian base fuze (designation not published)'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 5
+    fh80_projectile_index: 1  # use IT 381mm Palla as analog; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — Italy 320 mm/44 Model 1934 and Model 1936, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNIT_126-44_m1934.php'
+  - id: IT_GP_320
+    type: SAP
+    weight_lb: 1010
+    weight_kg: 458
+    body_weight_lb: ~
+    burster_lb: 51.6
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2723
+    avg_gun_mv_fps: 2700
+    fuze: 'Italian base fuze'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 5
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — Italy 320 mm/44, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNIT_126-44_m1934.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Italy 320 mm/44 (12.6") Model 1934 and Model 1936'
+    url: 'http://www.navweaps.com/Weapons/WNIT_126-44_m1934.php'
+  - source: 'Bagnasco & Grossman, Regia Marina: Italian Battleships of WW2'
+    url: ''
+  - source: 'Mariperman memorandum 111/RP, 10 Dec 1939, AUSMM/IAM box 2 file 3 pp.7-8'
+    url: ''
+notes: |
+  Bored out from 305 mm/46 Model 1909 guns. Cavour-class used Ansaldo M1934;
+  Doria-class used OTO M1936. NavWeaps documents 13.4% muzzle-energy gain
+  but worse droop and dispersion. Range at 30°: 32,150 yd per Italian Warships
+  of WW2; Campbell argues actual range closer to 33,100 yd (note source conflict).
+  Projectile crh and length not published — simulator should bracket length as
+  ~56 in (4.46 calibers, NavWeaps speculation).

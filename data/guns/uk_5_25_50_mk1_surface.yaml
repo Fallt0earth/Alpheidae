@@ -1,0 +1,58 @@
+id: UK_5_25_50_mk1_surface
+nation: UK
+name: '5.25"/50 (13.3 cm) QF Mark I — surface engagement role'
+caliber_mm: 133.0  # NavWeaps uses 13.3 cm; bore reported on data page as 5.25 in nominal
+caliber_in: 5.25
+barrel_calibers: 50
+year_introduced: 1940
+ships:
+  - HMS Belfast (Edinburgh-class secondary use — actually Belfast carried 4"/45 Mk XIX as 2ndy; see notes)
+  - Town class secondary fitment proposed but not adopted; this surface-role file exists to support simulator scenarios where 5.25" engages surface targets
+  - HMS Vanguard secondary (also AA/DP — see UK_5_25_50_mk1_aa)
+  - King George V class DP secondary (also AA/DP — see UK_5_25_50_mk1_aa)
+shells:
+  - id: UK_SAP_525_MkIC
+    type: SAP
+    weight_lb: 80.0
+    weight_kg: 36.3
+    body_weight_lb: ~
+    burster_lb: 3.25
+    burster_type: TNT
+    length_in: 24.0
+    crh_external: ~  # not stated by NavWeaps
+    crh_form: 'SAP, thin cap, windscreen'
+    cap_type: soft   # SAP = thin/soft cap (per NavWeaps "Special Common Mark 27"-type construction; also confirmed for 5.25" SAP IC/II)
+    windscreen: true
+    new_gun_mv_fps: 2672
+    avg_gun_mv_fps: 2625
+    fuze: BD (base-detonating)
+    fuze_delay_s: 0.025
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # APPROXIMATION — UK SAP class
+    _sources:
+      - source: 'NavWeaps "United Kingdom / Britain 5.25\"/50 (13.3 cm) QF Mark I"; Brown, "Nelson to Vanguard" p.85; Raven & Roberts, "British Battleships of World War Two"'
+        url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+  - id: UK_HE_525_MkI
+    type: HE
+    weight_lb: 80.0
+    weight_kg: 36.3
+    burster_lb: 6.5
+    burster_type: TNT
+    new_gun_mv_fps: 2672
+    avg_gun_mv_fps: 2625
+    fuze: nose impact / VT (post-1944)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNBR_525-50_mk1'
+        url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNBR_525-50_mk1 (last updated 2025-02-26)'
+    url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
+notes: |
+  CROSS-REFERENCE: This file is the surface-engagement role variant. The AA/DP role variant (Dido class main armament, KGV/Vanguard DP secondary) is in UK_5_25_50_mk1_aa (P5.6). Same gun barrel and ballistic data — split is for simulator role-tagging only.
+  Brown quotes SAP penetration as 3.0" (76 mm) at 9,500 yd perpendicular; "incapable of penetrating 2.0\" (51 mm) of deck armor at any range" (Nelson to Vanguard p.85).
+  "British Battleships of World War Two" gives slightly different value: 2.5" (64 mm) NC at 13,000 yd perpendicular. Both are reported.
+  NavWeaps notes Mk II (Army) had higher MV of 2,850 fps with 22.0 tons/in² pressure; not naval. This data is for naval Mk I only.
+  fh80_projectile_index = 2 (APPROXIMATION, UK SAP fallback). The simulator should bracket penetration uncertainty given two cited armor figures (3.0"@9.5kyd vs 2.5"@13kyd) which imply different penetration curves.

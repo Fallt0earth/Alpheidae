@@ -1,0 +1,67 @@
+id: US_12_50_mk7
+nation: US
+name: '12"/50 (30.5 cm) Mark 7'
+caliber_mm: 305
+caliber_in: 12.0
+barrel_calibers: 49.5  # actual bore per NavWeaps
+year_introduced: 1912
+ships: ['Wyoming (BB-32)', 'Arkansas (BB-33)', 'Rivadavia (Argentina)', 'Moreno (Argentina)']
+shells:
+  - id: US_AP_Mk15_12in
+    type: AP
+    weight_lb: 870
+    weight_kg: 394.6
+    body_weight_lb: ~
+    burster_lb: 25.0
+    burster_type: ExplosiveD
+    length_in: 42.0
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2900
+    avg_gun_mv_fps: 2850
+    fuze: 'BuOrd Mk 21 base detonating (typical USN AP Mk 15 fuze)'
+    fuze_delay_s: 0.033
+    fh80_nation_index: 1
+    fh80_projectile_index: 2  # FH80 has US 12"/50 Mk 8 / older AP entries; nearest match needed
+    _sources:
+      - source: 'NavWeaps — USA 12"/50 Mark 7, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
+      - source: 'Friedman, US Naval Weapons (per NavWeaps citation)'
+        url: ''
+  - id: US_HC_Mk16_12in
+    type: HC
+    weight_lb: 740
+    weight_kg: 335.7
+    body_weight_lb: ~
+    burster_lb: 58.2
+    burster_type: ExplosiveD
+    length_in: 40.285
+    crh_external: ~
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2900
+    avg_gun_mv_fps: 2850
+    fuze: 'PD/MT'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 2
+    _sources:
+      - source: 'NavWeaps — USA 12"/50 Mark 7'
+        url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — USA 12"/50 (30.5 cm) Mark 7'
+    url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
+  - source: 'Friedman, US Battleships: An Illustrated History; US Naval Weapons'
+    url: ''
+notes: |
+  Wyoming-class Mark 7 (1912 service); pre-WWI USN heavy gun. Distinct from
+  Mk 8 (Alaska-class CB-1, 1944, super-heavy AP), Mk 5 (12"/45), and earlier
+  designs. Mark 7 ran through Mod 0–19 (line/relining variations); Mod 19 was
+  the WW2 service Mod. Maximum elevation only 15° — limited range. NavWeaps
+  shows penetration data taken from 1942 armor curves (US Naval Weapons).
+  FH80 projectile_index = US "old AP" / "12-inch AP Mk 15" — verify against
+  specific FH80 projectile table in code.

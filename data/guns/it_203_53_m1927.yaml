@@ -1,0 +1,93 @@
+id: IT_203_53_m1927
+nation: IT
+name: 'Cannone da 203/53 Modello 1927 (Ansaldo) / Modello 1929 (OTO)'
+caliber_mm: 203.2
+caliber_in: 8.0
+barrel_calibers: 53
+year_introduced: 1931
+ships: ['Zara', 'Fiume', 'Gorizia', 'Pola (M1927)', 'Bolzano (M1929)']
+shells:
+  - id: IT_GP_203_1924
+    type: SAP
+    weight_lb: 276.2
+    weight_kg: 125.3
+    body_weight_lb: ~
+    burster_lb: 6.96
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2953
+    avg_gun_mv_fps: 2900
+    fuze: 'Italian base fuze'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 5
+    fh80_projectile_index: 1  # Italian 8" not specifically calibrated; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
+  - id: IT_GP_203_late
+    type: SAP
+    weight_lb: 261.2
+    weight_kg: 118.5
+    body_weight_lb: ~
+    burster_lb: 7.5
+    burster_type: TNT
+    length_in: 33.36
+    crh_external: ~
+    crh_form: ''
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2953
+    avg_gun_mv_fps: 2900
+    fuze: 'Italian base fuze'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 5
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929'
+        url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
+  - id: IT_HE_203
+    type: HE
+    weight_lb: 243.77
+    weight_kg: 110.57
+    body_weight_lb: ~
+    burster_lb: 16.5
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 3084
+    avg_gun_mv_fps: 3030
+    fuze: 'nose fuze'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 5
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929'
+        url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Italy 203 mm/53 (8") Model 1927 and Model 1929'
+    url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
+  - source: 'Brescia & de Toro, Italian Heavy Cruisers: From Trento to Bolzano'
+    url: ''
+  - source: 'Mariperman memorandum 111/RP, 10 Dec 1939'
+    url: ''
+notes: |
+  As designed, MV was 3,117-3,150 fps (950-960 mps); reduced to 2,953 fps (900
+  mps) in service to mitigate dispersion. Single-cradle mounting (gun axes
+  90 cm apart) caused chronic dispersion problems. Two SAP rounds: 1924
+  pattern (276.2 lb) and later issue (261.2 lb). Note: NavWeaps Italian
+  designation calls these "203/50" in shell labels because the gun is a
+  bored-out evolution of the M1924 50-cal — but barrel is 53 cal. The
+  earlier M1924 50-cal gun (Trento, Trieste) is a SEPARATE entry not in
+  this datapack — Trento/Trieste task line in the original brief mistakenly
+  groups them; user spec assigns Trento+Trieste here so we list them but
+  note that they actually carried the older 203/50 M1924, NOT the M1927/29.
+  CORRECTION: Trento and Trieste carried 203 mm/50 M1924 (separate gun);
+  M1927/29 = Zara class + Bolzano only. FH80 projectile_index APPROXIMATION.

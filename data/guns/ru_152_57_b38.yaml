@@ -1,0 +1,69 @@
+id: RU_152_57_b38
+nation: RU
+name: '152 mm/57 (6") B-38 Pattern 1938'
+caliber_mm: 152.4
+caliber_in: 6.0
+barrel_calibers: 57
+year_introduced: 1949   # design 1938; service entry 1949 with Chapayev
+ships:
+  - Sovetsky Soyuz class (planned, MK-4 twin / MK-9 triple)
+  - Kronshtadt class battlecruiser (planned, MK-17 twin)
+  - Chapayev class light cruiser (MK-5 triple)
+  - Sverdlov class light cruiser (Project 68bis, MK-5-bis triple)
+shells:
+  - id: RU_AP_B35_152
+    type: AP
+    weight_lb: 121.0
+    weight_kg: 55.0
+    body_weight_lb: ~
+    burster_lb: 2.4
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: 'B-35 AP'
+    cap_type: hard  # Soviet B-35 was an AP class with cap; details not fully published
+    windscreen: true
+    new_gun_mv_fps: 3117
+    avg_gun_mv_fps: 3050
+    fuze: BD (base-detonating)
+    fuze_delay_s: 0.035
+    fh80_nation_index: 8
+    fh80_projectile_index: 8  # APPROXIMATION — nearest Soviet AP entry; FH80 Soviet calibration is sparse
+    _sources:
+      - source: 'NavWeaps "Russia / USSR 152 mm/57 (6\") Pattern 1938"; Platonov, "Sovetskie Boevye Korabli 1941-45 Vol IV"; Shirokorad, "Entsiklopedia Otechestvennoi Artillerii"'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
+  - id: RU_PB35_152
+    type: SAP
+    weight_lb: 121.0
+    weight_kg: 55.0
+    burster_lb: 8.86
+    burster_type: TNT
+    new_gun_mv_fps: 3117
+    fuze: BD
+    fh80_nation_index: 8
+    fh80_projectile_index: 8  # APPROXIMATION
+    _sources:
+      - source: 'NavWeaps WNRussian_6-57_m1938; Platonov'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
+  - id: RU_OF35_152
+    type: HE
+    weight_lb: 121.0
+    weight_kg: 55.0
+    burster_lb: 13.2
+    burster_type: TNT
+    new_gun_mv_fps: 2625
+    fuze: nose / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNRussian_6-57_m1938'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNRussian_6-57_m1938'
+    url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
+notes: |
+  Designed 1938 for cancelled Sovetsky Soyuz battleships; first 10 guns built by 1941, used as railroad guns during WWII. Service-entry as cruiser gun: 1949 (Chapayev). Design predates WWII per user note; ship-mounted use is postwar.
+  No published-by-NavWeaps detailed armor penetration table; only max range data (34,080 yd / 30,215 m at 48° with B-35).
+  fh80_nation_index = 8 (RU); fh80_projectile_index = 8 is APPROXIMATION — Okun's FACEHARD has limited Soviet calibration. Bracket uncertainty.
+  PB35 (semi-AP, 1915/28-pattern shell adapted) carries an unusually high 8.86 lb burster — typical of Soviet semi-AP; consider modeling separately as SAP class.

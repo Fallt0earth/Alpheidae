@@ -1,0 +1,61 @@
+id: UK_4_7_45_mk9
+nation: UK
+name: '4.7"/45 (12 cm) QF Mark IX and Mark XII'
+caliber_mm: 120.0   # actual bore 4.724 in / 12.0 cm
+caliber_in: 4.724
+barrel_calibers: 45
+year_introduced: 1930
+ships:
+  - A through I, O, Q through W destroyer classes (Mk IX, single)
+  - Tribal class (Mk XII, twin CPXIX)
+  - J class (Mk XII, twin CPXIX)
+  - K class (Mk XII, twin CPXIX)
+  - N class (Mk XII, twin CPXIX)
+  - Abdiel class fast minelayers
+  - Argentine Buenos Aires class (G-class export)
+  - Turkish I-class Demirhisar/Sultanhisar
+shells:
+  - id: UK_SAP_4_7
+    type: SAP
+    weight_lb: 50.0
+    weight_kg: 22.68
+    body_weight_lb: ~
+    burster_lb: ~  # NavWeaps lists only "TNT" without weight
+    burster_type: TNT
+    length_in: 15.0
+    crh_external: 3
+    crh_form: 'about 3crh per Campbell measurement'
+    cap_type: soft  # SAP, no AP cap
+    windscreen: false  # not stated; SAP form
+    new_gun_mv_fps: 2650
+    avg_gun_mv_fps: 2580
+    fuze: BD (base-detonating)
+    fuze_delay_s: 0.025
+    fh80_nation_index: 2
+    fh80_projectile_index: 2  # APPROXIMATION — nearest UK SAP entry
+    _sources:
+      - source: 'NavWeaps "Britain 4.7\"/45 (12 cm) QF Mark IX and Mark XII"; Campbell, "Naval Weapons of World War Two"; Hodges & Friedman, "Destroyer Weapons of World War 2"; Raven & Roberts, "British Battleships of WW2" (penetration table)'
+        url: 'http://www.navweaps.com/Weapons/WNBR_47-45_mk9.php'
+  - id: UK_HE_4_7
+    type: HE
+    weight_lb: 50.0
+    weight_kg: 22.68
+    burster_lb: ~
+    burster_type: TNT
+    new_gun_mv_fps: 2650
+    fuze: nose impact / VT (post-1944)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNBR_47-45_mk9'
+        url: 'http://www.navweaps.com/Weapons/WNBR_47-45_mk9.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNBR_47-45_mk9 (last updated 2025-09-17)'
+    url: 'http://www.navweaps.com/Weapons/WNBR_47-45_mk9.php'
+notes: |
+  NavWeaps armor penetration (from Raven & Roberts): SAP penetrates 2.5" (63 mm) NC at 6,500 yd perpendicular.
+  SAP shell described by Campbell as having "mediocre ballistic form" — ~3crh.
+  Mk IX (single mounts) and Mk XII (twin CPXIX) are ballistically identical.
+  fh80_projectile_index = 2 (APPROXIMATION). The simulator should treat this as a destroyer-class SAP with limited armor capability against >3" plate.
+  Bursters in SAP/HE not numerically tabulated by NavWeaps (only "TNT"); is_sourced=false flag in burster_lb.

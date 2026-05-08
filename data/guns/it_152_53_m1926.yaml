@@ -1,0 +1,57 @@
+id: IT_152_53_m1926
+nation: IT
+name: '152 mm/53 (6") Models 1926 (Ansaldo) and 1929 (OTO)'
+caliber_mm: 152.0
+caliber_in: 6.0
+barrel_calibers: 53
+year_introduced: 1928
+ships:
+  - 1st Condottieri (Alberico da Barbiano class) — Mod 1926
+  - 2nd Condottieri (Luigi Cadorna class) — Mod 1929
+  - 3rd Condottieri (Raimondo Montecuccoli class — pre-1934 fit) — Mod 1929
+  - 4th Condottieri (Emanuele Filiberto Duca d'Aosta class — pre-1934 fit) — Mod 1929
+shells:
+  - id: IT_APC_152_53_Palla
+    type: APC
+    weight_lb: 109.3
+    weight_kg: 49.60
+    body_weight_lb: ~
+    burster_lb: 1.85
+    burster_type: TNT
+    length_in: 24.8
+    crh_external: ~
+    crh_form: 'Palla da 152/53 APC (same projectile family as 152/55)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2789   # derated from design 3,281 fps / 1,000 mps to 850 mps to reduce dispersion
+    avg_gun_mv_fps: 2730
+    fuze: BD (base)
+    fuze_delay_s: 0.030
+    fh80_nation_index: 5
+    fh80_projectile_index: 5  # APPROXIMATION
+    _sources:
+      - source: 'NavWeaps "Italy 152 mm/53 (6\") Models 1926 and 1929"; Direttive e norme per l\u0027impiego della Squadra Navale; Campbell; Colliva, "Questioni Di Tiro"'
+        url: 'http://www.navweaps.com/Weapons/WNIT_6-53_m1926.php'
+  - id: IT_HE_152_53_Granata
+    type: HE
+    weight_lb: 98.3
+    weight_kg: 44.57
+    burster_lb: 5.27
+    burster_type: TNT
+    new_gun_mv_fps: 3117  # HE @ 950 mps
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNIT_6-53_m1926'
+        url: 'http://www.navweaps.com/Weapons/WNIT_6-53_m1926.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNIT_6-53_m1926 (last updated 2025-08-16)'
+    url: 'http://www.navweaps.com/Weapons/WNIT_6-53_m1926.php'
+notes: |
+  USER BRIEF NOTED THIS GUN AS "152mm/53 Modello 1936" / Garibaldi class. CORRECTION: the Garibaldi class actually used the Modello 1934/1936 (152/55) — see IT_152_55_m1934. The 152/53 Mod 1926/1929 covered Condottieri groups 1–4 (NOT Garibaldi). This file therefore reflects the 152/53 of the earlier Condottieri.
+  Original design MV was 3,281 fps (1,000 mps); operationally derated to 2,789 fps (850 mps) in two steps to reduce dispersion. FACEHARD calculations should use the derated MV for service conditions; the 1,000 mps figure is for new-gun trials only.
+  Same Palla APC projectile as 152/55, so vertical armor penetration table from Mariperman applies (see IT_152_55_m1934 notes).
+  Mod 1926 (Ansaldo, da Barbiano class only) had ROF of 4 rpm; Mod 1929 (OTO, all later Condottieri) reached 5–8 rpm.
+  fh80_projectile_index = 5 (APPROXIMATION).

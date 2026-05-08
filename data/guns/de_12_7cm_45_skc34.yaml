@@ -1,0 +1,68 @@
+id: DE_12_7cm_45_skc34
+nation: DE
+name: '12.7 cm/45 (5") SK C/34'
+caliber_mm: 128.0  # actual bore 12.8 cm per NavWeaps
+caliber_in: 5.04
+barrel_calibers: 45
+year_introduced: 1934
+ships:
+  - Z1 class (Type 1934)
+  - Type 1934A
+  - Type 1936 (Z17 class)
+  - Type 1936B (Z35 class)
+  - Type 1936A (Mob) (planned twin DrhL C/38, not built)
+  - T61 class torpedo boats
+  - Leopard, Luchs (Type 24 TBs, prototype guns from 1932)
+  - Bremse (training ship rearmed)
+  - Grille (gunboat)
+  - Greek Vasilevs Georgios class (export, 8+ guns)
+shells:
+  - id: DE_HE_L44_127mm_nose
+    type: HE
+    weight_lb: 61.7
+    weight_kg: 28.0
+    burster_lb: 4.20
+    burster_type: TNT  # Fp 1
+    length_in: 22.2
+    crh_external: 8.6
+    crh_form: 'Spgr. L/4,4 nose-fuze with ballistic cap (Stößel rod between cap and Kz C/27 fuze)'
+    cap_type: none   # this is the HE round — included to document the gun's primary projectile
+    windscreen: true
+    new_gun_mv_fps: 2723
+    avg_gun_mv_fps: 2660
+    fuze: Kz C/27 (Lm) nose fuze with Stößel rod
+    fuze_delay_s: 0.001  # impact-instantaneous typical for HE Kz fuze
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE — not modeled in FACEHARD
+    _sources:
+      - source: 'NavWeaps "Germany 12.7 cm/45 (5\") SK C/34"; M.Dv. Nr. 170,27; M.Dv. Nr. 198; Whitley, "German Destroyers of World War Two"'
+        url: 'http://www.navweaps.com/Weapons/WNGER_5-45_skc34.php'
+  - id: DE_HE_L4_127mm_base
+    type: SAP   # late-war HE base-fuze with ballistic cap; arguably semi-AP class given base fuze + smaller burster
+    weight_lb: 61.7
+    weight_kg: 28.0
+    burster_lb: 2.80   # estimated
+    burster_type: TNT
+    length_in: 22.2
+    crh_external: 8.6
+    crh_form: 'Spgr. L/4 base-fuze with ballistic cap'
+    cap_type: soft    # ballistic cap only, no hardened AP cap
+    windscreen: true
+    new_gun_mv_fps: 2723
+    fuze: Bdz (base-detonating)
+    fuze_delay_s: 0.025
+    fh80_nation_index: 3
+    fh80_projectile_index: 3  # APPROXIMATION — nearest German SAP/HE-base entry
+    _sources:
+      - source: 'NavWeaps WNGER_5-45_skc34; M.Dv. Nr. 198'
+        url: 'http://www.navweaps.com/Weapons/WNGER_5-45_skc34.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNGER_5-45_skc34 (last updated 2025-11-05)'
+    url: 'http://www.navweaps.com/Weapons/WNGER_5-45_skc34.php'
+notes: |
+  USER BRIEF SPECIFIED "AP" capability. NavWeaps shows NO true APC for this gun — the only AP-class round is the late-war HE L/4 base-fuze (which entered service late-1944/1945 and may not have been issued in quantity). NavWeaps states: "It is not known if it actually entered service use. 'Naval Weapons of World War Two' states that these were issued to destroyers, but I have found no other source to corroborate that claim."
+  Modeled here as a borderline SAP/HE-base round. If the simulator's SAP class requires a hardened cap, this gun should be excluded from FACEHARD penetration calculations and treated as HE-only. Flag for downstream review.
+  ASP M88 (Norwegian Nammo postwar reproduction) used identical ballistics; not modeled.
+  fh80_projectile_index = 3 (APPROXIMATION) for the L/4 base-fuze round only.
+  No published armor-penetration table for this gun.

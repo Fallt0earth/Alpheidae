@@ -1,0 +1,57 @@
+id: FR_152_55_m1930
+nation: FR
+name: '152 mm/55 (6") Modèle 1930'
+caliber_mm: 152.4
+caliber_in: 6.0
+barrel_calibers: 55
+year_introduced: 1935
+ships:
+  - Émile Bertin
+  - La Galissonnière class — La Galissonnière, Jean de Vienne, Marseillaise, Gloire, Montcalm, Georges Leygues
+  - De Grasse (postwar)
+  - Richelieu class secondary (DP) — Richelieu, Jean Bart
+shells:
+  - id: FR_OPF_M1937_152
+    type: APC   # OPF = Obus de Perforation; Mle 1937 had dye and slightly heavier
+    weight_lb: 125.9
+    weight_kg: 57.1
+    body_weight_lb: ~
+    burster_lb: ~  # NavWeaps does not separately tabulate Mle 1937 burster; M1931 SAPC = ~3.0 lb (estimated from analogous French OPF designs); is_sourced=false flag
+    burster_type: Melinite  # standard French naval burster; Picric-acid based
+    length_in: ~
+    crh_external: ~
+    crh_form: 'OPF Mle 1937 (SAPC equivalent in French nomenclature, with dye)'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2854
+    avg_gun_mv_fps: 2790
+    fuze: BD (Modèle ~1930s base-detonating)
+    fuze_delay_s: 0.030
+    fh80_nation_index: 4
+    fh80_projectile_index: 4  # APPROXIMATION — nearest French APC entry
+    _sources:
+      - source: 'NavWeaps "France 152 mm/55 (6\") Model 1930"; Campbell, "Naval Weapons of World War Two"; Jordan & Dumas'
+        url: 'http://www.navweaps.com/Weapons/WNFR_6-55_m1930.php'
+  - id: FR_OEA_M1936_152
+    type: HE
+    weight_lb: 121.3
+    weight_kg: 55.0
+    burster_lb: ~  # not stated; estimate ~6 lb (1.1×OPF burster); is_sourced=false
+    burster_type: Melinite
+    new_gun_mv_fps: 2854
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNFR_6-55_m1930'
+        url: 'http://www.navweaps.com/Weapons/WNFR_6-55_m1930.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNFR_6-55_m1930'
+    url: 'http://www.navweaps.com/Weapons/WNFR_6-55_m1930.php'
+notes: |
+  User-brief APC weight was 54 kg / OPF Mle 1937. NavWeaps lists three SAPC variants: M1931 w/o dye (54.5 kg), M1931 with dye (56.0 kg), M1937 with dye (57.1 kg). I selected M1937 as the documented heaviest production AP; this is the variant most commonly cited in French wartime use. Flag for sensitivity.
+  Bursters not separately tabulated by NavWeaps for these projectiles — set is_sourced=false in those fields.
+  USN-supplied AP (post-1943, for Richelieu) was 129.6 lb (58.8 kg) — different round, not modeled here.
+  Richelieu's DP mounting was a failure; Gloire's "simplified" 1938 ammunition supply gave 9 rpm vs typical 4–5 rpm.
+  fh80_projectile_index = 4 (APPROXIMATION, FR APC entry). The simulator should also bracket against penetration uncertainty since neither NavWeaps nor Campbell publishes a French-source vertical armor table for OPF Mle 1937.

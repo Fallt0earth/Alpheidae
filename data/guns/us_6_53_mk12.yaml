@@ -1,0 +1,58 @@
+id: US_6_53_mk12
+nation: US
+name: '6"/53 (15.2 cm) Marks 12, 14, 15 and 18'
+caliber_mm: 152.0
+caliber_in: 6.0
+barrel_calibers: 53
+year_introduced: 1923
+ships:
+  - Omaha class (CL-4) — Omaha, Milwaukee, Cincinnati, Raleigh, Detroit, Richmond, Concord, Trenton, Marblehead, Memphis
+  - Argonaut class submarine (SS-166)
+  - Narwhal class submarine (SS-167)
+  - South Dakota (BB-49) — planned, never built
+  - Lexington (CC-1) — planned, never built
+shells:
+  - id: US_SP_Common_Mk27
+    type: SAP   # USN "Special Common" with thin cap and windscreen, strengthened body for AP qualities
+    weight_lb: 105.0
+    weight_kg: 47.6
+    body_weight_lb: ~
+    burster_lb: 2.20
+    burster_type: ExplosiveD
+    length_in: 27.0
+    crh_external: ~  # NavWeaps does not state crh for this round
+    crh_form: 'SP Common Mk 27 — windscreen + thin cap'
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 3000
+    avg_gun_mv_fps: 2925
+    fuze: USN BD (base, 0.035 s)
+    fuze_delay_s: 0.035
+    fh80_nation_index: 1
+    fh80_projectile_index: 1  # APPROXIMATION — nearest US SP Common entry; flag as soft-cap not APC
+    _sources:
+      - source: 'NavWeaps "USA 6\"/53 (15.2 cm) Marks 12, 14, 15 and 18"; BuOrd OP 1188 page 24; USN armor penetration curves 1942 (Friedman, "US Naval Weapons")'
+        url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
+  - id: US_HC_Mk34_6in
+    type: HC
+    weight_lb: 105.0
+    weight_kg: 47.6
+    burster_lb: 13.22
+    burster_type: ExplosiveD
+    length_in: 27.0
+    new_gun_mv_fps: 3000
+    fuze: nose PD or MT
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNUS_6-53_mk12; BuOrd OP 1188 p.27'
+        url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNUS_6-53_mk12 (last updated 2025-11-26)'
+    url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
+notes: |
+  USER BRIEF mentioned "Mk 27 AP, Mk 28 Common" — the actual designations per NavWeaps and BuOrd OP 1188 are SP Common Mk 27 (the AP-class round, with thin cap and windscreen) and HC Mk 34 (high-capacity). There is no Mk 28 Common for this gun. Common Mk 20 was retained for the older 6"/50 and not generally issued to 6"/53 in WWII.
+  Common Mk 24 was a submarine-only variant (windshield, no cap).
+  fh80_projectile_index = 1 (APPROXIMATION) — Mk 27 is soft-capped SP Common; FACEHARD may overestimate against face-hardened plate. Flag for uncertainty.
+  USS Trenton (CL-11) 1924 powder-bag flash accident and USS Marblehead (CL-12) 1936 breech burst are documented casualties — context only, not modeled.

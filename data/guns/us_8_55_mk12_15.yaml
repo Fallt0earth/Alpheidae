@@ -1,0 +1,92 @@
+id: US_8_55_mk12_15
+nation: US
+name: '8"/55 (20.3 cm) Marks 12 and 15'
+caliber_mm: 203
+caliber_in: 8.0
+barrel_calibers: 55
+year_introduced: 1939
+ships: ['Tuscaloosa sub-class (CA-37/38/39/44)', 'Wichita (CA-45)', 'Baltimore (CA-68)', 'Oregon City (CA-122)', 'Des Moines (regunned)']
+shells:
+  - id: US_AP_Mk21_8in
+    type: AP
+    weight_lb: 335
+    weight_kg: 152
+    body_weight_lb: 248  # ~0.74×WT estimate
+    burster_lb: 5.03
+    burster_type: ExplosiveD
+    length_in: 36.0
+    crh_external: 9
+    crh_form: '9 crh per NavWeaps'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2500
+    avg_gun_mv_fps: 2450
+    fuze: 'BuOrd Mk 21 base detonating'
+    fuze_delay_s: 0.033
+    fh80_nation_index: 1
+    fh80_projectile_index: 1  # US super-heavy 8" AP — likely a dedicated FH80 entry; verify
+    _sources:
+      - source: 'NavWeaps — USA 8"/55 Marks 12 and 15, Ammunition (per BuOrd OP 1188 p.28)'
+        url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
+      - source: 'BuOrd OP 1188, 13 June 1944, Abridged Range Tables for U.S. Naval Guns'
+        url: ''
+  - id: US_AP_Mk19_8in
+    type: AP
+    weight_lb: 260
+    weight_kg: 118
+    body_weight_lb: 192
+    burster_lb: 3.64
+    burster_type: ExplosiveD
+    length_in: 36.0
+    crh_external: 10  # ~10crh per NavWeaps Mk 9 page
+    crh_form: '10 crh'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2700
+    avg_gun_mv_fps: 2650
+    fuze: 'BuOrd Mk 21 base detonating'
+    fuze_delay_s: 0.033
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 8"/55 Marks 12 and 15'
+        url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
+  - id: US_HC_Mk24_8in
+    type: HC
+    weight_lb: 260
+    weight_kg: 118
+    body_weight_lb: ~
+    burster_lb: 21.34
+    burster_type: ExplosiveD
+    length_in: 34.56
+    crh_external: 10
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2700
+    avg_gun_mv_fps: 2650
+    fuze: 'PD or MT'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 8"/55 Marks 12 and 15'
+        url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — USA 8"/55 (20.3 cm) Marks 12 and 15'
+    url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
+  - source: 'BuOrd OP 1188, BuOrd OP 127 (3rd revision), BuOrd OP 1664'
+    url: ''
+  - source: 'Friedman, US Cruisers: An Illustrated Design History'
+    url: ''
+notes: |
+  Mk 12 = Tuscaloosa sub-class + Wichita + Baltimore (early); Mk 15 = later
+  Baltimore + Oregon City. AP Mk 21 (super-heavy 335 lb) ONLY issued to
+  Baltimore/Oregon City classes. Tuscaloosa & Wichita continued to fire
+  AP Mk 19 (260 lb). Note: Mk 9/13/14 (older mounts on Pensacola/Northampton/
+  New Orleans) used same Mk 19 AP at MV 2,800 fps (Mk 9) or 2,700 fps (Mk 14)
+  — see P3.7 for Mk 9. Des Moines (CA-134) used the much faster automatic
+  Mk 16 RF gun, NOT covered here.
+  FH80: For 8" caliber, Okun did not separately calibrate; using nearest US AP
+  entry. Body weight estimated as 0.74×WT.

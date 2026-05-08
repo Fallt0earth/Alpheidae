@@ -24,6 +24,30 @@ def test_load_all_succeeds(data_root) -> None:
     assert len(registry.range_tables) >= 1, "expected at least Iowa range table"
 
 
+def test_v16_research_findings_2_3_loaded(data_root) -> None:
+    """Item 5 data expansion: research findings 2+3 added 32 guns covering the
+    P2 (capital ship), P3 (heavy cruiser), P4 (light cruiser), and P5
+    (destroyer / secondary AP) tiers. Spot-check a handful of representative
+    IDs from each tier to verify integration."""
+    registry = load_all(data_root, user_root=False)
+    # Total guns: 21 (pre-v1.6) + 32 (research findings 2+3) = 53
+    assert len(registry.guns) >= 53, (
+        f"expected ≥ 53 guns after v1.6 Item 5; got {len(registry.guns)}"
+    )
+    # P2 (capital ship)
+    assert "UK_16_45_mk2" in registry.guns          # Lion class
+    assert "RU_406_50_b37" in registry.guns         # Sovetsky Soyuz
+    # P3 (heavy cruiser) — first non-capital-ship coverage in the project
+    assert "DE_203_60_skc34" in registry.guns       # Hipper / Prinz Eugen
+    assert "JP_203_50_3ns_no2" in registry.guns     # All IJN heavy cruisers post-1932
+    # P4 (light cruiser)
+    assert "UK_6_50_mk23" in registry.guns          # Town / Edinburgh / Fiji
+    assert "JP_155_60_3ns" in registry.guns         # Mogami / Yamato secondary
+    # P5 (destroyer / secondary AP)
+    assert "DE_12_7cm_45_skc34" in registry.guns    # Z-class destroyer main
+    assert "JP_127_50_type3" in registry.guns       # Fubuki onward
+
+
 def test_us_class_a_loads_with_facehard_mapping(data_root) -> None:
     registry = load_all(data_root, user_root=False)
     armor = registry.armors["US_ClassA_WWII"]

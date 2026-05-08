@@ -1,0 +1,72 @@
+id: FR_203_50_m1924
+nation: FR
+name: 'Canon de 203 mm/50 Modèle 1924'
+caliber_mm: 203
+caliber_in: 7.992
+barrel_calibers: 50
+year_introduced: 1928
+ships: ['Duquesne', 'Tourville', 'Suffren', 'Colbert', 'Foch', 'Dupleix', 'Surcouf (submarine, Mle 1929 mount)', 'Algérie* (see notes — possibly 55-cal)']
+shells:
+  - id: FR_OPF_M1927_8in
+    type: APC
+    weight_lb: 271.4  # 123.1 kg
+    weight_kg: 123.1
+    body_weight_lb: ~
+    burster_lb: 17.79  # 8.07 kg Mélinite
+    burster_type: 'Mélinite'
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2789  # 850 mps
+    avg_gun_mv_fps: 2725
+    fuze: 'French base fuze with delay'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 4
+    fh80_projectile_index: 4  # nearest FR analog; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — France 203 mm/50 Model 1924, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNFR_8-50_m1924.php'
+      - source: 'Jordan & Moulin, French Cruisers 1922-1956'
+        url: ''
+  - id: FR_OPFK_M1936_8in
+    type: APCBC
+    weight_lb: 295.4  # 134 kg per WT wiki citing Jordan
+    weight_kg: 134
+    body_weight_lb: ~
+    burster_lb: ~
+    burster_type: 'Mélinite'
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2690  # 820 mps with later charge per NavWeaps
+    avg_gun_mv_fps: 2640
+    fuze: 'French base fuze'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 4
+    fh80_projectile_index: 4
+    _sources:
+      - source: 'NavWeaps — France 203 mm/50 Model 1924 (re. M1936 round)'
+        url: 'http://www.navweaps.com/Weapons/WNFR_8-50_m1924.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — France 203 mm/50 (8") Model 1924'
+    url: 'http://www.navweaps.com/Weapons/WNFR_8-50_m1924.php'
+  - source: 'Jordan & Moulin, French Cruisers 1922-1956'
+    url: ''
+  - source: 'NavWeaps — France 203 mm/55 (8") Model 1931 (re. Algérie controversy)'
+    url: 'http://www.navweaps.com/Weapons/WNFR_8-55_m1931.php'
+notes: |
+  Mle 1924 = 50 cal (NOT 55 cal as stated in the user task spec). Algérie's
+  gun is contested: Campbell 1985 said Mle 1931 (55 cal); many other sources
+  said same 50-cal as earlier cruisers. NavWeaps (Dec 2024 update) reports
+  John Jordan now sides with Campbell — Algérie used a 55-cal Mle 1931.
+  Therefore the user-task figure of "203mm/55 Mle 1924" conflates two guns:
+  this YAML covers the Mle 1924 (50-cal) main French treaty cruiser gun
+  used on Duquesne, Suffren, and most others, with the M1936 capped APC
+  round (134 kg, 820 mps with later charge, 850 mps with original).
+  The dedicated 55-cal Mle 1931 on Algérie should be a separate file.
+  FH80 projectile_index is APPROXIMATION (sub-12" not specifically calibrated).

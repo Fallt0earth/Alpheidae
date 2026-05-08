@@ -145,6 +145,11 @@ class ShellType(str, Enum):
     SAPC = "SAPC"
     SAPBC = "SAPBC"
     CPBC = "CPBC"  # common pointed ballistic cap
+    COMMON = "Common"  # historical "Common shell" — pointed, sometimes capped,
+                       # less-effective AP. Equivalent to CP (uncapped) or CPBC
+                       # (windshield-equipped). Preserved as its own type because
+                       # primary sources (NavWeaps, BuOrd) record "Common" as the
+                       # historical designation distinct from AP and CPBC.
     HE = "HE"
     HC = "HC"  # high capacity
     AAC = "AAC"  # anti-aircraft common

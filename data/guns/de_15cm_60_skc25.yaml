@@ -1,0 +1,56 @@
+id: DE_15cm_60_skc25
+nation: DE
+name: '15 cm/60 (5.9") SK C/25'
+caliber_mm: 149.1   # actual bore 14.91 cm per NavWeaps (all German 15 cm)
+caliber_in: 5.87
+barrel_calibers: 60
+year_introduced: 1929
+ships:
+  - Königsberg class — Königsberg, Karlsruhe, Köln
+  - Leipzig
+  - Nürnberg
+shells:
+  - id: DE_APC_L37_15cm_C25
+    type: APC
+    weight_lb: 100.3
+    weight_kg: 45.5
+    body_weight_lb: ~  # NavWeaps does not separately quote body weight
+    burster_lb: 1.97   # "S" (reiner Sprengstoff / pure explosive) low value
+    burster_type: TNT  # Fp 1 / Fp 10 = TNT-based
+    length_in: 21.7
+    crh_external: 8.5
+    crh_form: 'L/3.7 with ballistic cap, cap radius 8.5 cal, tangent inclined 5°'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 3150
+    avg_gun_mv_fps: 3070
+    fuze: Bdz (base-detonating)
+    fuze_delay_s: 0.035
+    fh80_nation_index: 3
+    fh80_projectile_index: 3  # APPROXIMATION — nearest German pre-WWII APC entry
+    _sources:
+      - source: 'NavWeaps "Germany 15 cm/60 (5.9\") SK C/25"; M.Dv. Nr. 170,30 (Merkbuch über die Munition für die 15 cm SK C/25); M.Dv. Nr. 198; Whitley "German Cruisers of World War Two"'
+        url: 'http://www.navweaps.com/Weapons/WNGER_59-60_skc25.php'
+  - id: DE_HE_L44_15cm_C25_base
+    type: HE
+    weight_lb: 100.3
+    weight_kg: 45.5
+    burster_lb: 6.74
+    burster_type: TNT
+    new_gun_mv_fps: 3150
+    fuze: Bdz (base)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNGER_59-60_skc25; M.Dv. Nr. 170,30'
+        url: 'http://www.navweaps.com/Weapons/WNGER_59-60_skc25.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNGER_59-60_skc25 (last updated 2025-08-09)'
+    url: 'http://www.navweaps.com/Weapons/WNGER_59-60_skc25.php'
+notes: |
+  IMPORTANT: User's brief listed this gun as "15cm/55 SK C/25"; correct NavWeaps designation is 15 cm/**60** SK C/25 (per gun characteristics table — bore length 337.4 in / 8.570 m = ~57 cal effective, designated /60). User's URL stub WNGER_59-55_skc25.php is incorrect; actual filename is WNGER_59-60_skc25.php. Do NOT confuse with the SK C/28 (battleship secondary) which is 15 cm/55.
+  NavWeaps armor penetration table: APC penetrates 60 mm at 3,500 yd / 20 mm at 12,250 yd (homogeneous vs face-hardened not specified by Skwiot — flag uncertainty).
+  Reduced "Kleine Gefechtsladung" charge gives MV 2,740 fps (835 mps); standard "Große Gefechtsladung" gives 3,150 fps.
+  All German 15 cm guns have actual bore 14.91 cm, not 15.0 cm.
+  fh80_projectile_index = 3 (APPROXIMATION, nearest DE APC entry).

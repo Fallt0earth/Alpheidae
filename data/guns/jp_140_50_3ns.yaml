@@ -1,0 +1,65 @@
+id: JP_140_50_3ns
+nation: JP
+name: '14 cm/50 (5.5") 3rd Year Type'
+caliber_mm: 140.0
+caliber_in: 5.5
+barrel_calibers: 50
+year_introduced: 1916
+ships:
+  - Ise class (BB secondary)
+  - Nagato class (BB secondary)
+  - Tenryu class CL
+  - Kuma class CL — Kitakami, Ooi, etc.
+  - Nagara class CL
+  - Sendai class CL
+  - Yubari CL
+  - Katori class training cruisers
+  - Hosho carrier (early)
+  - coastal defense (very widely)
+  - ex-Chinese Ning Hai class (Japan-built export)
+shells:
+  - id: JP_CappedCommon_140mm
+    type: Common
+    weight_lb: 83.8
+    weight_kg: 38.0
+    body_weight_lb: ~
+    burster_lb: 4.4
+    burster_type: TNT  # IJN Trinitroanisol/TNT family; capped common
+    length_in: 21.65
+    crh_external: ~
+    crh_form: 'Capped Common Mods 1 & 2'
+    cap_type: soft  # IJN Capped Common = thin/soft cap (like USN SP Common)
+    windscreen: true
+    new_gun_mv_fps: 2789
+    avg_gun_mv_fps: 2730
+    fuze: BD
+    fuze_delay_s: 0.030
+    fh80_nation_index: 6
+    fh80_projectile_index: 6  # APPROXIMATION
+    _sources:
+      - source: 'NavWeaps "Japan 14 cm/50 (5.5\") 3rd Year Type"; Lacroix & Wells; USNTMJ O-19, O-47(N1), O-54(N); Campbell'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php'
+  - id: JP_CommonType0_140mm
+    type: HE
+    weight_lb: 83.8
+    weight_kg: 38.0
+    burster_lb: 6.3
+    burster_type: TNT
+    length_in: 21.81
+    new_gun_mv_fps: 2789
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNJAP_55-50_3ns'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNJAP_55-50_3ns (last updated 2023-10-28)'
+    url: 'http://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php'
+notes: |
+  Light-cruiser/secondary-battleship/coastal-defense workhorse 1916–1945.
+  Bag propellant; Welin breech with three-motion mechanism. ROF 6–10 rpm depending on supply.
+  AP capability is via the Capped Common shell (IJN designation includes a hardened cap, but is closer to USN SP Common than to a true APC). NavWeaps gives no published armor-penetration table for this gun.
+  fh80_projectile_index = 6 (APPROXIMATION, IJN Common — flag as soft-cap class). FACEHARD may overestimate against hardened plate; bracket uncertainty.
+  No range table available beyond max-range data (22,500 yd at 35°). Range table generation deferred.

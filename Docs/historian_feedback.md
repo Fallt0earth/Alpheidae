@@ -4,3 +4,10 @@ About the only thing I'd add, and I know this is probably wishful thinking, give
 Maybe an option as a subset of 'target angle' labelled 'generate all bearings' that kicks in a little script that runs the output from 1  degree to 90 degrees and charts it on an appropriate layout, bypass the manually input target angle?
 
 this being generated as a table would be good, should show inputs and the outputs, would want gui table and a csv export option
+
+
+--------------------------------------------
+feedback on the wind rose 360 
+Perfect layout 
+Only things I'd add would be a second legend that has a shortform summary of the input data (gun/shell, range, angle of shell fall, armour thickness, armour type).
+Just as a handy reference for what is being shown (I know a bunch of that is in the title but it's easier to discern as a little output table)

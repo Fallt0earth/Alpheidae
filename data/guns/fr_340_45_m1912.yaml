@@ -1,0 +1,66 @@
+id: FR_340_45_m1912
+nation: FR
+name: 'Canon de 340 mm/45 Modèle 1912 / Modèle 1912M'
+caliber_mm: 340
+caliber_in: 13.4
+barrel_calibers: 45.82  # actual bore length per NavWeaps
+year_introduced: 1915
+ships: ['Bretagne', 'Provence', 'Lorraine', 'Normandie (planned)', 'Lyon (planned)']
+shells:
+  - id: FR_OPF_M1912
+    type: APC
+    weight_lb: 1190
+    weight_kg: 540
+    body_weight_lb: ~
+    burster_lb: ~  # not given for M1912; M1912-1921 was 47.8 lb Mélinite
+    burster_type: 'Mélinite'
+    length_in: 42.1
+    crh_external: ~
+    crh_form: 'short, no ballistic cap (obus alourdi)'
+    cap_type: hard
+    windscreen: false
+    new_gun_mv_fps: 2605
+    avg_gun_mv_fps: 2560
+    fuze: 'French dual-delay base fuze'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 4
+    fh80_projectile_index: 1  # nearest analog: FR 380mm or 330mm APC; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — France 34 cm/45 Model 1912, Ammunition (per John Jordan / French official documents)'
+        url: 'http://www.navweaps.com/Weapons/WNFR_134-45_m1912.php'
+  - id: FR_OPF_M1912_1921
+    type: APC
+    weight_lb: 1221
+    weight_kg: 554
+    body_weight_lb: ~
+    burster_lb: 47.8
+    burster_type: 'Mélinite'
+    length_in: 49.9
+    crh_external: ~
+    crh_form: 'detachable ballistic cap, designed for stable underwater trajectory'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2559
+    avg_gun_mv_fps: 2520
+    fuze: 'French base fuze'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 4
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — France 34 cm/45 Model 1912, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNFR_134-45_m1912.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — France 34 cm/45 (13.4") Model 1912 and Model 1912M'
+    url: 'http://www.navweaps.com/Weapons/WNFR_134-45_m1912.php'
+  - source: 'Jordan & Caresse, French Battleships of World War One'
+    url: ''
+  - source: 'Dumas, "The French Dreadnoughts: The 23,500 ton Bretagne Class" Warship Vol X'
+    url: ''
+notes: |
+  Bretagne, Provence, Lorraine all in service WWII; Bretagne and Provence
+  engaged at Mers-el-Kébir 3 July 1940. Originally 12° max elevation, raised
+  to 18° (1920s) then 23° (late 1920s). Provence guns later used as German
+  Cap Cépet coast battery shelled by Lorraine in Operation Dragoon 1944.
+  Two APC marks in service (M1912 short / M1912-1921 longer with cap).
+  FH80 projectile_index is nearest-analog approximation.

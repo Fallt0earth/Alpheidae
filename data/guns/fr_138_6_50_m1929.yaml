@@ -1,0 +1,59 @@
+id: FR_138_6_50_m1929
+nation: FR
+name: '138.6 mm/50 (5.46") Modèle 1929 / 1934 / 1934 R1938'
+caliber_mm: 138.6
+caliber_in: 5.46
+barrel_calibers: 50
+year_introduced: 1935
+ships:
+  - Le Fantasque class super-destroyers (2,610 tonnes, Mod 1929, single open) — Le Fantasque, L'Indomptable, Le Malin, Le Terrible, Le Triomphant, L'Audacieux
+  - Mogador / Volta class (2,930 tonnes, Mod 1934/1934 R1938, twin enclosed) — Mogador, Volta
+  - Kléber class (planned, not completed)
+  - Bruix class (planned, not completed)
+shells:
+  - id: FR_OPF_M1924_138
+    type: SAP   # NavWeaps note: "The French designation for the SAP shell is the same as used for AP but the SAP projectile lacked an AP cap." OPFA = soft-cap or no-cap
+    weight_lb: 88.0
+    weight_kg: 39.9
+    body_weight_lb: ~
+    burster_lb: 5.3
+    burster_type: Melinite  # standard French naval burster (Picric-acid based)
+    length_in: 26.9
+    crh_external: ~
+    crh_form: 'OPFA Mle 1924 — SAP without AP cap'
+    cap_type: soft   # no AP cap per Campbell/NavWeaps
+    windscreen: true
+    new_gun_mv_fps: 2625
+    avg_gun_mv_fps: 2560
+    fuze: BD
+    fuze_delay_s: 0.025
+    fh80_nation_index: 4
+    fh80_projectile_index: 4  # APPROXIMATION — nearest FR SAP entry
+    _sources:
+      - source: 'NavWeaps "France 138.6 mm/50 (5.46\") Model 1929 and Model 1934"; Campbell, "Naval Weapons of World War Two"; Jordan, "Contre-Torpilleurs of the Mogador Class" (Warship 2007); Jordan & Moulin, "French Destroyers"'
+        url: 'http://www.navweaps.com/Weapons/WNFR_55-50_m1929.php'
+  - id: FR_OEA_M1928_138
+    type: HE
+    weight_lb: 89.5
+    weight_kg: 40.6
+    burster_lb: 9.0
+    burster_type: Melinite
+    length_in: 27.3
+    new_gun_mv_fps: 2756
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNFR_55-50_m1929'
+        url: 'http://www.navweaps.com/Weapons/WNFR_55-50_m1929.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNFR_55-50_m1929 (last updated 2022-02-12)'
+    url: 'http://www.navweaps.com/Weapons/WNFR_55-50_m1929.php'
+notes: |
+  IMPORTANT: NavWeaps explicitly notes "The French designation for the SAP shell is the same as used for AP but the SAP projectile lacked an AP cap." The OPFA Mle 1924 is therefore an "Obus de Rupture" (rupture/breakthrough shell) without a hardened cap — closer to a USN SP Common than a true APC. FACEHARD calculations should use cap_type: soft. May overestimate against face-hardened plate at high obliquity.
+  In spring 1940, dye-filled OPFK shells were issued — green/white(later yellow)/red for division identification.
+  Mod 1929 = single open mount (Le Fantasque); Mod 1934/1934 R1938 = twin enclosed mount (Mogador/Volta). Same ballistics; only mounting and breech detail differ.
+  Béarn carrier did NOT carry these guns (her secondaries were 75mm/55 Mle 1922 / 155mm Mle 1920); user-brief mention of Béarn is incorrect — removed from ship list.
+  No published vertical-armor-penetration table.
+  fh80_projectile_index = 4 (APPROXIMATION).

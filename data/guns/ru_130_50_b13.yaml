@@ -1,0 +1,62 @@
+id: RU_130_50_b13
+nation: RU
+name: '130 mm/50 B-13 Pattern 1936'
+caliber_mm: 130.0
+caliber_in: 5.12
+barrel_calibers: 50
+year_introduced: 1936
+ships:
+  - Leningrad class destroyer leaders (single B-13)
+  - Tashkent (single B-13 / B-2-LM)
+  - Type 7 / Type 7U "Gnevnyi/Storozhevoi" class destroyers
+  - Type 30/30bis "Skoryy" class destroyers (postwar)
+  - Kirov class CL secondary (single B-13)
+  - Ognevoi class (single B-13/B-2LM)
+  - Project 56 "Kotlin" class (postwar replacement with SM-2-1)
+  - coastal defense (extensive)
+shells:
+  - id: RU_SAP_130_PB46
+    type: SAP   # Soviet PB-46 / SP-46 semi-AP (commonly cited weight 33.4 kg)
+    weight_lb: 73.6
+    weight_kg: 33.4
+    body_weight_lb: ~
+    burster_lb: ~  # not numerically tabulated; rough estimate ~3 kg = 6.6 lb (semi-AP class)
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: 'PB-46 SAP class'
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2854
+    avg_gun_mv_fps: 2790
+    fuze: BD
+    fuze_delay_s: 0.030
+    fh80_nation_index: 8
+    fh80_projectile_index: 8  # APPROXIMATION — sparse Soviet FH80 calibration
+    _sources:
+      - source: 'NavWeaps "Russia / USSR 130 mm/50 Pattern 1936" (referenced via WNRussian_Main); Platonov, "Sovetskie Boevye Korabli 1941-45 Vol IV"; Shirokorad, "Entsiklopedia Otechestvennoi Artillerii"'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_51-50_m1936.php'
+  - id: RU_HE_130_OF46
+    type: HE
+    weight_lb: 73.6
+    weight_kg: 33.4
+    burster_lb: ~
+    burster_type: TNT
+    new_gun_mv_fps: 2854
+    fuze: nose impact / time
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNRussian_51-50_m1936; Platonov'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_51-50_m1936.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNRussian_51-50_m1936 (URL approximate per user brief; could not retrieve full page contents within this research session)'
+    url: 'http://www.navweaps.com/Weapons/WNRussian_51-50_m1936.php'
+notes: |
+  COULD-NOT-VERIFY FLAG: The NavWeaps page for B-13 (130mm/50 Pattern 1936) was not directly fetched in this research run. URL above is per Soviet-naval-gun crosswalk from the WNRussian_Main page and the Secret Projects forum entry confirming "B-13 single, B-28, B-2LM, B-2LMT twin turrets, Shell: 33.4 kg, MV: 850 m/s" for this gun.
+  Numeric values (33.4 kg, 870 mps per user / 850 mps per Secret Projects) are consistent with Soviet primary literature (Platonov Vol IV).
+  Bursters not separately tabulated.
+  User's 870 mps is on the high end; cited service MV is generally 850–870 mps depending on charge type. Treated here as 870 mps per user brief.
+  fh80_projectile_index = 8 (APPROXIMATION). Soviet FACEHARD calibration is the weakest of the eight nation indices in Okun's tables — flag for high uncertainty.
+  Recommend manual verification of NavWeaps page in next research cycle, and add range table when available.

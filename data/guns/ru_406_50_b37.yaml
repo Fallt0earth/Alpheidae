@@ -1,0 +1,68 @@
+id: RU_406_50_b37
+nation: RU
+name: '406 mm/50 B-37 Pattern 1937'
+caliber_mm: 406.4
+caliber_in: 16.0
+barrel_calibers: 50
+year_introduced: 1941  # as land artillery; never went to sea
+ships: ['Sovetsky Soyuz (Pr. 23, planned, never built)']
+shells:
+  - id: RU_APC_B37
+    type: APC
+    weight_lb: 2443
+    weight_kg: 1108
+    body_weight_lb: ~
+    burster_lb: 56.7
+    burster_type: TNT  # not specified; Soviet practice was TNT-based
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2723  # 830 mps as designed
+    avg_gun_mv_fps: 2700
+    fuze: 'Soviet base fuze (designation not published in English sources)'
+    fuze_delay_s: 0.035
+    fh80_nation_index: 8
+    fh80_projectile_index: 1  # Soviet entries in FH80 are sparse; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — Russia/USSR 406 mm/50 Pattern 1937, Ammunition'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php'
+      - source: 'Shirokorad, Encyclopedia of Russian Artillery (per NavWeaps citation)'
+        url: ''
+  - id: RU_SAPBC_B37
+    type: SAP
+    weight_lb: 2443
+    weight_kg: 1108
+    body_weight_lb: ~
+    burster_lb: 194
+    burster_type: TNT
+    length_in: ~
+    crh_external: ~
+    crh_form: ''
+    cap_type: soft
+    windscreen: true
+    new_gun_mv_fps: 2723
+    avg_gun_mv_fps: 2700
+    fuze: 'Soviet base fuze'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 8
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — Russia/USSR 406 mm/50 Pattern 1937'
+        url: 'http://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — Russia/USSR 406 mm/50 (16") Pattern 1937'
+    url: 'http://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php'
+  - source: 'Platonov, Sovetskie Boevye Korabli 1941-45 Vol IV: Vooruzhnie'
+    url: ''
+notes: |
+  CANCELLED / NEVER WENT TO SEA. 12 guns started 1939-40; only ONE proof-fired
+  before construction halted. That gun fired in Leningrad's defense and remains
+  at Rzhev Artillery Range. NavWeaps notes Russian sources recommended raising
+  MV to 2,854 fps (870 mps) post-trials — but NavWeaps disputes (would shorten
+  barrel life dramatically). Use 830 mps as central, bracket (820, 830, 870).
+  Penetration estimate: 406 mm @ 13,600 m, 25° (official Russian figure, single
+  data point). Italian design influence (Ansaldo 381/50 lineage). FH80 indices
+  approximate — Soviet entries in FH80 are sparse.

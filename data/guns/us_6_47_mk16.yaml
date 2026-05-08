@@ -1,0 +1,88 @@
+id: US_6_47_mk16
+nation: US
+name: '6"/47 (15.2 cm) Mark 16 / Mark 16DP'
+caliber_mm: 152.4
+caliber_in: 6.0
+barrel_calibers: 47
+year_introduced: 1937
+ships: ['Brooklyn (CL-40)', 'St. Louis (CL-49)', 'Cleveland (CL-55)', 'Fargo (CL-106)', 'Worcester (CL-144) [DP variant]']
+shells:
+  - id: US_AP_Mk35_6in
+    type: AP
+    weight_lb: 130
+    weight_kg: 59.0
+    body_weight_lb: 96
+    burster_lb: 1.95
+    burster_type: ExplosiveD
+    length_in: 27
+    crh_external: ~
+    crh_form: 'super-heavy design'
+    cap_type: hard
+    windscreen: true
+    new_gun_mv_fps: 2500
+    avg_gun_mv_fps: 2450
+    fuze: 'BuOrd base fuze'
+    fuze_delay_s: 0.033
+    fh80_nation_index: 1
+    fh80_projectile_index: 1  # 6" smaller than FH80 calibration; APPROXIMATION
+    _sources:
+      - source: 'NavWeaps — USA 6"/47 Mk 16 (per BuOrd OP 1188 p.17)'
+        url: 'http://www.navweaps.com/Weapons/WNUS_6-47_mk16.php'
+  - id: US_HC_Mk34_6in
+    type: HC
+    weight_lb: 105
+    weight_kg: 47.6
+    body_weight_lb: ~
+    burster_lb: 13.22
+    burster_type: ExplosiveD
+    length_in: 27
+    crh_external: ~
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2665
+    avg_gun_mv_fps: 2600
+    fuze: 'PD/MT/VT (Mk 28 base contact + nose fuze)'
+    fuze_delay_s: 0.0
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 6"/47 Mk 16'
+        url: 'http://www.navweaps.com/Weapons/WNUS_6-47_mk16.php'
+  - id: US_Common_Mk28_6in
+    type: Common
+    weight_lb: 105
+    weight_kg: 47.6
+    body_weight_lb: ~
+    burster_lb: 5.72
+    burster_type: ExplosiveD
+    length_in: 27
+    crh_external: ~
+    crh_form: ''
+    cap_type: none
+    windscreen: true
+    new_gun_mv_fps: 2800
+    avg_gun_mv_fps: 2750
+    fuze: 'base fuze'
+    fuze_delay_s: 0.025
+    fh80_nation_index: 1
+    fh80_projectile_index: 1
+    _sources:
+      - source: 'NavWeaps — USA 6"/47 Mk 16 (BuOrd OP 1188 p.18)'
+        url: 'http://www.navweaps.com/Weapons/WNUS_6-47_mk16.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps — USA 6"/47 (15.2 cm) Mark 16'
+    url: 'http://www.navweaps.com/Weapons/WNUS_6-47_mk16.php'
+  - source: 'BuOrd OP 1188 (1944) Abridged Range Tables; BuOrd OP 1664 (1947)'
+    url: ''
+  - source: 'Friedman, US Cruisers: An Illustrated Design History'
+    url: ''
+notes: |
+  Note: Original user task lists the 6"/47 Mk 16 under P2 (capital ship) but
+  this is a light-cruiser gun; Worcester Mk 16DP was the dual-purpose variant.
+  AP Mk 35 ("super-heavy", 130 lb) — almost double the penetration of the
+  older 6"/53. Three shell types: AP Mk 35 (2,500 fps), HC Mk 34 (2,665 fps),
+  and the older Common Mk 28 (2,800 fps, used in Brooklyn/St. Louis pre-1942
+  before Mk 35/34 were issued). FH80 projectile_index is APPROXIMATION
+  (Okun's table is sparse below 8"). Body weight 0.74×WT estimate for AP.

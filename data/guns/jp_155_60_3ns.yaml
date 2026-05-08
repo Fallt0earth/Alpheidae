@@ -1,0 +1,58 @@
+id: JP_155_60_3ns
+nation: JP
+name: '15.5 cm/60 (6.1") 3rd Year Type'
+caliber_mm: 155.0
+caliber_in: 6.1
+barrel_calibers: 60
+year_introduced: 1935
+ships:
+  - Mogami class (as completed 1935–1939, before reconstruction)
+  - Tone class (planned, replaced by 20cm pre-completion)
+  - Yamato class secondary — Yamato, Musashi (4 triple turrets initially, 2 amidships removed 1944)
+  - Ōyodo (light cruiser)
+  - coastal defense (single mounts)
+shells:
+  - id: JP_AP_Type91_155mm
+    type: AP   # NavWeaps notes these were NOT true APC: "lacked a cap, having only a cap head and windshield"
+    weight_lb: 123.2
+    weight_kg: 55.87
+    body_weight_lb: ~
+    burster_lb: 2.5
+    burster_type: Type91   # IJN dyed-explosive variant of TNT/Trinitroanisol
+    length_in: 26.7
+    crh_external: 6
+    crh_form: '6/∞ crh, boat tail, two copper driving bands'
+    cap_type: soft    # NavWeaps explicit: "cap head and windshield" — soft cap, not full APC hard cap
+    windscreen: true
+    new_gun_mv_fps: 3018
+    avg_gun_mv_fps: 2960
+    fuze: Type 13 No. 4 (typical IJN base fuze)
+    fuze_delay_s: 0.040
+    fh80_nation_index: 6
+    fh80_projectile_index: 6  # APPROXIMATION — nearest JP Type 91 entry; flag soft-cap distinction in simulator
+    _sources:
+      - source: 'NavWeaps "Japan 15.5 cm/60 (6.1\") 3rd Year Type"; USNTMJ report O-19; USNTMJ O-47(N)-1; Lacroix & Wells, "Japanese Cruisers of the Pacific War"'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
+  - id: JP_Common_Type0_155mm
+    type: Common
+    weight_lb: 123.2
+    weight_kg: 55.87
+    burster_lb: 6.8
+    burster_type: TNT  # IJN Common Type 0 used Trinitroanisol/TNT mix
+    length_in: 25.6
+    new_gun_mv_fps: 3018
+    fuze: nose impact / time fuze (AA mode)
+    fh80_nation_index: ~
+    fh80_projectile_index: ~
+    _sources:
+      - source: 'NavWeaps WNJAP_61-60_3ns; USNTMJ O-19'
+        url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
+range_table_ids: []
+_sources:
+  - source: 'NavWeaps page WNJAP_61-60_3ns (last updated 2025-09-04)'
+    url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
+notes: |
+  Excellent anti-ship gun. NavWeaps armor penetration (Lacroix & Wells, NVNC plate): 108 mm side @ 16,400 yd / 60° impact obliquity; 100 mm @ 21,870 yd. NVNC ≈ homogeneous nickel-vanadium plate.
+  CRITICAL: NavWeaps explicitly notes "These 15.5 cm (6.1\") Type 91 shells were NOT true 'APC' projectiles as they lacked a cap, having only a cap head and windshield." A true-APC variant (Type 91 Mod 1) existed only for armor-penetration testing and was never issued. Tag cap_type as "soft" in the simulator to reflect this.
+  AP Type 91 production stopped ~1935; large stocks remained. Yamato's 24–26 Oct 1944 expenditure log shows 127 AP + 383 Common Type 0 fired — confirms AP was carried on capital ships despite some sources stating otherwise.
+  fh80_projectile_index = 6 (APPROXIMATION, nearest JP entry). The lack of a hard cap means FACEHARD penetration estimates may overestimate against face-hardened plate at oblique impact — flag for downstream uncertainty bracketing.
