@@ -1,0 +1,27 @@
+id: KCAA_1892
+nation: DE
+name: "Krupp Cemented (KC a/A) 1892-1894"
+type: face_hardened
+years: [1892, 1894]
+bhn_face: 580
+bhn_back: 210
+chill_depth_pct: 0.32
+blt: 0.68
+pct_elongation: 0.14
+pqf_facehard:
+  is_sourced: true
+  value: 0.632
+  uncertainty_low: 0.55
+  uncertainty_high: 0.71
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCAA1892' (Q=0.632)"
+fh80_armor_index: 5
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:597-598 (KCAA1892 branch)"
+notes: |
+  Original Krupp Cemented armor (KC a/A, "old type"), nickel-only steel,
+  pre-1894 limited-production batch. Used on a small number of pre-dread-
+  noughts before the improved Ni-Cr "Quality 420" alloy variant
+  (KCAA1894, idx 6) supplanted it. KC a/A pre-dates the 1906 dreadnought-
+  scale improvements (idx 7) and the 1911 BADEN-class thin-plate variant
+  (idx 8).

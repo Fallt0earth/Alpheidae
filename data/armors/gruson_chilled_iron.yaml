@@ -1,0 +1,27 @@
+id: Gruson_chilled_iron
+nation: DE
+name: "Gruson chilled cast iron (1868-1890)"
+type: face_hardened
+years: [1868, 1890]
+bhn_face: 600
+bhn_back: 250
+chill_depth_pct: 0.50
+blt: 0.50
+pct_elongation: 0.05
+pqf_facehard:
+  is_sourced: true
+  value: 0.617
+  uncertainty_low: 0.50
+  uncertainty_high: 0.70
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'GRUSON' (Q=0.617, CARTWL=1, FACECALC-driven UB)"
+fh80_armor_index: 1
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:580-583 (GRUSON branch)"
+notes: |
+  Gruson chilled-cast-iron armor (Buckau works, 1868-1890). Used on land
+  fortification dome turrets and a few pre-dreadnought monitors. Extremely
+  brittle (CARTWL=1: huge plug ejection on impact). UB is computed by SUB
+  FACECALC at runtime — varies linearly from 45% at TA≤15.75" to 67% at
+  TA≥33.07" (the thickest known Gruson plate ever made, 84 cm). Largely
+  obsolete by 1890 once Harvey-process armor took over.

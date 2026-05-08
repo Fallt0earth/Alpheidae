@@ -1,0 +1,26 @@
+id: KCAA_1894
+nation: DE
+name: "Krupp Cemented (KC a/A) 1894-1905, Ni-Cr alloy"
+type: face_hardened
+years: [1894, 1905]
+bhn_face: 600
+bhn_back: 220
+chill_depth_pct: 0.33
+blt: 0.67
+pct_elongation: 0.16
+pqf_facehard:
+  is_sourced: true
+  value: 0.712
+  uncertainty_low: 0.62
+  uncertainty_high: 0.80
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCAA1894' (Q=0.712)"
+fh80_armor_index: 6
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:600-601 (KCAA1894 branch)"
+notes: |
+  Krupp's Ni-Cr "Quality 420" alloy steel KC a/A. Standardized 1894;
+  produced through ~1905 across most pre-dreadnought programs. Significant
+  quality jump over KCAA1892 (idx 5) due to chromium addition stabilizing
+  the cemented face. Replaced by the dreadnought-era KC a/A variant
+  (idx 7, 1906-1910) for OSTFRIESLAND-class plates.

@@ -1,0 +1,29 @@
+id: AVE_1930
+nation: ZZ
+name: "Average post-1930 KC (international, French KC etc.)"
+type: face_hardened
+years: [1930, 1945]
+bhn_face: 625
+bhn_back: 225
+chill_depth_pct: 0.40
+blt: 0.60
+pct_elongation: 0.20
+pqf_facehard:
+  is_sourced: true
+  value: 1.0
+  uncertainty_low: 0.90
+  uncertainty_high: 1.05
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'AVE1930' (Q=1.0, AVE1930 promotion: SOFTSHAT=1, THKTHN=1)"
+fh80_armor_index: 25
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:625-626 (AVE1930 branch)"
+notes: |
+  Generic averaged KC quality for post-1930 production from nations not
+  specifically represented (most notably French KC for Dunkerque/Strasbourg
+  /Richelieu). The "AVE1930 promotion" sets SOFTSHAT=1 and THKTHN=1, so
+  this armor behaves like a high-quality post-1930 cemented armor for
+  shatter rules. Default Q=1.0 (best WWII-era quality) reflects modern
+  metallurgy; use specific national entries (BR_CA_post1930 idx 14,
+  KCNA_2 idx 10, US_ClassA_WWII idx 20) when applicable.
+  Nation `ZZ` denotes a multi-nation average.

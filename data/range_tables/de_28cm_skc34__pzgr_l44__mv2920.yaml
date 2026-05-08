@@ -1,0 +1,16 @@
+id: de_28cm_skc34__pzgr_l44__mv2920
+gun_id: DE_28cm_SK_C34
+shell_id: DE_283mm_skc34_L44_apc
+mv_fps: 2920.0
+drag_curve: "Krupp implied (RPC32-class, same family as 38 cm SK C/34)"
+atmosphere: unknown
+_sources:
+  - source: "navweaps.com/Weapons/WNGER_11-545_skc34.php (NavWeaps short-form, 9 rows)"
+    url: "http://www.navweaps.com/Weapons/WNGER_11-545_skc34.php"
+  - source: "Krupp pre-war range tables (Meppen) — primary, NOT retrieved"
+notes: |
+  Provenance: navweaps_short_form (SHORT_FORM_9_ROWS).
+  MV 2,920 fps = 890 m/s, Krupp Meppen pre-war tabulation. Striking velocity
+  at 35-40 km re-rises after maximum ordinate, consistent with the curve
+  pattern of the larger 38 cm SK C/34. Projectile is the 330-kg Pzgr. L/4,4
+  APC. The 44,760-yd row is max-elevation only (no V_strike) and is omitted.

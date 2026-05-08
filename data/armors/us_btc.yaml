@@ -1,0 +1,29 @@
+id: US_BTC
+nation: US
+name: "U.S. Bethlehem Thin Chill Class A (1921-1925)"
+type: face_hardened
+years: [1921, 1925]
+bhn_face: 620
+bhn_back: 215
+chill_depth_pct: 0.15
+blt: 0.85
+pct_elongation: 0.18
+pqf_facehard:
+  is_sourced: true
+  value: 0.889
+  uncertainty_low: 0.78
+  uncertainty_high: 0.95
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'BTC' (Q=0.889, QDAM=0.85, UB=85, THNCHL=1)"
+fh80_armor_index: 18
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:617-619 (BTC branch)"
+  - source: "Reference Doc §3.2 (US Bethlehem Thin Chill Class A, post-WWI)"
+notes: |
+  Bethlehem Thin Chill Class A armor (1921-1925, also made by Midvale).
+  Opposite extreme to MNC (idx 17): UB=85, very thin face / thick back
+  layer. THNCHL=1 sets the "very thin face chill" rule in FH80 — face
+  too thin to make a proper plug, so the back layer dominates resistance.
+  Lower QDAM=0.85 vs Q=0.889 reflects the limited damage-causing ability
+  of the thin chill. Used on a small number of postwar plate orders
+  before standard Class A specs took over.

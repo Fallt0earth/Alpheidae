@@ -1,0 +1,27 @@
+id: AVE_1911
+nation: ZZ
+name: "Average 1911-1921 KC (international)"
+type: face_hardened
+years: [1911, 1921]
+bhn_face: 605
+bhn_back: 220
+chill_depth_pct: 0.33
+blt: 0.67
+pct_elongation: 0.16
+pqf_facehard:
+  is_sourced: true
+  value: 0.85
+  uncertainty_low: 0.74
+  uncertainty_high: 0.92
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'AVE1911' (Q=0.85)"
+fh80_armor_index: 23
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:623 (AVE1911 branch)"
+notes: |
+  Generic averaged KC quality for 1911-1921 (WWI-era international KC).
+  Use as a fallback when the specific manufacturer is unknown. The
+  British WWI-era KC at this period (BR_WWI_KC, idx 12) is documented
+  separately with its own SOFTSHAT=2 rule; this entry is for non-British
+  WWI KC plates not otherwise specified.
+  Nation `ZZ` denotes a multi-nation average.

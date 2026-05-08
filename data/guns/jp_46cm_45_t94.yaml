@@ -25,6 +25,8 @@ shells:
     _sources:
       - source: "navweaps.com/Weapons/WNJAP_18-45_t94.php"
         url: "http://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+range_table_ids:
+  - jp_46cm_45_t94__type91_apc__mv2559
 _sources:
   - source: "Reference Doc §4.4; USNTMJ Report O-19"
 notes: |

@@ -1,0 +1,30 @@
+id: US_MNC
+nation: US
+name: "U.S. Midvale Non-Cemented Class A (1907-1912)"
+type: face_hardened
+years: [1907, 1922]
+bhn_face: 575
+bhn_back: 210
+chill_depth_pct: 0.85
+blt: 0.15
+pct_elongation: 0.12
+pqf_facehard:
+  is_sourced: true
+  value: 0.881
+  uncertainty_low: 0.78
+  uncertainty_high: 0.95
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'MNC' (Q=0.881, UB=18, CARTWL=1, SOFTSHAT=1)"
+fh80_armor_index: 17
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:613-615 (MNC branch)"
+  - source: "Reference Doc §3.2 (US Midvale Non-Cemented Class A, pre-WWI)"
+notes: |
+  Midvale Non-Cemented Class A armor (1907-1912 production, plus one
+  cemented Lot in 1922). Distinguished by extreme face thickness (UB=18,
+  i.e. only 18% back layer — most of the plate is hardened). CARTWL=1
+  (cartwheel/back-spall on impact) plus SOFTSHAT=1 (shatters soft-capped
+  projectiles even at low OB). High vs uncapped projectiles, but the
+  extreme face fraction makes it brittle and poorly-scaling at thick
+  plates. Replaced by cemented Class A after 1912 Supreme Court
+  invalidation of Krupp's KC patents.

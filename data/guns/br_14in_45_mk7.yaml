@@ -26,6 +26,8 @@ shells:
         url: "http://navweaps.com/Weapons/WNBR_14-45_mk7.php"
       - source: "Imperial War Museum object 30024660 (1590-lb shell, 40-lb burster, 2475 fps)"
         url: "https://www.iwm.org.uk/collections/item/object/30024660"
+range_table_ids:
+  - br_14in_45_mk7__apc_mkviib__mv2400
 _sources:
   - source: "Reference Doc §4.2"
 notes: |

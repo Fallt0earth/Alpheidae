@@ -34,6 +34,8 @@ shells:
     fh80_projectile_index: 9
     _sources:
       - source: "navweaps.com/Weapons/WNBR_15-42_mk1.php"
+range_table_ids:
+  - br_15in_42_mk1__apc_mkxviib_6crh__mv2458
 _sources:
   - source: "Reference Doc §4.2"
 notes: |

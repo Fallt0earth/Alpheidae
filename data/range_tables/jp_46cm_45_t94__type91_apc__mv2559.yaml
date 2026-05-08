@@ -1,0 +1,19 @@
+id: jp_46cm_45_t94__type91_apc__mv2559
+gun_id: JP_46cm_45_Type94
+shell_id: JP_46cm_type91_apc
+mv_fps: 2559.0
+drag_curve: "Drag Type 7 (US KD7) per Jurens (forum analysis, not primary)"
+atmosphere: unknown
+_sources:
+  - source: "navweaps.com/Weapons/WNJAP_18-45_t94.php (NavWeaps short-form, 4 rows)"
+    url: "http://www.navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  - source: "USNTMJ O-19 + O-45(N) — primary, NOT retrieved"
+  - source: "Lundgren & Worth navweaps Penetration_Japan.php — implied range/V_strike"
+notes: |
+  Provenance: navweaps_short_form (SHORT_FORM_4_ROWS_VERY_SPARSE).
+  Underlying primary source is Kamegakubi proving-ground tables (not retrieved).
+  MV 2,559 fps = 780 m/s. Type 91 APC weight 3,219 lb (Type 1 = 3,215 lb).
+  Time-of-flight to 18,410 yd (16,830 m) = 26.05 s is from O-45(N) firing-cycle
+  table — that row carries an elev/tof but no V_strike, so it's omitted here.
+  Lundgren/Worth penetration table extends to 44 kyd implying a much denser
+  underlying table; not in this short-form transcription.

@@ -1,0 +1,30 @@
+id: Harvey_MS
+nation: US
+name: "Harvey-cemented mild-steel armor"
+type: face_hardened
+years: [1893, 1900]
+bhn_face: 470
+bhn_back: 140
+chill_depth_pct: 0.25
+blt: 0.75
+pct_elongation: 0.16
+pqf_facehard:
+  is_sourced: true
+  value: 0.702
+  uncertainty_low: 0.55
+  uncertainty_high: 0.80
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'HARVEY' (Q=0.702, FACECALC-driven UB, harvey_q_modifier thickness scaling)"
+fh80_armor_index: 3
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:585-590 (HARVEY MS branch)"
+  - source: "Reference Doc §3.2 (Harvey transitional pre-Krupp face-hardened armor)"
+notes: |
+  Original Harvey process (carbon-cemented mild-steel face on mild-steel
+  back, ~1893). FH80 base Q=0.702 is the un-thickness-scaled value;
+  harvey_q_modifier (FH80SBM1.BAS:575-577) applies a thickness-dependent
+  multiplier so effective Q falls below the base for thicker plates and
+  above for thin plates. UB is computed by SUB FACECALC at runtime
+  (variable, not fixed). Used on US/RN pre-dreadnoughts and some early
+  Russian battleships. By ~1898 the nickel-steel-backed variant
+  (Harvey-NIS, idx 4) had largely supplanted MS.

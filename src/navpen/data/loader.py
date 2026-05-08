@@ -123,7 +123,7 @@ def _load_range_table_csv(csv_path: Path) -> list[RangeTableRow]:
             try:
                 row = RangeTableRow(
                     range_yd=float(cleaned["range_yd"]),
-                    elev_deg=float(cleaned["elev_deg"]),
+                    elev_deg=float(cleaned["elev_deg"]) if cleaned.get("elev_deg") else None,
                     aof_deg=float(cleaned["aof_deg"]),
                     tof_s=float(cleaned["tof_s"]) if cleaned.get("tof_s") else None,
                     vstrike_fps=float(cleaned["vstrike_fps"]),

@@ -214,7 +214,9 @@ class RangeTableRow(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     range_yd: Annotated[float, Field(ge=0)]
-    elev_deg: float
+    elev_deg: float | None = None  # gun-elevation; optional since L/W penetration
+                                   # tables omit it (only AoF + V_strike are
+                                   # primary in those derivations).
     aof_deg: float  # angle of fall, from horizontal
     tof_s: float | None = None
     vstrike_fps: Annotated[float, Field(gt=0)]

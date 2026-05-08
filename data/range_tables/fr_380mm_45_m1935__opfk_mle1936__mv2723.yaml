@@ -1,0 +1,19 @@
+id: fr_380mm_45_m1935__opfk_mle1936__mv2723
+gun_id: FR_380mm_45_M1935
+shell_id: FR_380mm_m1935_opfk_m1936_apc
+mv_fps: 2723.0
+drag_curve: "French M1936 implied (likely close to Type 1 KD)"
+atmosphere: unknown
+_sources:
+  - source: "navweaps.com/Weapons/WNFR_15-45_m1935.php (NavWeaps short-form, 7 rows)"
+    url: "http://www.navweaps.com/Weapons/WNFR_15-45_m1935.php"
+  - source: "navweaps.com/index_nathan/Penetration_France.php"
+  - source: "Jordan & Dumas, French Battleships 1922-1956, pp.102, 218 (mass discrepancy)"
+notes: |
+  Provenance: navweaps_short_form (SHORT_FORM_7_ROWS).
+  MV 2,723 fps = 830 m/s, original SD21 full charge. Original charge induced
+  bore prematures at Dakar; muzzle velocity reduced to 2,575 fps from April
+  1942. US-supplied SPD charges post-NY-refit gave 2,625 fps. Lundgren/Worth
+  penetration tables are computed at MV 2,723 fps (full curve) and MV 2,575
+  fps (US-shell variant). Projectile is the OPfK Mle 1936 APC, 884 kg
+  (1,949 lb) per Jordan & Dumas p.102; p.218 of same source gives 890 kg.

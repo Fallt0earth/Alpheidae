@@ -1,0 +1,28 @@
+id: Harvey_NIS
+nation: US
+name: "Harvey-cemented nickel-iron-steel armor"
+type: face_hardened
+years: [1895, 1905]
+bhn_face: 500
+bhn_back: 170
+chill_depth_pct: 0.27
+blt: 0.73
+pct_elongation: 0.17
+pqf_facehard:
+  is_sourced: true
+  value: 0.724
+  uncertainty_low: 0.60
+  uncertainty_high: 0.82
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'HARVEY NIS' (Q=0.724, FACECALC-driven UB, harvey_q_modifier thickness scaling)"
+fh80_armor_index: 4
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:592-596 (HARVEY NIS branch)"
+  - source: "Reference Doc §3.2 (Harvey-NIS transitional armor, late 1890s)"
+notes: |
+  Harvey process applied to a nickel-iron-steel back, modestly tougher
+  than MS-backed Harvey (idx 3). FH80 base Q=0.724; harvey_q_modifier
+  (FH80SBM1.BAS:575-577) applies thickness scaping so effective Q rises
+  above the base for thin plates and falls for thick ones. UB is computed
+  by SUB FACECALC. Saw use on late-1890s US, RN, and IJN ships before
+  KCAA1892 / KCAA1894 superseded it for primary belt armor by ~1900.

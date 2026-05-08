@@ -1,0 +1,28 @@
+id: Compound_steel_iron
+nation: GB
+name: "Compound (hardened-steel-faced wrought iron)"
+type: face_hardened
+years: [1880, 1895]
+bhn_face: 450
+bhn_back: 180
+chill_depth_pct: 0.30
+blt: 0.70
+pct_elongation: 0.10
+pqf_facehard:
+  is_sourced: true
+  value: 0.575
+  uncertainty_low: 0.45
+  uncertainty_high: 0.65
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'COMPOUND' (Q=0.575, QDAM=0.45, UB=70, CMPND=1)"
+fh80_armor_index: 2
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:585-587 (COMPOUND branch)"
+notes: |
+  Compound armor: a hard steel face plate cemented onto a wrought-iron back
+  via Wilson, Cammell, or Brown processes (1880s). UB=70 (back-heavy by
+  design — face cracks but holds shape due to wrought-iron substrate).
+  CMPND=1 sets the special "compound armor never shatters steel projectiles"
+  rule in FH80 (face-plate breaks instead). QDAM=0.45 << Q=0.575: compound
+  is much weaker at damaging projectiles than its penetration resistance
+  would suggest. Superseded by Harvey ~1893 and KC ~1894.

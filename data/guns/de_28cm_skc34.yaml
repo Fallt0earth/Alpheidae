@@ -21,6 +21,8 @@ shells:
     _sources:
       - source: "navweaps.com/Weapons/WNGER_11-545_skc34.php"
         url: "http://navweaps.com/Weapons/WNGER_11-545_skc34.php"
+range_table_ids:
+  - de_28cm_skc34__pzgr_l44__mv2920
 _sources:
   - source: "Reference Doc §4.3"
 notes: |

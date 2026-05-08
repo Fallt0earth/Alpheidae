@@ -1,0 +1,18 @@
+id: de_38cm_skc34__pzgr_l44__mv2690
+gun_id: DE_38cm_SK_C34
+shell_id: DE_380mm_skc34_L44_apc
+mv_fps: 2690.0
+drag_curve: "Krupp implied (RPC32-class) — primary G.Kdos. 100 not retrieved"
+atmosphere: unknown
+_sources:
+  - source: "navweaps.com/Weapons/WNGER_15-52_skc34.php (NavWeaps short-form, 7 rows)"
+    url: "http://www.navweaps.com/Weapons/WNGER_15-52_skc34.php"
+  - source: "kbismarck.com/38cm.html (mirror, with km rows)"
+  - source: "Garzke & Dulin, Battleships: Axis & Neutral, p.502 (cross-check)"
+notes: |
+  Provenance: navweaps_short_form (SHORT_FORM_7_ROWS).
+  Underlying primary G.Kdos. 100 / "Awa A IA100/40 g.Kdos Unterlagen…Heft h"
+  (Bismarck/Tirpitz) was not retrieved in the v1.3 research session — these 7
+  rows are NavWeaps' own transcription of the Krupp Meppen tabulation. Striking
+  velocity at 35,000 m re-rises after maximum ordinate (re-entry into denser
+  air). MV is 820 m/s = 2690 fps; projectile is the 800-kg Pzgr. L/4,4 APC.

@@ -1,0 +1,28 @@
+id: AVE_1898
+nation: ZZ
+name: "Average pre-1911 KC (US/UK including CKC and BNC)"
+type: face_hardened
+years: [1898, 1910]
+bhn_face: 590
+bhn_back: 215
+chill_depth_pct: 0.32
+blt: 0.68
+pct_elongation: 0.14
+pqf_facehard:
+  is_sourced: true
+  value: 0.787
+  uncertainty_low: 0.65
+  uncertainty_high: 0.88
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'AVE1898' (Q=0.787, CARTWL=2)"
+fh80_armor_index: 22
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:621 (AVE1898 branch)"
+notes: |
+  Generic "averaged" KC quality for armor introduced before 1911,
+  including U.S. Carnegie-Krupp Cemented (CKC, 1898+) and Bethlehem Non-
+  Cemented (BNC, 1906-1912), which Okun groups here when more-specific
+  PQF data is unavailable. CARTWL=2 (cartwheel only at high OB) reflects
+  the older brittle face-layer designs. Use this entry as a fallback
+  when the specific manufacturer is unknown for a pre-1911 armor.
+  Nation `ZZ` denotes a multi-nation average.

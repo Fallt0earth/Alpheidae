@@ -1,0 +1,17 @@
+id: br_14in_45_mk7__apc_mkviib__mv2400
+gun_id: BR_14in_45_MkVII
+shell_id: BR_14in_apc_mk7b
+mv_fps: 2400.0
+drag_curve: "BR 980 KGV-14 KD (primary BR 980 (Y) not retrieved)"
+atmosphere: admiralty_70F
+_sources:
+  - source: "navweaps.com/Weapons/WNBR_14-45_mk7.php — Data from B.R. 980 (Y), 8 rows"
+    url: "http://www.navweaps.com/Weapons/WNBR_14-45_mk7.php"
+  - source: "B.R. 980 (Y) — primary, NOT retrieved this session"
+  - source: "ADM 234/509 (Tovey post-action; range data context only)"
+notes: |
+  Provenance: navweaps_short_form (SHORT_FORM_8_ROWS).
+  MV 2,400 fps is BR 980 (Y) "average gun"; new-gun MV is 2,475 fps for which
+  the maximum range increases to 38,560 yd at 40°. Forum sources (Sven Brummack)
+  report a primary BR 980 (Y) tabulation at 500-yd increments — not retrieved.
+  Treat these 8 rows as anchors and interpolate between them.

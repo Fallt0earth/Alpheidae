@@ -1,0 +1,27 @@
+id: AVE_1922
+nation: ZZ
+name: "Average 1922-1930 KC (international interwar)"
+type: face_hardened
+years: [1922, 1930]
+bhn_face: 615
+bhn_back: 220
+chill_depth_pct: 0.34
+blt: 0.66
+pct_elongation: 0.17
+pqf_facehard:
+  is_sourced: true
+  value: 0.9
+  uncertainty_low: 0.80
+  uncertainty_high: 0.96
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'AVE1922' (Q=0.9)"
+fh80_armor_index: 24
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:624 (AVE1922 branch)"
+notes: |
+  Generic averaged KC quality for 1922-1930 interwar production (e.g.
+  British KC 1922-1930 documented separately as BR_KC_1922 idx 13;
+  this entry covers other nations' interwar KC plates not specifically
+  represented). Slightly better than AVE_1911 (idx 23) reflecting general
+  metallurgical advances of the period.
+  Nation `ZZ` denotes a multi-nation average.

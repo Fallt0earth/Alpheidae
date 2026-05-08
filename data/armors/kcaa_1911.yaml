@@ -1,0 +1,27 @@
+id: KCAA_1911
+nation: DE
+name: "Krupp Cemented (KC a/A) 1911-1918, BADEN-class thin plates"
+type: face_hardened
+years: [1911, 1918]
+bhn_face: 620
+bhn_back: 230
+chill_depth_pct: 0.34
+blt: 0.66
+pct_elongation: 0.17
+pqf_facehard:
+  is_sourced: true
+  value: 0.828
+  uncertainty_low: 0.78
+  uncertainty_high: 0.88
+  _sources:
+    - source: "Okun, FACEHARD 8.0 SUB ARMORINFO 'KCAA1911' (Q=0.828, or 0.877 if TA<8.11\")"
+fh80_armor_index: 8
+_sources:
+  - source: "Okun, FACEHARD 8.0 FH80SBM1.BAS:603-606 (KCAA1911 branch)"
+notes: |
+  Improved thin-plate variant of KC a/A introduced 1911 for the BADEN-class
+  battleships. **Thickness-dependent Q**: 0.877 at TA<8.11 inches, 0.828
+  at TA≥8.11 inches. The kernel applies this via `kcaa_1911_q_for_thickness`
+  in armor_info.py; this YAML reports the >=8.11" value. Used on
+  BADEN/BAYERN belt and turret plates through WWI; the dreadnought-thickness
+  KCAA at idx 7 was unchanged.

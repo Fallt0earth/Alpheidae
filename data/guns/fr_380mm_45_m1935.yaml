@@ -21,6 +21,8 @@ shells:
     _sources:
       - source: "navweaps.com/Weapons/WNFR_15-45_m1935.php"
         url: "http://navweaps.com/Weapons/WNFR_15-45_m1935.php"
+range_table_ids:
+  - fr_380mm_45_m1935__opfk_mle1936__mv2723
 _sources:
   - source: "Reference Doc §4.6"
 notes: |
