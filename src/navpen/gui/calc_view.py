@@ -831,6 +831,12 @@ class CalcView(QWidget):
         # to a default DetailedAngleInputs with just the AoF — expert mode's
         # raw θ_v/θ_h doesn't generalize across all bearings.
         if self.detailed_radio.isChecked():
+            # Qt round-trips str-Enum subclasses as plain str via QVariant,
+            # losing .value. Normalize back to the enum here.
+            tc_raw = self.target_class_combo.currentData()
+            target_class = (
+                tc_raw if isinstance(tc_raw, TargetClass) else TargetClass(tc_raw)
+            )
             base_angles = DetailedAngleInputs(
                 angle_of_fall_deg=float(self.aof_detailed.value()) or aof,
                 belt_inclination_deg=float(self.belt_inc.value()),
@@ -840,7 +846,7 @@ class CalcView(QWidget):
                 target_angle_deg=90.0,  # placeholder; overwritten per bearing
                 yaw_deg=float(self.yaw_spin.value()),
                 hull_flare_deg=float(self.flare_spin.value()),
-                target_class=self.target_class_combo.currentData(),
+                target_class=target_class,
             )
         else:
             base_angles = DetailedAngleInputs(

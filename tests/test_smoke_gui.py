@@ -148,6 +148,39 @@ def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     assert content.count("\n") >= 360
 
 
+def test_bearing_sweep_csv_export_via_calc_tab_signal_path(
+    qapp, registry, tmp_path
+) -> None:
+    """Regression: Qt's QVariant round-trip for str-Enum subclasses
+    (TargetClass) downgrades to plain str, so naively calling .value on
+    target_class breaks the CSV export. Drive the full signal path
+    (calc tab → bearing tab → _write_csv) to make sure the boundary
+    normalization in _on_sweep_clicked + the defensive guard in
+    _write_csv both hold."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+    bv = window.bearing_view
+
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    cv.kernel_combo.setCurrentText("De Marre")
+    cv.thickness_spin.setValue(8.0)
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(1740.0)
+    cv.aof_manual.setValue(14.92)
+    # Default target_class_combo selection is 'belt' — drives the
+    # Qt round-trip we care about.
+    cv._on_sweep_clicked()
+
+    # Sweep ran — table populated
+    assert bv.table.rowCount() == 360
+    # CSV export must NOT raise on the str-Enum round-trip
+    out_path = tmp_path / "sweep_via_calc.csv"
+    bv._write_csv(out_path)
+    content = out_path.read_text(encoding="utf-8-sig")
+    assert "# Target plate class,belt" in content
+
+
 def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
     """Iowa AP Mk 8 vs WWII Class A at 30° / VS=2200 fps fires the FACEHARD
     damage chain. The damage tab should display PENTYP, EX, plug weights,

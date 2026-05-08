@@ -452,7 +452,11 @@ class BearingSweepView(QWidget):
             writer.writerow(["# Target heel (deg)", f"{ai.target_heel_deg:.3f}"])
             writer.writerow(["# Yaw (deg)", f"{ai.yaw_deg:.3f}"])
             writer.writerow(["# Hull flare (deg)", f"{ai.hull_flare_deg:.3f}"])
-            writer.writerow(["# Target plate class", ai.target_class.value])
+            # Qt's QVariant round-trip can downgrade a str-Enum subclass to
+            # plain str, so guard the .value access.
+            tc = ai.target_class
+            tc_str = tc.value if hasattr(tc, "value") else str(tc)
+            writer.writerow(["# Target plate class", tc_str])
             writer.writerow([])
             writer.writerow(_TABLE_COLUMNS)
             for row in self._last_rows:
