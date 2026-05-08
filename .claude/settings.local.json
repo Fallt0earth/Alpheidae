@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(.venv/Scripts/python.exe -m pytest tests/)"
+      "Bash(.venv/Scripts/python.exe -m pytest tests/)",
+      "Bash(gh:*)"
     ]
   }
 }

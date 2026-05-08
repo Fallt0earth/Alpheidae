@@ -1,0 +1,148 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project mission
+
+Academic-historian tool for naval armor penetration outcomes (1905–1945). Two deliverables shipped together:
+- **`NavalPenetration.exe`** — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
+- **`Okun-Preservation-Bundle.zip`** — DOSBox-Staging wrapper around Okun's original `FACEHD80.EXE` + `M79apclc.exe` so they keep running after Windows drops 16-bit support.
+
+In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are gratitude ports of his work; preserve attribution in source headers, README, and the GUI About tab.
+
+## Where to start each session
+
+1. **`Docs/v1.3-CHECKPOINT.md`** — current state, v1.3 priorities, "I cut corners here" notes that capture cut-corners that would otherwise be lost across compactions. Read this first.
+2. **`Docs/naval_penetration_data.md`** — domain reference (formulae, sign conventions, validity envelopes, controversies).
+3. **`Docs/facehard/FH80MAIN.BAS`** + `FH80SBM1.BAS` + `FH80SBM2.BAS` — Okun's actual QuickBASIC source, kept in-repo so port functions can cite BAS line ranges in docstrings (e.g., `# Port of FH80MAIN.BAS:805-879`).
+
+## Commands
+
+```bash
+# Working environment is the project's venv (Python 3.11.4)
+.venv/Scripts/python.exe -m navpen                  # launch GUI from source
+
+# Tests — must remain ≥ 253 passing, 0 xfailed (current as of v1.2)
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest tests/test_facehard_parity.py -v
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -k "mk8" -v   # one keyword
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -m regression  # gate marker
+
+# Lint
+.venv/Scripts/python.exe -m ruff check src/ tests/
+
+# Build single-file Windows exe (untested on clean VM — see build/SMOKETEST.md)
+.venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
+
+# Build preservation bundle (~250 KB without DOSBox; ~28 MB with)
+.venv/Scripts/python.exe build/preservation_bundle/make_bundle.py
+.venv/Scripts/python.exe build/preservation_bundle/make_bundle.py --copy-local-windows-dosbox
+
+# Capture FACEHARD parity fixtures via DOSBox (requires DOSBox-Staging installed)
+.venv/Scripts/python.exe tests/dosbox/capture_facehard.py
+.venv/Scripts/python.exe tests/dosbox/capture_m79apclc.py
+```
+
+DOSBox-Staging is expected at `C:\Users\dstok\AppData\Local\Programs\DOSBox Staging\dosbox.exe`. The capture scripts hardcode this path; update both if it moves.
+
+`QT_QPA_PLATFORM=offscreen` is required for GUI smoke tests on headless runs. Without it, `tests/test_smoke_gui.py` will try to open a real window.
+
+## Architecture
+
+### Layered, with physics confined to `src/navpen/calc/`
+
+```
+data/                       Hand-curated YAML/CSV (armors, guns, shells, range tables)
+src/navpen/
+  data/                     Pydantic models, YAML loader, registry, PyInstaller resource path
+  citations.py, units.py    Foundation: Citation dataclass, explicit unit conversions
+  geometry/compound_angle.py  The reducer — upstream of every kernel (highest bug density)
+  ballistics/range_table.py   Linear/cubic interpolation + sweep_range()
+  calc/                     ONLY directory containing physics
+    kernels.py              PenetrationKernel ABC, ShotInputs, shared helpers
+    de_marre.py / krupp_allpurpose.py / usn_empirical.py / m79apclc.py
+    facehard/               FACEHARD subsystem — ports FH80*.BAS subroutine-by-subroutine
+      nbl_pipeline.py       Most architecturally load-bearing file in calc layer
+      armor_info.py         Ports SUB ARMORINFO (25 armors, 1-indexed)
+      projectile_data.py    Ports SUB ALLPROJDATA (~150 projectiles × 8 nations)
+      scaling.py            Ports SUB SCALEFACTOR
+      face_calc.py          Ports SUB FACECALC (variable BLT for Gruson/Harvey/Terni)
+      thresholds.py         Ports thin/TRUTHIN threshold logic
+    obliquity/fh80_table.py M[16]/MS[18] tables + 3-point quadratic interpolation
+    uncertainty.py          ±2.5% V / ±2.5° Ob bracketing; PQF-gap range builder
+  gui/                      PySide6 — formatting only, no math
+  reports/audit.py          Plain-text/markdown audit dump
+tests/
+  fixtures/facehard/        Captured FACEHD80.EXE outputs (44 cases, JSON)
+  fixtures/m79apclc/        Captured M79APCLC.EXE outputs (12 cases, JSON)
+  dosbox/capture_*.py       Scripts that drive the DOS binaries via DOSBox to produce fixtures
+build/preservation_bundle/  make_bundle.py + DOSBox payload (gitignored under dosbox-staging/)
+```
+
+Kernel work always lands BEFORE GUI work — every commit must keep `pytest` green; the calc layer is the gate.
+
+### FACEHARD pipeline (reading order for new sessions)
+
+`compute_facehard_nbl_hbl` in [src/navpen/calc/facehard/nbl_pipeline.py](src/navpen/calc/facehard/nbl_pipeline.py) is the orchestrator. Stage order mirrors `FH80MAIN.BAS:700-925`:
+
+1. ARMORINFO + projectile lookup → Q, QDAM, UB, SOFTSHAT, etc.
+2. SCALEFACTOR (SC = AZ·D^BZ + CZ branched on UB)
+3. PPLUS bonus + PLM (proj quality with cap-loss adjustment)
+4. **US Mk 8 extreme-conditions override** (FH80MAIN.BAS:725-734) — `_apply_us_mk8_extreme_conditions`
+5. SETOBMULT (M[]/MS[] interpolation → MO, MSHAT, MSHATTHK)
+6. PROJQMODS → POLMOD, POIMOD
+7. PNL/PNLPR clamps; PNI = min(PDM, PNL)
+8. VLND, VLTRU computed via `(TEFF·MO/(PENCONST·PNL·POLMOD))^VXP`
+9. **PLIM<0.85 weak-projectile branch**: VLTRUWK = (MSHAT/MO)^VXP·VLTRU; SWAPFLG decides whether VLTRU also swaps
+10. MODIFYVDF → VHTRU, VHND (Harvey / BEND=1 / standard / weak-bodied / PLIM<0.85)
+11. PNLSHAT/PSHMAX/SHATVDF → VLSHAT, VLSHATMAX, VHSHAT, VHSHATMAX
+12. **Damage-state dispatch (FH80MAIN.BAS:994-1178 SHAT=0)** → `dispatch_shat0` returns final VLMT/VHOL by selecting from the {VLTRU, VLSHAT, VLSHATMAX, VLND} family per shatter-regime "lid" rules. OB ≤ 45 + BEND=0 gets the NBL+HBL lid; OB > 45 or BEND=1 gets HBL-only.
+
+`FacehardOutputs.vlmt_nbl_fps` / `vhol_hbl_fps` are the dispatched values. Raw `VLTRU`/`VHTRU` live in `intermediates` because that's what FH80 prints on the N1/H1 rows regardless of dispatch — parity tests compare against those.
+
+### Two parity layers
+
+`tests/test_facehard_parity.py` runs both for every captured fixture:
+
+- **Numeric parity** (`test_facehard_parity_vs_exe`) — port reproduces N1/N4/H1/H4 row values within ±1 ft/s. Compared against `intermediates["VLTRU"]` etc.
+- **Dispatch parity** (`test_facehard_dispatch_picks_same_row_as_exe`) — port's VLMT/VHOL match the velocity that carries FH80's `-!#-` or `-!-` impact marker. Verifies the dispatch picks the same row as FH80.
+
+Adding a fixture means: add a `FHCase` to `tests/dosbox/capture_facehard.py`, run the script, both parity tests automatically pick it up.
+
+## Conventions
+
+### BAS-port discipline
+- Every ported function has a docstring citing its BAS source range, e.g. `Port of FH80MAIN.BAS:805-879`. Search by line number when verifying fidelity.
+- Use byte-for-byte tables (M[16]/MS[18], armor parameters, projectile parameters). When in doubt, the BAS file in `Docs/facehard/` or `Docs/M79APCLC/` is the authoritative reference, not the navweaps page.
+- **No fabricated values**. The historian end-user verifies every number against primary sources; we'd rather refuse than guess.
+
+### Sign convention
+All angles stored **from-normal** (0° = right-angles, 90° = grazing). Conversions from "from-face" / "angle of incidence below horizontal" / national conventions happen at the `compound_angle.reduce_to_net_obliquity` boundary and are recorded in `audit_notes`. Never expose from-face or from-horizontal angles past that boundary — the kernels assume from-normal.
+
+### Citation discipline
+Every numeric YAML field traceable to a primary or rigorous secondary source carries a `_sources:` block. Pydantic alias machinery converts `_sources:` → `sources` on load (`populate_by_name=True`). Unsourced PQFs (Russian/Soviet, Austro-Hungarian, French WWI per Reference Doc §7.5) MUST set `is_sourced: false` and list `pqf_neighbors` — the kernel then returns a `BoundedResult` with `central=None` and the GUI shows a red banner.
+
+### Pydantic strict mode (`extra="forbid"`)
+Adding a YAML field requires adding it to the model — silent acceptance is off by design (defends against typo'd keys).
+
+### Ranges & angles in range tables
+CSVs store AoF in degrees from horizontal (matching navweaps convention). The compound-angle reducer converts to from-normal at use.
+
+## Cut-corner notes (don't auto-compact these away)
+
+These are documented in `Docs/v1.3-CHECKPOINT.md` and replicated here for pre-compaction durability:
+
+1. **Vector-path obliquity diverges ~1° from cosine product** on simple cases by design (Okun's formula assumes cosine-product convention; vector path is for arbitrary plate normals). Documented in `geometry/compound_angle.py` and `test_vector_path_close_to_cosine_product_on_simple_belt`.
+2. **`shtrmult_select` drops the NSSHAT condition** — dormant; activates with v1.3 SHAT=1 dispatch port.
+3. **`_apply_proj_quality` simplifies SOFTQPMAX to 1.0** — un-exercised (no APCAP=1 fixtures in our corpus).
+4. **CAPHDLOSS hardcoded to 0** — no GUI exposure.
+5. **Iowa range table is the only one with full row data** — historian gets manual V_strike / AoF override for everything else.
+6. **DOSBox capture pipeline hardcodes the DOSBox-Staging path** in `tests/dosbox/capture_*.py`.
+7. **Mk 8 override only plumbs PLM** — PDM, CRITAGL, NSDAMAGL feed the (unported) post-impact damage state machine.
+8. **VITRU is approximated as VLTRU** in dispatch — full PNI/POIMOD chain not ported. Affects only marker logic, not velocities.
+9. **SHAT detection logic NOT ported** — SHAT (impact-shatter flag) is hardcoded to 0; we miss the SHAT=1 dispatch branch (rare cap-head-only-shatter cases).
+10. **VSCRIT (Cardonald critical velocity) hardcoded to 0** — only affects British Cardonald projectiles (BR proj 17), unused in current corpus.
+
+## Test-corpus discipline
+
+253 passing, 1 skipped, 0 xfailed as of v1.2 (commit `f63a495`). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
