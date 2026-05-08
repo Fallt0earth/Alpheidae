@@ -21,10 +21,10 @@ from pathlib import Path
 
 import pytest
 
-from navpen.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
-from navpen.calc.facehard.damage import DamageInputs, compute_facehard_damage
-from navpen.calc.facehard.nbl_pipeline import FacehardInputs, compute_facehard_nbl_hbl
-from navpen.calc.facehard.projectile_data import get_projectile
+from facehard2.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
+from facehard2.calc.facehard.damage import DamageInputs, compute_facehard_damage
+from facehard2.calc.facehard.nbl_pipeline import FacehardInputs, compute_facehard_nbl_hbl
+from facehard2.calc.facehard.projectile_data import get_projectile
 
 
 def _load_facehard_fixtures() -> list[dict]:

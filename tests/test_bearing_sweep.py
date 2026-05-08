@@ -16,20 +16,20 @@ from pathlib import Path
 
 import pytest
 
-from navpen.calc.bearing_sweep import (
+from facehard2.calc.bearing_sweep import (
     BearingSweepRow,
     bearing_to_target_angle,
     sweep_full_circle,
 )
-from navpen.calc.de_marre import DeMarreKernel
-from navpen.calc.kernels import PenetrationKernel, ShotInputs
-from navpen.calc.result import (
+from facehard2.calc.de_marre import DeMarreKernel
+from facehard2.calc.kernels import PenetrationKernel, ShotInputs
+from facehard2.calc.result import (
     Applicability,
     ApplicabilityNote,
     Result,
     ResultBracket,
 )
-from navpen.geometry.compound_angle import DetailedAngleInputs
+from facehard2.geometry.compound_angle import DetailedAngleInputs
 
 
 # ---------- bearing_to_target_angle mapping ----------------------------------

@@ -25,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # v1.5 Item 9: path discovery via env var > standard install locations.
 import sys as _sys
 _sys.path.insert(0, str(REPO_ROOT / "src"))
-from navpen.data.packaging import find_dosbox_exe  # noqa: E402
+from facehard2.data.packaging import find_dosbox_exe  # noqa: E402
 
 DOSBOX_EXE = find_dosbox_exe()
 if DOSBOX_EXE is None:

@@ -6,21 +6,21 @@ import math
 
 import pytest
 
-from navpen.calc.kernels import ShotInputs
-from navpen.calc.m79apclc import M79APCLCKernel
-from navpen.calc.result import BoundedResult, Result
-from navpen.calc.uncertainty import (
+from facehard2.calc.kernels import ShotInputs
+from facehard2.calc.m79apclc import M79APCLCKernel
+from facehard2.calc.result import BoundedResult, Result
+from facehard2.calc.uncertainty import (
     compute_bounded_via_neighbors,
     compute_with_full_bracket,
 )
-from navpen.data.models import (
+from facehard2.data.models import (
     Armor,
     ArmorType,
     PqfBlock,
     PqfNeighbor,
     PqfNeighborRelationship,
 )
-from navpen.data.registry import RegistryBundle
+from facehard2.data.registry import RegistryBundle
 
 
 def test_full_bracket_widens_around_central(armor_us_sts_b_wwii, shell_us_ap_mk8) -> None:

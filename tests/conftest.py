@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from navpen.data.models import (
+from facehard2.data.models import (
     Armor,
     ArmorType,
     CapType,

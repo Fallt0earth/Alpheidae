@@ -12,8 +12,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from navpen.data.loader import load_all  # noqa: E402
-from navpen.gui.main_window import MainWindow  # noqa: E402
+from facehard2.data.loader import load_all  # noqa: E402
+from facehard2.gui.main_window import MainWindow  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -118,8 +118,8 @@ def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
 
 def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     """CSV export writes a header block + one row per bearing."""
-    from navpen.gui.bearing_view import BearingSweepRequest
-    from navpen.geometry.compound_angle import DetailedAngleInputs
+    from facehard2.gui.bearing_view import BearingSweepRequest
+    from facehard2.geometry.compound_angle import DetailedAngleInputs
 
     window = MainWindow(registry)
     bv = window.bearing_view
@@ -157,8 +157,8 @@ def test_bearing_sweep_chart_renders_input_summary_legend(
     Drives both modes (range-table lookup and manual override) since the
     summary's range row is conditional on `range_yd is not None`.
     """
-    from navpen.gui.bearing_view import BearingSweepRequest
-    from navpen.geometry.compound_angle import DetailedAngleInputs
+    from facehard2.gui.bearing_view import BearingSweepRequest
+    from facehard2.geometry.compound_angle import DetailedAngleInputs
 
     window = MainWindow(registry)
     bv = window.bearing_view
@@ -275,9 +275,9 @@ def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
     Uses monkeypatch to redirect user_data_root() to tmp_path so the test
     leaves no filesystem trace outside the pytest tmp dir.
     """
-    from navpen.data import user_data_io
-    from navpen.gui.main_window import MainWindow
-    from navpen.gui.user_data_dialogs import AddGunDialog
+    from facehard2.data import user_data_io
+    from facehard2.gui.main_window import MainWindow
+    from facehard2.gui.user_data_dialogs import AddGunDialog
 
     # Redirect user-data writes to tmp_path
     monkeypatch.setattr(user_data_io, "user_data_root", lambda: tmp_path)
@@ -306,7 +306,7 @@ def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
 
     # Persist and reload
     user_data_io.save_user_gun(gun, root=tmp_path)
-    new_registry = __import__("navpen.data.loader", fromlist=["load_all"]).load_all(
+    new_registry = __import__("facehard2.data.loader", fromlist=["load_all"]).load_all(
         Path(__file__).resolve().parents[1] / "data", user_root=tmp_path,
     )
     cv.replace_registry(new_registry)
@@ -321,7 +321,7 @@ def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
     """User feedback: don't hard-require a source. Empty source field must
     still allow Save and produce a dummy citation tagging the entry as
     user-unverified rather than silently fabricated."""
-    from navpen.gui.user_data_dialogs import AddGunDialog
+    from facehard2.gui.user_data_dialogs import AddGunDialog
 
     dialog = AddGunDialog(set(registry.guns.keys()))
     dialog.id_edit.setText("ZZ_no_source_gun")
@@ -343,7 +343,7 @@ def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
 
 def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
     """Empty source on Add Armor must produce a dummy citation, not error."""
-    from navpen.gui.user_data_dialogs import AddArmorDialog
+    from facehard2.gui.user_data_dialogs import AddArmorDialog
 
     dialog = AddArmorDialog(set(registry.armors.keys()))
     dialog.id_edit.setText("ZZ_no_source_armor")
@@ -369,7 +369,7 @@ def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
 def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
     """An armor with is_sourced=False must require pqf_neighbors and
     pass Pydantic validation."""
-    from navpen.gui.user_data_dialogs import AddArmorDialog
+    from facehard2.gui.user_data_dialogs import AddArmorDialog
 
     dialog = AddArmorDialog(set(registry.armors.keys()))
     dialog.id_edit.setText("ZZ_test_unsourced")

@@ -1,4 +1,4 @@
-"""Tests for the M79APCLC port (M79apclc.bas → src/navpen/calc/m79apclc.py).
+"""Tests for the M79APCLC port (M79apclc.bas → src/facehard2/calc/m79apclc.py).
 
 Strategy:
 1. Static-table fidelity: every value in MPLTBITE and selected values in MPTABLE
@@ -18,8 +18,8 @@ import math
 
 import pytest
 
-from navpen.calc.kernels import ShotInputs
-from navpen.calc.m79apclc import (
+from facehard2.calc.kernels import ShotInputs
+from facehard2.calc.m79apclc import (
     _MPLTBITE,
     _MPNF,
     _MPTABLE,
@@ -32,7 +32,7 @@ from navpen.calc.m79apclc import (
     _select_thickness_range,
     m79apclc_navy_ballistic_limit,
 )
-from navpen.calc.result import Applicability
+from facehard2.calc.result import Applicability
 
 
 # ----- Table fidelity -----------------------------------------------------------
@@ -388,7 +388,7 @@ def test_m79apclc_parity_vs_exe(fixture: dict) -> None:
 # ----- v1.5 Item 7: post-impact analytics (cut corner #11 closure) -----------
 
 
-from navpen.calc.m79apclc import (  # noqa: E402
+from facehard2.calc.m79apclc import (  # noqa: E402
     M79PostImpact,
     _bfpen_regime,
     _exit_and_deflection,

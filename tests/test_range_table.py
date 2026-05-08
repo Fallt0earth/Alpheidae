@@ -6,13 +6,13 @@ import math
 
 import pytest
 
-from navpen.ballistics.range_table import (
+from facehard2.ballistics.range_table import (
     BallisticLookup,
     RangeTableMiss,
     lookup,
     sweep_range,
 )
-from navpen.data.models import (
+from facehard2.data.models import (
     Atmosphere,
     RangeTable,
     RangeTableRow,

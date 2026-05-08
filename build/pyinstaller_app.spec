@@ -1,9 +1,9 @@
-# PyInstaller spec for the Naval Penetration Simulator (one-file Windows .exe).
+# PyInstaller spec for Facehard 2.0 (one-file Windows .exe).
 #
 # Usage:
 #   .venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
 #
-# Output: dist/NavalPenetration.exe (single file, no Python install required)
+# Output: dist/Facehard2.exe (single file, no Python install required)
 
 from pathlib import Path
 
@@ -12,7 +12,7 @@ PROJECT_ROOT = Path(SPECPATH).parent
 DATA_DIR = PROJECT_ROOT / "data"
 
 a = Analysis(
-    [str(PROJECT_ROOT / "src" / "navpen" / "__main__.py")],
+    [str(PROJECT_ROOT / "src" / "facehard2" / "__main__.py")],
     pathex=[str(PROJECT_ROOT / "src")],
     binaries=[],
     datas=[
@@ -37,7 +37,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="NavalPenetration",
+    name="Facehard2",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

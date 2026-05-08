@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from navpen.data.loader import DataValidationError, load_all
-from navpen.data.models import ArmorType, ShellType
+from facehard2.data.loader import DataValidationError, load_all
+from facehard2.data.models import ArmorType, ShellType
 
 
 @pytest.fixture
@@ -104,20 +104,20 @@ def test_cross_reference_gun_links_range_table(data_root) -> None:
 
 
 def test_find_dosbox_exe_env_override(tmp_path, monkeypatch) -> None:
-    """NAVPEN_DOSBOX_EXE env var must take precedence over auto-discovery."""
-    from navpen.data.packaging import find_dosbox_exe
+    """FACEHARD2_DOSBOX_EXE env var must take precedence over auto-discovery."""
+    from facehard2.data.packaging import find_dosbox_exe
 
     fake_exe = tmp_path / "fake_dosbox.exe"
     fake_exe.write_bytes(b"")
-    monkeypatch.setenv("NAVPEN_DOSBOX_EXE", str(fake_exe))
+    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(fake_exe))
     assert find_dosbox_exe() == fake_exe
 
 
 def test_find_dosbox_exe_returns_none_when_missing(tmp_path, monkeypatch) -> None:
     """Missing dosbox returns None (caller raises a friendly SystemExit)."""
-    from navpen.data.packaging import find_dosbox_exe
+    from facehard2.data.packaging import find_dosbox_exe
 
-    monkeypatch.setenv("NAVPEN_DOSBOX_EXE", str(tmp_path / "nope.exe"))
+    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(tmp_path / "nope.exe"))
     monkeypatch.setenv("DOSBOX_EXE", str(tmp_path / "nope2.exe"))
     # Stub PATH lookups + skip Windows install paths by pointing
     # LOCALAPPDATA / ProgramFiles at empty dirs
@@ -132,12 +132,12 @@ def test_find_dosbox_exe_returns_none_when_missing(tmp_path, monkeypatch) -> Non
 
 def test_user_data_root_returns_platform_path() -> None:
     """user_data_root() must return a platform-appropriate Path under
-    the navpen application directory."""
-    from navpen.data.packaging import user_data_root
+    the facehard2 application directory."""
+    from facehard2.data.packaging import user_data_root
 
     p = user_data_root()
     assert p.name == "user_data"
-    assert p.parent.name == "navpen"
+    assert p.parent.name == "facehard2"
 
 
 def test_load_all_with_no_user_data_returns_empty_user_sets(data_root) -> None:

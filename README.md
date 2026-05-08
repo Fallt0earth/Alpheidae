@@ -1,4 +1,6 @@
-# Naval Penetration Simulator
+# Facehard 2.0
+
+> The open-source successor to Nathan Okun's FACEHARD 8.0.
 
 Academic-historian tool for simulating naval armor penetration outcomes
 (1905–1945, with future expansion pre-1905). Five user-selectable
@@ -6,6 +8,13 @@ penetration kernels, compound-angle-of-impact reduction, range-table
 ballistic lookup, ±2.5% V / ±2.5° Ob epistemic uncertainty bracketing,
 and explicit refusal of single-value answers for armors with no
 documented Plate Quality Factor.
+
+The application is named after its centerpiece kernel — Okun's
+**FACEHARD** algorithm, faithfully ported from QuickBASIC and validated
+bit-for-bit against his original compiled binary. The "2.0" denotes the
+Python re-implementation; the original FACEHARD 8.0 (the latest
+QuickBASIC version) is preserved verbatim in the `Okun-Preservation-Bundle`
+that ships alongside.
 
 ## In remembrance — Nathan Okun (d. 2024)
 
@@ -53,11 +62,12 @@ systems and hardware generations.
 
 ## Two deliverables
 
-1. **`NavalPenetration.exe`** — the GUI simulator (this app).
+1. **`Facehard2.exe`** — the GUI simulator (this app).
 2. **`Okun-Preservation-Bundle.zip`** — Okun's original `FACEHD80.EXE` +
    `M79apclc.exe` + DOSBox-Staging + cross-platform launchers (Windows /
    macOS / Linux). For bit-exact reproduction of his published results
-   on modern systems.
+   on modern systems. (Bundle name unchanged — it preserves Okun's
+   binaries, which are distinct from the Facehard 2.0 application.)
 
 ## Building from source
 
@@ -67,34 +77,37 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -e .[dev]
 
 # Run from source
-.venv/Scripts/python.exe -m navpen
+.venv/Scripts/python.exe -m facehard2
+# OR (after editable install): facehard2
 
-# Run tests (179 pass, 2 xfail documented, 1 skipped)
+# Run tests (460 pass, 1 skipped, 0 xfailed as of v1.6 close)
 .venv/Scripts/python.exe -m pytest
 
 # Build single-file Windows .exe via PyInstaller
 .venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
-# Output: dist/NavalPenetration.exe
+# Output: dist/Facehard2.exe
 
 # Build the preservation bundle
 .venv/Scripts/python.exe build/preservation_bundle/make_bundle.py
 # Output: dist/Okun-Preservation-Bundle.zip
 ```
 
-## Test status (current)
+## Test status (current — v1.6 close)
+
+460 pass, 1 skipped, 0 xfailed. Headline gates:
 
 | Suite | Status |
 |---|---|
 | Compound-angle reducer | 53/53 |
 | Classical kernels (De Marre, Krupp, USN) | 14/14 |
-| M79APCLC port + ±1 ft/s parity vs M79apclc.exe | 35/35 |
-| FACEHARD spike (leaf subroutines) | 33/33 |
-| FACEHARD parity vs FACEHD80.EXE | 20/22 + 2 xfail (high-OB damage-state dispatch — documented) |
+| M79APCLC port + ±1 ft/s parity + post-impact analytics | 49/49 |
+| FACEHARD spike (leaf subroutines) | 43/43 + 1 skipped |
+| FACEHARD parity (numeric + dispatch + damage) vs FACEHD80.EXE | 162/162 across 54 fixtures |
 | Range tables | 10/10 |
 | Uncertainty bracketing & unsourced-PQF refusal | 5/5 |
-| Data loader | 6/6 |
-| GUI smoke tests | 3/3 |
-| **Total** | **179 pass, 2 xfail, 1 skipped** |
+| Data loader (53 guns, 31 armors, 8 range tables) | 14/14 |
+| GUI smoke (incl. polar wind-rose + CSV export) | 13/13 |
+| Bearing sweep engine | 25/25 |
 
 ## Source attribution
 

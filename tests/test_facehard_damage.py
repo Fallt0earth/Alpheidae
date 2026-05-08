@@ -19,11 +19,11 @@ import math
 
 import pytest
 
-from navpen.calc.facehard.armor_info import (
+from facehard2.calc.facehard.armor_info import (
     ARMOR_TABLE,
     FH80ArmorIndex,
 )
-from navpen.calc.facehard.damage import (
+from facehard2.calc.facehard.damage import (
     DEG_PER_RAD,
     DamageInputs,
     PENTYP_LABELS,
@@ -42,12 +42,12 @@ from navpen.calc.facehard.damage import (
     _shatrdam,
     compute_facehard_damage,
 )
-from navpen.calc.facehard.nbl_pipeline import detect_shat_state
-from navpen.calc.facehard.nbl_pipeline import (
+from facehard2.calc.facehard.nbl_pipeline import detect_shat_state
+from facehard2.calc.facehard.nbl_pipeline import (
     FacehardInputs,
     compute_facehard_nbl_hbl,
 )
-from navpen.calc.facehard.projectile_data import get_projectile
+from facehard2.calc.facehard.projectile_data import get_projectile
 
 
 # ---------------------------------------------------------------------------

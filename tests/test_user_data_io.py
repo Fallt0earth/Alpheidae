@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from navpen.data.loader import load_all
-from navpen.data.models import Armor, Gun
-from navpen.data.user_data_io import (
+from facehard2.data.loader import load_all
+from facehard2.data.models import Armor, Gun
+from facehard2.data.user_data_io import (
     UserDataPathError,
     delete_user_armor,
     delete_user_gun,
