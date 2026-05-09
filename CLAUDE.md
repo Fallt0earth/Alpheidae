@@ -24,7 +24,7 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 .venv/Scripts/python.exe -m facehard2               # launch GUI from source
 # OR (after editable install): facehard2
 
-# Tests — must remain ≥ 460 passing, 0 xfailed (current as of v1.6 close)
+# Tests — must remain ≥ 464 passing, 0 xfailed (current as of v1.6 close)
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest tests/test_facehard_parity.py -v
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -k "mk8" -v   # one keyword
@@ -151,4 +151,4 @@ Closures added in v1.5 not in the original numbered list: #11 (M79APCLC post-imp
 
 ## Test-corpus discipline
 
-460 passing, 1 skipped, 0 xfailed as of v1.6 close (Items 1 + 5 done — polar/wind-rose chart + 32 new guns). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
+464 passing, 1 skipped, 0 xfailed as of v1.6 close (Items 1 + 5 done; Item 7 follow-on + CAPHDLOSS GUI shipped — polar/wind-rose chart, 32 new guns, M79APCLC in Damage tab, JP Type 91 diving-shell support). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
