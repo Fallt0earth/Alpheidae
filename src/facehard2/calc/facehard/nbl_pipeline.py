@@ -92,6 +92,21 @@ class FacehardInputs:
     # mid-flight or by water entry. Only activates CAPHDLOSS when the
     # projectile carries CAPHD=2 (Japanese Type 91 family). Default False.
     caphd_removed: bool = False
+    # CURV input (FH80MAIN.BAS:226-230) — strongly curved plate (dome,
+    # cylinder, ellipse, turret face). Drives CRVFLAG (BAS:978-979):
+    # CRVFLAG=1 ⇔ CURV=1 ∧ OB>45° ∧ SHATRES<2. The curved-plate rule
+    # then propagates into the post-impact damage chain (CRVRL=1 when
+    # PENFLG=1) and into the dispatch (suppresses body damage for strong
+    # steel projs at OB>45°).
+    curved_plate: bool = False
+    # ARMORBACK chain (FH80MAIN.BAS:241-263) — backing materials behind the
+    # face-hardened plate that add to TEFF (effective penetration thickness)
+    # but do not modify projectile damage. Default zero = no backing.
+    backing_wood_in: float = 0.0
+    backing_cement_in: float = 0.0
+    backing_metal_total_in: float = 0.0
+    backing_metal_type: int = 5  # 1-5 per BACKPRINT (Q=0.6/0.7/0.8/0.9/1.0)
+    backing_num_plates: int = 1
     # Optional overrides; None = use defaults
     user_ub_override: float | None = None
     user_q_override: float | None = None
@@ -1098,9 +1113,30 @@ def compute_facehard_nbl_hbl(
     # --- 4. Effective thicknesses ---
     tp = inputs.plate_thickness_in * q                           # TP — pen effective thickness
     td = inputs.plate_thickness_in * qdam                        # TD — proj-damage effective
-    teff = tp                                                    # No backing in happy path
+    # ARMORBACK chain (FH80MAIN.BAS:241-263). Wood/cement enter as fractional
+    # thickness (BAS stores them as inches/100 and inches/25 respectively, so
+    # the addition to TEFF is `wood_in/100 + cement_in/25`). Metal backing
+    # uses the De-Marre spaced-armor formula:
+    #   QBK = 0.5 + (BTP / 10)
+    #   BKEFF = 0.5 · (NBK · (MTLBACK · QBK / NBK)^1.4)^0.714286
+    if inputs.backing_metal_total_in > 0.0:
+        btp = max(1, min(5, inputs.backing_metal_type))
+        qbk = 0.5 + btp / 10.0
+        nbk = max(1, inputs.backing_num_plates)
+        mtl = inputs.backing_metal_total_in
+        bkeff = 0.5 * (nbk * (mtl * qbk / nbk) ** 1.4) ** 0.714286
+    else:
+        bkeff = 0.0
+    teff_backing = (
+        inputs.backing_wood_in / 100.0
+        + inputs.backing_cement_in / 25.0
+        + bkeff
+    )
+    teff = tp + teff_backing
     intermediates["TP"] = tp
     intermediates["TD"] = td
+    intermediates["BKEFF"] = bkeff
+    intermediates["TEFF_BACKING"] = teff_backing
     intermediates["TEFF"] = teff
 
     # --- 5. DEN (FH80MAIN.BAS:650) ---
@@ -1354,6 +1390,23 @@ def compute_facehard_nbl_hbl(
     else:
         vscrit = 0
     intermediates["VSCRIT"] = float(vscrit)
+
+    # CRVFLAG (FH80MAIN.BAS:978-979) — curved-plate rule activation gate.
+    # CRVFLAG=1 ⇔ user said "strongly curved" AND OB > 45° AND projectile is
+    # not extremely brittle (SHATRES < 2, so neither cast iron nor brittle
+    # cast steel). The flag propagates into the damage chain (CRVRL=1 when
+    # PENFLG=1) and modifies dispatch in the OB > OBRK branch (BAS:2018-2028).
+    # This port reaches CRVRL/SHATRDAM but does NOT yet fully implement the
+    # SETMINEV dispatch alternative for curved plates — the dispatch tree
+    # stays on the cosine-law NBL/HBL pair regardless. The body-damage
+    # suppression for strong-steel projs at OB > 45° (the chief historian
+    # value of CURV) is captured via the damage chain.
+    crvflag = 1 if (
+        inputs.curved_plate
+        and inputs.obliquity_deg > 45.0
+        and proj.shatres < 2
+    ) else 0
+    intermediates["CRVFLAG"] = float(crvflag)
 
     # --- 16. Damage-state dispatch (FH80MAIN.BAS:994-1178, SHAT=0 sub-tree) ---
     # OBCRIT — port of FH80MAIN.BAS:763-775. The +6 (brittle non-compound) and

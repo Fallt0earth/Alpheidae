@@ -509,6 +509,65 @@ def test_bendlogic_above_obcrit_non_cardonald():
     assert brk == 8
 
 
+def test_bendlogic_cardonald_vscrit_propagates_from_intermediates():
+    """BR proj 17 (Cardonald 15") goes through the vscrit dispatch branch in
+    _bendlogic. Prior to v1.6 the damage layer hardcoded vscrit=0 — meaning
+    every Cardonald case would always satisfy `vs_fps >= vscrit` and return
+    BRK=0. Verify the BL-computed VSCRIT is the value damage.py now uses.
+    """
+    proj = get_projectile(2, 17)  # BR proj 17: Cardonald=1, BEND=1
+    assert proj.cardonald == 1
+    assert proj.bend == 1
+
+    # Above-obcrit + below-vscrit branch: BRK = 7 (Cardonald shatter-break recovery)
+    brk = _bendlogic(proj, ob_deg=40.0, vs_fps=1500.0,
+                     obcrit=30.0, vscrit=2000.0,
+                     penflg=2, shat=0, brk_in=0)
+    assert brk == 7
+
+    # Above-obcrit + above-vscrit branch: BRK = 0 (Cardonald survives)
+    brk = _bendlogic(proj, ob_deg=40.0, vs_fps=2500.0,
+                     obcrit=30.0, vscrit=2000.0,
+                     penflg=2, shat=0, brk_in=0)
+    assert brk == 0
+
+
+def test_modifyvdf_harvey_distinct_vdfusedpr_from_vdfstd():
+    """Harvey branch of MODIFYVDF (FH80SBM2.BAS:492-511) overrides VDFUSEDPR
+    to VDFBRK+VDFTHIN (≈0.02-0.04ish) versus standard VDFSTD (0.09 WW2).
+    Damage path consumes VDFUSEDPR — verify the BL value distinct from
+    VDFSTD reaches intermediates so the post-impact chain is correct.
+    """
+    fh = FacehardInputs(
+        armor=int(FH80ArmorIndex.HARVEY_NIS), nation=2, projectile_index=16,
+        plate_thickness_in=8.0, diameter_in=15.0,
+        weight_lb=1938.0, body_weight_lb=1450.0,
+        obliquity_deg=30.0, striking_velocity_fps=1900.0,
+    )
+    bl = compute_facehard_nbl_hbl(fh)
+    vdfstd = bl.intermediates["VDFSTD"]
+    vdfusedpr = bl.intermediates["VDFUSEDPR"]
+    assert vdfusedpr != pytest.approx(vdfstd, abs=0.001), (
+        f"Harvey case should override VDFUSEDPR; got {vdfusedpr} == {vdfstd}"
+    )
+
+
+def test_vscrit_intermediate_visible_in_bl_for_cardonald():
+    """Smoke check: VSCRIT is in BL intermediates and non-zero for a
+    Cardonald-eligible projectile. The damage layer reads VSCRIT from this
+    dict (no longer hardcoded to 0); end-to-end dispatch parity awaits a
+    captured BR proj 17 fixture (see v1.6 deferred follow-on).
+    """
+    fh = FacehardInputs(
+        armor=int(FH80ArmorIndex.WWI_CLA), nation=2, projectile_index=17,
+        plate_thickness_in=12.0, diameter_in=15.0,
+        weight_lb=1920.0, body_weight_lb=1500.0,
+        obliquity_deg=30.0, striking_velocity_fps=1800.0,
+    )
+    bl = compute_facehard_nbl_hbl(fh)
+    assert bl.intermediates["VSCRIT"] > 0
+
+
 def test_docrtgood_test_passed_modifies_vhdam():
     # BAS:224 — test PASSES when OB-EX < CRTAPR (i.e., the deflection angle
     # was small enough that the projectile didn't suffer critical body damage).

@@ -103,6 +103,24 @@ def save_user_armor(armor: Armor, root: Path | None = None) -> Path:
     return out_path
 
 
+def list_user_guns(root: Path | None = None) -> list[Path]:
+    """Return paths of all user-saved gun YAMLs, sorted by name."""
+    target_root = root if root is not None else user_data_root()
+    guns_dir = target_root / "guns"
+    if not guns_dir.exists():
+        return []
+    return sorted(p for p in guns_dir.glob("*.yaml") if p.is_file())
+
+
+def list_user_armors(root: Path | None = None) -> list[Path]:
+    """Return paths of all user-saved armor YAMLs, sorted by name."""
+    target_root = root if root is not None else user_data_root()
+    armors_dir = target_root / "armors"
+    if not armors_dir.exists():
+        return []
+    return sorted(p for p in armors_dir.glob("*.yaml") if p.is_file())
+
+
 def delete_user_gun(gun_id: str, root: Path | None = None) -> bool:
     """Delete a user-saved gun file. Returns True if a file was removed."""
     target_root = root if root is not None else user_data_root()

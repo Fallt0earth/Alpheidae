@@ -677,6 +677,109 @@ def test_vscrit_intermediate_formula() -> None:
     assert out.intermediates["VSCRIT"] > vhshat  # multiplier > 1
 
 
+# ----- v1.6: CURV flag (curved-plate rule) -----------------------------------
+
+
+def test_crvflag_inactive_when_curved_plate_false() -> None:
+    """Default: curved_plate=False → CRVFLAG=0 regardless of OB and SHATRES."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=60.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        curved_plate=False,
+    ))
+    assert out.intermediates["CRVFLAG"] == 0.0
+
+
+def test_crvflag_inactive_below_45deg() -> None:
+    """curved_plate=True but OB ≤ 45° → CRVFLAG=0 (BAS:979 OB > 45 gate)."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=45.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        curved_plate=True,
+    ))
+    assert out.intermediates["CRVFLAG"] == 0.0
+
+
+def test_crvflag_active_for_strong_proj_above_45() -> None:
+    """curved_plate=True ∧ OB > 45° ∧ SHATRES < 2 → CRVFLAG=1.
+
+    Iowa AP Mk 8 (US proj 20) has SHATRES=0 — curved-plate rule applies.
+    """
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=50.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        curved_plate=True,
+    ))
+    assert out.intermediates["CRVFLAG"] == 1.0
+
+
+# ----- v1.6: ARMORBACK (backing materials) -----------------------------------
+
+
+def test_armorback_no_backing_matches_pre_v16_teff() -> None:
+    """Default zero backing → TEFF == TP (no-backing happy path unchanged)."""
+    out = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+    ))
+    assert out.intermediates["TEFF"] == pytest.approx(out.intermediates["TP"])
+    assert out.intermediates["TEFF_BACKING"] == 0.0
+    assert out.intermediates["BKEFF"] == 0.0
+
+
+def test_armorback_wood_adds_fraction_of_inch() -> None:
+    """4 inches of wood backing → TEFF_BACKING += 0.04 (BAS WD = inches/100)."""
+    base = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+    ))
+    backed = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        backing_wood_in=4.0,
+    ))
+    delta = backed.intermediates["TEFF"] - base.intermediates["TEFF"]
+    assert delta == pytest.approx(0.04, abs=1e-6)
+
+
+def test_armorback_metal_uses_demarre_formula() -> None:
+    """1" of STS-grade metal backing (BTP=5 → QBK=1.0), 1 plate.
+
+    Formula: BKEFF = 0.5 · (1 · (1.0 · 1.0 / 1)^1.4)^0.714286 = 0.5 · 1.0 = 0.5
+    """
+    backed = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        backing_metal_total_in=1.0,
+        backing_metal_type=5,
+        backing_num_plates=1,
+    ))
+    assert backed.intermediates["BKEFF"] == pytest.approx(0.5, abs=1e-4)
+
+
+def test_armorback_raises_nbl() -> None:
+    """Backing should raise the NBL since TEFF goes up (more pen needed)."""
+    base = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+    ))
+    backed = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=20, nation=1, projectile_index=20,
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2000.0, striking_velocity_fps=2000.0,
+        backing_metal_total_in=2.0, backing_metal_type=5,
+    ))
+    assert backed.vlmt_nbl_fps > base.vlmt_nbl_fps
+
+
 # ----- DOSBox parity placeholder ----------------------------------------------
 
 

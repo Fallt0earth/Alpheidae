@@ -20,6 +20,7 @@ from facehard2.gui.bearing_view import BearingSweepView
 from facehard2.gui.calc_view import CalcView
 from facehard2.gui.chart_view import ChartView
 from facehard2.gui.damage_view import DamageView
+from facehard2.gui.manage_user_entries_dialog import ManageUserEntriesDialog
 from facehard2.gui.user_data_dialogs import AddArmorDialog, AddGunDialog
 
 
@@ -97,6 +98,10 @@ class MainWindow(QMainWindow):
         add_armor_action.triggered.connect(self._on_add_armor)
         data_menu.addAction(add_armor_action)
 
+        manage_action = QAction("&Manage User Entries…", self)
+        manage_action.triggered.connect(self._on_manage_user_entries)
+        data_menu.addAction(manage_action)
+
         data_menu.addSeparator()
 
         reload_action = QAction("&Reload Data", self)
@@ -146,6 +151,13 @@ class MainWindow(QMainWindow):
             self, "Armor saved",
             f"Saved {armor.id!r} to:\n{path}\n\nReloading registry…",
         )
+        self._reload_registry()
+
+    def _on_manage_user_entries(self) -> None:
+        dialog = ManageUserEntriesDialog(self)
+        dialog.exec()
+        # Refresh registry in case entries were deleted while open. (Open in
+        # editor edits don't auto-reload — historian uses F5 after save.)
         self._reload_registry()
 
     def _on_reload_data(self) -> None:

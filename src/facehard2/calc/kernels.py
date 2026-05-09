@@ -41,6 +41,27 @@ class ShotInputs:
     # shells). Other kernels ignore this. Active only when the projectile's
     # FH80 caphd parameter == 2 (Type 91 family).
     caphd_removed: bool = False
+    # FACEHARD-only flag: strongly curved plate (turret face, cylinder, dome,
+    # ellipse). Activates the curved-plate rule (BAS:226-230, 978-979): at
+    # OB > 45° against non-shatter-resistant projectiles, body damage is
+    # suppressed (steel projs survive curvature glancing). Other kernels
+    # ignore.
+    curved_plate: bool = False
+    # FACEHARD-only ARMORBACK chain (BAS:241-263). Backing increases plate
+    # resistance only; it does not modify projectile damage. Most warship
+    # plates have nothing behind them; turret bases / barbettes / mountings
+    # commonly have wood deck / cement / mild steel backing.
+    backing_wood_in: float = 0.0
+    backing_cement_in: float = 0.0
+    backing_metal_total_in: float = 0.0
+    # Backing metal type (BAS BACKPRINT, FH80SBM2.BAS:43-64). 1=Wrought iron
+    # (Q=0.6); 2=Mild/medium steel WWI (Q=0.7); 3=HT WWI / Nickel / Post-WWI
+    # Mild (Q=0.8); 4=Post-WWI HT / Ducol (Q=0.9); 5=STS / homogeneous Krupp
+    # grade (Q=1.0). Per-formula: QBK = 0.5 + backing_metal_type/10.
+    backing_metal_type: int = 5  # default to STS-grade
+    # Number of (laminated) backing plates. Default 1 plate when any metal
+    # backing is set.
+    backing_num_plates: int = 1
 
 
 # ----- Penetration kernel ABC ----------------------------------------------------

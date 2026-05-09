@@ -24,7 +24,7 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 .venv/Scripts/python.exe -m facehard2               # launch GUI from source
 # OR (after editable install): facehard2
 
-# Tests — must remain ≥ 464 passing, 0 xfailed (current as of v1.6 close)
+# Tests — must remain ≥ 486 passing, 0 xfailed (current as of v1.6 close)
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest tests/test_facehard_parity.py -v
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -k "mk8" -v   # one keyword
@@ -149,6 +149,8 @@ These are documented in `Docs/v1.6-CHECKPOINT.md` and replicated here for pre-co
 
 Closures added in v1.5 not in the original numbered list: #11 (M79APCLC post-impact pieces) closed by Item 7; #12 (BEND=2 VR delta xfails) closed by Item 8 (parser bug fix).
 
+Closures added in v1.6 close: VSCRIT damage-path (damage.py:947 was hardcoding 0 even though BL pipeline computed it correctly; now reads from intermediates); CURV (curved-plate) plumbed via `inputs.curved_plate` → CRVFLAG intermediate, GUI checkbox; ARMORBACK (wood/cement/metal backing) plumbed via 5 new fields, TEFF formula updated, GUI checkable group. SETMINEV alternative dispatch for curved plates above 45° (BAS:2018-2028) NOT ported — documented limitation in damage.py module docstring.
+
 ## Test-corpus discipline
 
-464 passing, 1 skipped, 0 xfailed as of v1.6 close (Items 1 + 5 done; Item 7 follow-on + CAPHDLOSS GUI shipped — polar/wind-rose chart, 32 new guns, M79APCLC in Damage tab, JP Type 91 diving-shell support). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
+486 passing, 1 skipped, 0 xfailed as of v1.6 close (Items 1 + 5 done; Item 7 follow-on + CAPHDLOSS GUI + Item 10 follow-on + VSCRIT corpus + CURV + ARMORBACK shipped — polar/wind-rose chart, 32 new guns, M79APCLC in Damage tab, JP Type 91 diving-shell support, Manage User Entries dialog, 3 Cardonald 15" parity fixtures). Every kernel change must keep this. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).

@@ -9,22 +9,32 @@ Phases 1+2 port covering:
     FH80SBM2:554 NOSEBROKE, FH80SBM1:654 BENDLOGIC, FH80SBM2:219 DOCRTGOOD,
     orchestrated per FH80MAIN.BAS:1294-1411 DAMAGECALC label).
 
-PHASE 2 SCOPE (intentional cut corners — see Docs/v1.3-CHECKPOINT.md):
-  - SHAT detection still hardcoded to 0 from the BL pipeline; SHAT=1 paths
-    in PENVRVPLGCALC and SHATRDAM are guarded but won't fire — Phase 3.
-  - VITRU is approximated as VLTRU in the BL pipeline (cut corner #9), so
-    the BAS:1377 "VITRU > VLMT" break check never fires here. Real VITRU
-    awaits the PNI/POIMOD chain port.
-  - VDFUSEDPR / SHATVDFPR approximated as VDFSTD. For standard-AP and BEND=1
-    branches this matches BAS exactly; Harvey/weak-bodied branches use a
-    different VDF (VDFBRK+VDFTHIN or VDFBRK) that MODIFYVDF computes but
-    doesn't currently expose. Plumbing those out → future task.
-  - HF flag (no-pen above OB 70°) not modelled here; the BL kernel raises
+PHASE 2 SCOPE — closure status (originally documented in v1.3 CHECKPOINT,
+updated through v1.6):
+  - SHAT detection — CLOSED v1.4 Item 1. SHAT/NSSHAT detected upstream by
+    detect_shat_state() and stored in BL intermediates; SHAT=1 sub-trees
+    fire under dispatch parity.
+  - VITRU — CLOSED v1.4 Item 2. Full PNI/POIMOD chain ported in
+    nbl_pipeline.py:1338-1345; sentinel -1 when PNL=PNI ∧ CRITAGL≠0.
+  - VDFUSEDPR / SHATVDFPR — CLOSED. MODIFYVDF (FH80SBM2.BAS:478-552) writes
+    both to BL intermediates; the residual-velocity path here reads them
+    via get(). Falls back to VDFSTD only when called against legacy BL
+    output (no MODIFYVDF), matching BAS:490 default behavior.
+  - VSCRIT — CLOSED v1.5 Item 9 + v1.6. BL formula (BAS:925) ported; this
+    module reads VSCRIT from intermediates rather than hardcoding 0.
+  - HF flag (no-pen above OB 70°) — not modelled; the BL kernel raises
     NotImplementedError above 70° so HF=0 is the only callable case.
-  - CURVED-PLATE rule (CURV input → CRVFLAG → CRVRL): only the data flow
-    is plumbed; CURV is always 0 in our happy path because no GUI exposure.
-  - ARMORBACK (backing materials) and OBHDSAPCAP (cap removal) untouched —
-    happy path has no backing and AP cap stays attached.
+  - CURVED-PLATE rule (CURV input → CRVFLAG → CRVRL): plumbed via
+    inputs.curved_plate (v1.6). CRVFLAG computed at BL stage matches
+    BAS:978-979 and propagates here via intermediates. SETMINEV dispatch
+    alternative for curved plates above 45° (BAS:2018-2028) is not yet
+    ported — the dispatch tree stays on cosine-law NBL/HBL regardless. The
+    chief historian value (body-damage suppression for strong-steel projs
+    at OB > 45°) is captured through the damage chain.
+  - ARMORBACK (backing materials) — CLOSED v1.6. Wood / cement / metal
+    backing layers add to TEFF in nbl_pipeline.py per BAS:241-263 formulae.
+    OBHDSAPCAP plumbed via inputs.proj.caphd + inputs.caphd_removed
+    (v1.5/v1.6).
 
 In remembrance of Nathan Okun (d. 2024). This module ports the post-impact
 mechanics of FACEHARD 8.0; the historian end-user gets ricochet/holing/
@@ -935,8 +945,7 @@ def compute_facehard_damage(
     cart = inputs.armor.cartwl
 
     # OBCRIT (BEND=1) — recompute matching nbl_pipeline.py's port of
-    # FH80MAIN.BAS:763-775 for use by BENDLOGIC. VSCRIT (Cardonald-only)
-    # hardcoded to 0 per cut corner #11.
+    # FH80MAIN.BAS:763-775 for use by BENDLOGIC.
     if inputs.proj.bend == 1:
         obcrit = abs(inputs.proj.critagl)
         if (inputs.armor.softshat == 0 or inputs.armor.cartwl > 0) \
@@ -944,7 +953,11 @@ def compute_facehard_damage(
             obcrit += 12.0 if inputs.armor.cmpnd == 1 else 6.0
     else:
         obcrit = -1.0
-    vscrit = 0.0  # Cardonald-projectile-only; cut corner #11.
+    # VSCRIT (BAS:925) — sourced from BL intermediates. Affects dispatch only
+    # for BR proj 17 (Cardonald 15"); for non-Cardonald projectiles VSCRIT
+    # has no effect on the damage chain because BENDLOGIC's vscheck path is
+    # gated on proj.cardonald==1 elsewhere.
+    vscrit = float(facehard_intermediates.get("VSCRIT", 0.0))
 
     # 1. EXMIN / SNCSMAX setup
     exmin, sncsmax = _exmin_and_sncsmax(ob, vs, int(vhshat), shat, hard)
@@ -979,7 +992,7 @@ def compute_facehard_damage(
         vhshat=vhshat, vhshatmax=vhshatmax, vlshatmax=vlshatmax,
         vhdam_initial=vhdam_in, vldam_initial=vldam_in,
         obcrit=obcrit, vscrit=vscrit,
-        crvflag=0,
+        crvflag=int(facehard_intermediates.get("CRVFLAG", 0)),
         vitru=vitru_sentinel,
         nsshat=nsshat,
     )

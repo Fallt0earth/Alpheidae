@@ -163,6 +163,16 @@ CASES: list[FHCase] = [
     # 31. British 8" Mk 1B SAPC (BR proj 11, apcap=-1 hood) vs KCNA2 (SOFTSHAT=1)
     #     — interwar Hood-only path. SHAT=1 + HARD≠2 sub-tree.
     FHCase("br_8in_sapc_kcna2_8in_25deg",      8.0, 10, 2, 11, 8.0, 256.0, 200.0, 2700, 25),
+
+    # ---- v1.6 batch — VSCRIT dispatch (cut corner #8 closure regression) ----
+    # 32. British Cardonald 15" Mk IIIa (BR proj 17, cardonald=1, bend=1, critagl=-38)
+    #     vs BR_WWI_KC (armor 12, SOFTSHAT=2). For BEND=1 with SOFTSHAT≠0,
+    #     OBCRIT = |critagl| = 38° (no +6 bonus because cartwl=0). At OB=50°
+    #     we trigger BENDLOGIC's `ob_deg > obcrit` branch which dispatches on
+    #     VSCRIT — the rare path closed by v1.5 Item 9 + v1.6 damage fix.
+    FHCase("cardonald_15in_brwwikc_8in_0deg",   8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100,  0),
+    FHCase("cardonald_15in_brwwikc_8in_30deg",  8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100, 30),
+    FHCase("cardonald_15in_brwwikc_8in_50deg",  8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100, 50),
 ]
 
 

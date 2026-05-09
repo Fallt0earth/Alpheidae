@@ -449,6 +449,90 @@ def test_caphd_removed_checkbox_routes_through_to_kernel(qapp, registry) -> None
     assert cv.result_nbl.text() == nbl_intact_text
 
 
+def test_curved_plate_checkbox_routes_through_to_kernel(qapp, registry) -> None:
+    """v1.6: the "Strongly curved plate" checkbox on the Calculation tab
+    plumbs through ShotInputs.curved_plate → FacehardInputs.curved_plate
+    without crashing. CRVFLAG semantics covered by unit tests in
+    test_facehard_spike.py.
+    """
+    window = MainWindow(registry)
+    cv = window.calc_view
+    assert cv.curved_plate_check.isChecked() is False
+
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    cv.kernel_combo.setCurrentText("FACEHARD")
+    cv.thickness_spin.setValue(12.0)
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2000.0)
+    cv.aof_manual.setValue(50.0)
+    cv.aof_detailed.setValue(50.0)
+    cv.calculate()
+    flat_text = cv.result_nbl.text()
+
+    cv.curved_plate_check.setChecked(True)
+    cv.calculate()
+    assert isinstance(cv.result_nbl.text(), str)
+    assert flat_text
+
+
+def test_armor_backing_changes_nbl(qapp, registry) -> None:
+    """v1.6: enabling the ARMORBACK group with metal backing raises the
+    computed NBL because TEFF goes up.
+    """
+    window = MainWindow(registry)
+    cv = window.calc_view
+    assert cv.backing_group.isChecked() is False
+
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    cv.kernel_combo.setCurrentText("FACEHARD")
+    cv.thickness_spin.setValue(12.0)
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2000.0)
+    cv.aof_manual.setValue(20.0)
+    cv.aof_detailed.setValue(20.0)
+    cv.calculate()
+    nbl_no_backing = cv.result_nbl.text()
+
+    cv.backing_group.setChecked(True)
+    cv.backing_metal_spin.setValue(2.0)
+    cv.calculate()
+    nbl_with_backing = cv.result_nbl.text()
+    assert nbl_no_backing != nbl_with_backing
+
+
+def test_manage_user_entries_dialog_lists_and_refreshes(qapp, registry, tmp_path, monkeypatch) -> None:
+    """v1.6 Item 10 follow-on: dialog lists user-saved YAMLs from disk and
+    refreshes after deletion. Uses a tmp dir as the user data root.
+    """
+    # Redirect user_data_root to a tmp dir with a fake gun and armor YAML
+    fake_root = tmp_path / "user_data"
+    (fake_root / "guns").mkdir(parents=True)
+    (fake_root / "armors").mkdir(parents=True)
+    gun_yaml = fake_root / "guns" / "test_gun.yaml"
+    gun_yaml.write_text("id: test_gun\n", encoding="utf-8")
+    armor_yaml = fake_root / "armors" / "test_armor.yaml"
+    armor_yaml.write_text("id: test_armor\n", encoding="utf-8")
+
+    import facehard2.gui.manage_user_entries_dialog as md
+    monkeypatch.setattr(md, "user_data_root", lambda: fake_root)
+
+    dialog = md.ManageUserEntriesDialog(parent=None)
+    assert dialog._guns_list.count() == 1
+    assert dialog._armors_list.count() == 1
+    assert dialog._guns_list.item(0).text() == "test_gun"
+    assert dialog._armors_list.item(0).text() == "test_armor"
+
+    # Direct delete (skip QMessageBox confirm by removing the file out-of-band
+    # then refreshing — this exercises the list refresh, not the confirm
+    # dialog itself which would block in offscreen mode).
+    gun_yaml.unlink()
+    dialog._refresh_lists()
+    assert dialog._guns_list.count() == 0
+    assert dialog._armors_list.count() == 1
+
+
 def test_damage_view_renders_m79_post_impact(qapp, registry) -> None:
     """v1.6 Item 7 follow-on: running M79APCLC populates the M79 pane on
     the damage tab (BFPEN regime, EX/DF, VR, energy density)."""

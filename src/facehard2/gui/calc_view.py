@@ -318,6 +318,69 @@ class CalcView(QWidget):
         )
         kernel_form.addRow(self.caphd_removed_check)
 
+        # CURV exposure (cut corner remainder, v1.6).
+        # Curved-plate rule (FH80MAIN.BAS:226-230): turret faces, cylindrical
+        # barbettes, dome-shaped armor. Activates the body-damage-suppression
+        # branch in the FACEHARD damage chain (CRVRL=1 path).
+        self.curved_plate_check = QCheckBox(
+            "Strongly curved plate (turret face / cylinder / dome)"
+        )
+        self.curved_plate_check.setToolTip(
+            "When the impact target is a strongly curved surface — turret face, "
+            "barbette cylinder, dome — this activates FACEHARD's curved-plate "
+            "rule (BAS:226-230, 978-979). Effect: at OB > 45° against non-"
+            "shatter-resistant projectiles (SHATRES < 2), body damage is "
+            "suppressed because the projectile glances away rather than "
+            "transmitting full energy. Other kernels ignore this flag."
+        )
+        kernel_form.addRow(self.curved_plate_check)
+
+        # ARMORBACK exposure (cut corner remainder, v1.6).
+        # Backing materials behind the face-hardened plate. Adds to TEFF
+        # (penetration thickness) without modifying projectile damage.
+        # Group is checkable — unchecked = no backing (default).
+        self.backing_group = QGroupBox("Armor backing (FACEHARD only)")
+        self.backing_group.setCheckable(True)
+        self.backing_group.setChecked(False)
+        self.backing_group.setToolTip(
+            "FH80 ARMORBACK chain (BAS:241-263). Wood/cement/metal layers "
+            "behind the plate add to effective penetration thickness only — "
+            "they do NOT affect projectile damage. Wood is ~100x weaker than "
+            "the face plate per inch; cement ~25x weaker; metal uses De "
+            "Marre's spaced-armor formula. Other kernels ignore."
+        )
+        backing_form = QFormLayout(self.backing_group)
+        self.backing_wood_spin = QDoubleSpinBox()
+        self.backing_wood_spin.setRange(0.0, 50.0)
+        self.backing_wood_spin.setSingleStep(0.5)
+        self.backing_wood_spin.setSuffix(" in")
+        backing_form.addRow("Wood:", self.backing_wood_spin)
+        self.backing_cement_spin = QDoubleSpinBox()
+        self.backing_cement_spin.setRange(0.0, 30.0)
+        self.backing_cement_spin.setSingleStep(0.5)
+        self.backing_cement_spin.setSuffix(" in")
+        backing_form.addRow("Cement:", self.backing_cement_spin)
+        self.backing_metal_spin = QDoubleSpinBox()
+        self.backing_metal_spin.setRange(0.0, 12.0)
+        self.backing_metal_spin.setSingleStep(0.25)
+        self.backing_metal_spin.setSuffix(" in")
+        backing_form.addRow("Metal (total):", self.backing_metal_spin)
+        self.backing_metal_type_combo = QComboBox()
+        self.backing_metal_type_combo.addItems([
+            "1. Wrought Iron (Q=0.6)",
+            "2. Mild Steel WWI (Q=0.7)",
+            "3. HT/Nickel Steel (Q=0.8)",
+            "4. Post-WWI HT / Ducol (Q=0.9)",
+            "5. STS / Krupp grade (Q=1.0)",
+        ])
+        self.backing_metal_type_combo.setCurrentIndex(4)  # default STS
+        backing_form.addRow("Metal type:", self.backing_metal_type_combo)
+        self.backing_num_plates_spin = QSpinBox()
+        self.backing_num_plates_spin.setRange(1, 8)
+        self.backing_num_plates_spin.setValue(1)
+        backing_form.addRow("Plates:", self.backing_num_plates_spin)
+        kernel_form.addRow(self.backing_group)
+
         self.calc_button = QPushButton("Calculate")
         self.calc_button.clicked.connect(self.calculate)
         bf = self.calc_button.font()
@@ -589,6 +652,21 @@ class CalcView(QWidget):
             shell=shell,
             obliquity_breakdown=obliquity_breakdown,
             caphd_removed=self.caphd_removed_check.isChecked(),
+            curved_plate=self.curved_plate_check.isChecked(),
+            backing_wood_in=(
+                self.backing_wood_spin.value()
+                if self.backing_group.isChecked() else 0.0
+            ),
+            backing_cement_in=(
+                self.backing_cement_spin.value()
+                if self.backing_group.isChecked() else 0.0
+            ),
+            backing_metal_total_in=(
+                self.backing_metal_spin.value()
+                if self.backing_group.isChecked() else 0.0
+            ),
+            backing_metal_type=self.backing_metal_type_combo.currentIndex() + 1,
+            backing_num_plates=self.backing_num_plates_spin.value(),
         )
 
         # 4) Pick kernel
@@ -795,6 +873,12 @@ class CalcView(QWidget):
                 body_weight_lb=inp.projectile_body_weight_lb,
                 striking_velocity_fps=inp.striking_velocity_fps,
                 caphd_removed=inp.caphd_removed,
+                curved_plate=inp.curved_plate,
+                backing_wood_in=inp.backing_wood_in,
+                backing_cement_in=inp.backing_cement_in,
+                backing_metal_total_in=inp.backing_metal_total_in,
+                backing_metal_type=inp.backing_metal_type,
+                backing_num_plates=inp.backing_num_plates,
             ))
             armor_idx_enum = FH80ArmorIndex(armor.fh80_armor_index)
             dmg = compute_facehard_damage(
