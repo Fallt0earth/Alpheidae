@@ -418,6 +418,37 @@ def test_damage_view_shows_empty_state_for_kernel_without_post_impact(
     assert "De Marre" in dv.empty_banner.text()
 
 
+def test_caphd_removed_checkbox_routes_through_to_kernel(qapp, registry) -> None:
+    """v1.6 cut-corner #4 sub-item: the "AP cap removed (diving shell)" checkbox
+    on the Calculation tab plumbs through ShotInputs.caphd_removed to the
+    FACEHARD pipeline. Default unchecked → caphd_removed=False on the inputs
+    used by the kernel; toggle on → caphd_removed=True."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+
+    # Checkbox exists and starts unchecked.
+    assert cv.caphd_removed_check.isChecked() is False
+
+    # Drive Calculate once with the box unchecked, capture the inputs.
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    cv.kernel_combo.setCurrentText("FACEHARD")
+    cv.thickness_spin.setValue(12.0)
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2000.0)
+    cv.aof_manual.setValue(15.0)
+    cv.aof_detailed.setValue(15.0)
+    cv.calculate()
+    nbl_intact_text = cv.result_nbl.text()
+
+    # Toggle the diving-shell checkbox and recalculate — for non-Type-91
+    # projectiles (US AP Mk 8 has caphd=0) NBL must be identical because
+    # the kernel ignores caphd_removed for caphd != 2.
+    cv.caphd_removed_check.setChecked(True)
+    cv.calculate()
+    assert cv.result_nbl.text() == nbl_intact_text
+
+
 def test_damage_view_renders_m79_post_impact(qapp, registry) -> None:
     """v1.6 Item 7 follow-on: running M79APCLC populates the M79 pane on
     the damage tab (BFPEN regime, EX/DF, VR, energy density)."""

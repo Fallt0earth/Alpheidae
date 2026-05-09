@@ -40,7 +40,17 @@ class FH80Nation(IntEnum):
 
 @dataclass(frozen=True, slots=True)
 class FH80Projectile:
-    """All FH80 per-projectile parameters set by SUB ALLPROJDATA."""
+    """All FH80 per-projectile parameters set by SUB ALLPROJDATA.
+
+    `caphd` is the AP-cap retention flag (FH80SBM1.BAS CAPHD). Values:
+      - 0 — projectile has no detachable AP cap (or cap-loss not modeled).
+      - 1 — soft-capped (cap may strip on grazing impact).
+      - 2 — Japanese Type 91 family: cap deliberately designed to come
+            off on water entry to enable the diving-shell tactic. When
+            caphd=2 and the GUI's `caphd_removed` checkbox is set,
+            CAPHDLOSS = 0.045·cos²(2·(OB-45°)) (capped at 0.045 below
+            45°) is subtracted from PLM and PDM (FH80MAIN.BAS:442-448).
+    """
 
     plim: float
     pdam: float
@@ -58,6 +68,7 @@ class FH80Projectile:
     aed: float
     bed: float
     ced: float
+    caphd: int = 0  # default: no AP-cap-loss modeling
 
 
 # ---------------------------------------------------------------------------
@@ -475,6 +486,7 @@ JP_PROJECTILES: dict[int, FH80Projectile] = {
         braak=1, cardonald=0, bend=0,
         ald=0.00336, bld=1.418, cld=0.0091701,
         aed=0.00104, bed=1.773, ced=0.00823,
+        caphd=2,  # Type 91 diving-shell AP cap; CAPHDLOSS active when removed
     ),
     10: FH80Projectile(  # JPR10 — Uncapped Type 91 AP (SAP)
         plim=0.945, pdam=0.945,
@@ -483,6 +495,7 @@ JP_PROJECTILES: dict[int, FH80Projectile] = {
         braak=1, cardonald=0, bend=0,
         ald=0.00336, bld=1.418, cld=0.0091701,
         aed=-1.0, bed=-1.0, ced=-1.0,
+        caphd=2,  # Type 91 diving-shell cap (uncapped variant tracks the flag)
     ),
 }
 

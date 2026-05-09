@@ -37,6 +37,10 @@ class ShotInputs:
     shell: Shell
     velocity_source: VelocitySource = "manual"
     obliquity_breakdown: ObliquityBreakdown | None = None
+    # FACEHARD-only flag: JAP Type 91 cap-head removed (water-entry diving
+    # shells). Other kernels ignore this. Active only when the projectile's
+    # FH80 caphd parameter == 2 (Type 91 family).
+    caphd_removed: bool = False
 
 
 # ----- Penetration kernel ABC ----------------------------------------------------

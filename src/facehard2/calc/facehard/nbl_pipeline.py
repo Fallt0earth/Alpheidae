@@ -1115,13 +1115,13 @@ def compute_facehard_nbl_hbl(
     body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
     softqpmax = compute_softqpmax(inputs.weight_lb, body_weight_lb)
     # CAPHDLOSS (FH80MAIN.BAS:442-448) — JAP Type 91 cap-head removal.
-    # Only fires when CAPHD=2 AND CAPHDRMV=1; otherwise 0.0. CAPHD is
-    # currently always 0 (no projectile entry sets caphd=2 yet — would
-    # require touching projectile_data.py for JP proj 9-12). The
-    # infrastructure is here for v1.6 GUI exposure.
-    caphd_value = 0  # placeholder; future: proj.caphd when added to model
+    # Only fires when proj.caphd == 2 AND inputs.caphd_removed; otherwise 0.0.
+    # Exercised by the JP Type 91 projectile family (JP proj 9-10) when the
+    # historian sets the "Cap removed (diving shell)" checkbox on the
+    # Calculation tab — models the Pearl Harbor / Force Z water-entry
+    # cap-loss case.
     caphdloss = compute_caphdloss(
-        caphd_value, inputs.caphd_removed, inputs.obliquity_deg,
+        proj.caphd, inputs.caphd_removed, inputs.obliquity_deg,
     )
     plm = _apply_proj_quality(proj, ppplus, hard, softqpmax, caphdloss)
     pdm = _apply_pdm_quality(proj, ppplus, hard, caphdloss)
@@ -1138,7 +1138,7 @@ def compute_facehard_nbl_hbl(
         hard=hard, td_over_d=td / inputs.diameter_in,
         ob_deg=inputs.obliquity_deg,
         vs_fps=inputs.striking_velocity_fps,
-        caphd=0,  # JAP cap-head flag — happy path always 0
+        caphd=proj.caphd,  # JAP Type 91 family carries caphd=2
     )
     intermediates["SHAT"] = float(shat_state.shat)
     intermediates["NSSHAT"] = float(shat_state.nsshat)

@@ -301,6 +301,23 @@ class CalcView(QWidget):
             self.kernel_combo.addItem(k)
         kernel_form.addRow("Kernel:", self.kernel_combo)
 
+        # CAPHDLOSS exposure (cut corner #4 sub-item, v1.6).
+        # Active only when the projectile carries CAPHD=2 (JP Type 91 family,
+        # JP proj 9-10). Models the diving-shell case from Pearl Harbor /
+        # Force Z where the AP cap was deliberately designed to come off on
+        # water entry.
+        self.caphd_removed_check = QCheckBox(
+            "AP cap removed (diving shell — JP Type 91 only)"
+        )
+        self.caphd_removed_check.setToolTip(
+            "When the projectile carries the JP Type 91 cap-head flag (CAPHD=2; "
+            "JP proj 9-10 in projectile_data.py), checking this box subtracts "
+            "CAPHDLOSS = 0.045·cos²(2·(OB-45°)) from PLM and PDM, modeling "
+            "the diving-shell water-entry cap-loss case (Pearl Harbor, Force Z). "
+            "On other projectiles this flag is silently ignored."
+        )
+        kernel_form.addRow(self.caphd_removed_check)
+
         self.calc_button = QPushButton("Calculate")
         self.calc_button.clicked.connect(self.calculate)
         bf = self.calc_button.font()
@@ -571,6 +588,7 @@ class CalcView(QWidget):
             armor=armor,
             shell=shell,
             obliquity_breakdown=obliquity_breakdown,
+            caphd_removed=self.caphd_removed_check.isChecked(),
         )
 
         # 4) Pick kernel
@@ -776,6 +794,7 @@ class CalcView(QWidget):
                 obliquity_deg=inp.obliquity_deg,
                 body_weight_lb=inp.projectile_body_weight_lb,
                 striking_velocity_fps=inp.striking_velocity_fps,
+                caphd_removed=inp.caphd_removed,
             ))
             armor_idx_enum = FH80ArmorIndex(armor.fh80_armor_index)
             dmg = compute_facehard_damage(

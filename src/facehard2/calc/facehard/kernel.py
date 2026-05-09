@@ -113,6 +113,7 @@ class FacehardKernel(PenetrationKernel):
                 obliquity_deg=inputs.obliquity_deg,
                 body_weight_lb=inputs.projectile_body_weight_lb,
                 striking_velocity_fps=inputs.striking_velocity_fps,
+                caphd_removed=inputs.caphd_removed,
             ))
         except (ValueError, NotImplementedError) as e:
             return _refused_result(inputs, ApplicabilityNote(

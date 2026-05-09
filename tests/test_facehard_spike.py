@@ -607,6 +607,53 @@ def test_caphdloss_pipeline_intermediate_exposed() -> None:
     assert out.intermediates["CAPHDLOSS"] == 0.0
 
 
+def test_caphdloss_jp_type91_fires_when_cap_removed() -> None:
+    """v1.6 follow-on: JP proj 9 carries caphd=2, so caphd_removed=True
+    activates the BAS:442-448 cap-loss penalty.
+
+    Same Yamato 18.1" Type 91 APC vs DE Krupp KC n/A 12" plate at 30°,
+    with vs without caphd_removed. Expected: caphd_removed=True must
+    yield a HIGHER NBL (lower PLM/PDM = projectile is less effective →
+    needs more velocity to reach the limit).
+    """
+    base_inputs = dict(
+        armor=20,                   # US Class A WWII (FH80 KCnA-class face-hardened)
+        nation=6,                   # Japan
+        projectile_index=9,         # JP Type 91 APC (Yamato/Nagato), caphd=2
+        plate_thickness_in=12.0,
+        diameter_in=18.1,
+        weight_lb=3219.0,
+        obliquity_deg=30.0,
+        body_weight_lb=2900.0,
+        striking_velocity_fps=2000.0,
+    )
+    intact = compute_facehard_nbl_hbl(FacehardInputs(**base_inputs, caphd_removed=False))
+    diving = compute_facehard_nbl_hbl(FacehardInputs(**base_inputs, caphd_removed=True))
+
+    assert intact.intermediates["CAPHDLOSS"] == 0.0
+    assert diving.intermediates["CAPHDLOSS"] == pytest.approx(0.045, abs=1e-9)
+    # Cap-loss makes projectile less effective → higher BL required.
+    assert diving.intermediates["VLTRU"] > intact.intermediates["VLTRU"], (
+        f"caphd_removed should raise VLTRU; got intact={intact.intermediates['VLTRU']:.0f} "
+        f"vs diving={diving.intermediates['VLTRU']:.0f}"
+    )
+
+
+def test_caphdloss_non_jp_projectile_ignores_caphd_removed() -> None:
+    """Non-Type-91 projectiles (caphd != 2) ignore the caphd_removed flag —
+    the GUI checkbox is silently no-op outside the JP Type 91 family."""
+    base_inputs = dict(
+        armor=20, nation=1, projectile_index=20,  # US AP Mk 8 (caphd=0)
+        plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
+        obliquity_deg=30.0, body_weight_lb=2500.0, striking_velocity_fps=2000.0,
+    )
+    a = compute_facehard_nbl_hbl(FacehardInputs(**base_inputs, caphd_removed=False))
+    b = compute_facehard_nbl_hbl(FacehardInputs(**base_inputs, caphd_removed=True))
+    assert a.intermediates["CAPHDLOSS"] == 0.0
+    assert b.intermediates["CAPHDLOSS"] == 0.0
+    assert a.intermediates["VLTRU"] == b.intermediates["VLTRU"]
+
+
 # ----- v1.5 Item 9: VSCRIT formula (cut corner #8 closure) -------------------
 
 
