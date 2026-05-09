@@ -12,8 +12,8 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 
 ## Where to start each session
 
-1. **`Docs/v1.6-CHECKPOINT.md`** — current state, v1.6 priorities, "I cut corners here" notes that capture cut-corners that would otherwise be lost across compactions. Read this first. (Earlier cycles: `v1.5-CHECKPOINT.md`, `v1.4-CHECKPOINT.md`, `v1.3-CHECKPOINT.md`.)
-2. **`Docs/v1.5-research-request.md`** — researcher-blocked Item 5 data shopping list, carried forward to v1.6 (42+ guns, full non-capital-ship coverage).
+1. **`Docs/v1.7-CHECKPOINT.md`** — current state, v1.7 priorities, "I cut corners here" notes that capture cut-corners that would otherwise be lost across compactions. Read this first. (Earlier cycles: `v1.6-CHECKPOINT.md`, `v1.5-CHECKPOINT.md`, `v1.4-CHECKPOINT.md`, `v1.3-CHECKPOINT.md`.)
+2. **`Docs/v1.6-CHECKPOINT.md`** — previous cycle handoff covering polar chart, 32 new guns, Item 7 follow-on, CURV+ARMORBACK, Manage Entries dialog.
 3. **`Docs/naval_penetration_data.md`** — domain reference (formulae, sign conventions, validity envelopes, controversies).
 4. **`Docs/facehard/FH80MAIN.BAS`** + `FH80SBM1.BAS` + `FH80SBM2.BAS` — Okun's actual QuickBASIC source, kept in-repo so port functions can cite BAS line ranges in docstrings (e.g., `# Port of FH80MAIN.BAS:805-879`).
 
