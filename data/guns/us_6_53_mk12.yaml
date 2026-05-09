@@ -33,7 +33,7 @@ shells:
     _sources:
       - source: 'NavWeaps "USA 6\"/53 (15.2 cm) Marks 12, 14, 15 and 18"; BuOrd OP 1188 page 24; USN armor penetration curves 1942 (Friedman, "US Naval Weapons")'
         url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
-  - id: US_HC_Mk34_6in
+  - id: US_HC_Mk34_6_53
     type: HC
     weight_lb: 105.0
     weight_kg: 47.6

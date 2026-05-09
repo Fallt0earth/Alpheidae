@@ -28,7 +28,7 @@ shells:
     _sources:
       - source: 'NavWeaps — USA 6"/47 Mk 16 (per BuOrd OP 1188 p.17)'
         url: 'http://www.navweaps.com/Weapons/WNUS_6-47_mk16.php'
-  - id: US_HC_Mk34_6in
+  - id: US_HC_Mk34_6_47
     type: HC
     weight_lb: 105
     weight_kg: 47.6

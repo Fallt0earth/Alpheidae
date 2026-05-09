@@ -96,9 +96,16 @@ class CalcView(QWidget):
     context_dict). The damage tab subscribes and renders. Emitted with
     (None, reason_str) to signal an empty/cleared state."""
 
+    m79_post_impact_computed = Signal(object, object)
+    """Emitted on every successful M79APCLC calculation. Args:
+    (intermediates_dict, context_dict). The damage tab subscribes and
+    renders the M79APCLC post-impact pane (BFPEN, EX/DF, VR, energy
+    density). v1.6 Item 7 follow-on."""
+
     damage_unavailable = Signal(str)
-    """Emitted when damage cannot be computed (non-FACEHARD kernel, refused
-    applicability, bounded result). Carries a human-readable reason."""
+    """Emitted when post-impact cannot be rendered (kernel without
+    post-impact analytics — De Marre / Krupp / USN Empirical — or a
+    refused / bounded result). Carries a human-readable reason."""
 
     def __init__(self, registry: RegistryBundle):
         super().__init__()
@@ -712,28 +719,42 @@ class CalcView(QWidget):
         gun: Gun,
         shell: Shell,
     ) -> None:
-        """Run the FACEHARD post-impact damage chain when applicable.
+        """Route to the right post-impact signal for the Damage tab.
 
-        Skipped (with a reason emit) for non-FACEHARD kernels, refused
-        applicability, bounded results, or missing FH80 indices on the
-        shell/armor.
+        Three branches:
+          1. FACEHARD: run the full damage chain and emit damage_computed.
+          2. M79APCLC: emit m79_post_impact_computed with intermediates from
+             the kernel's Result.
+          3. Other (De Marre / Krupp / USN Empirical) or refused / bounded:
+             emit damage_unavailable with a human-readable reason.
         """
         kernel_name = self.kernel_combo.currentText()
-        if kernel_name != "FACEHARD":
-            self.damage_unavailable.emit(
-                f"Damage state is FACEHARD-only; current kernel is {kernel_name}."
-            )
-            return
+
+        # Refused / bounded short-circuit — applies to every kernel.
         if isinstance(result, BoundedResult):
             self.damage_unavailable.emit(
-                "Damage state not computed for unsourced-PQF (BoundedResult)."
+                "Post-impact not computed for unsourced-PQF (BoundedResult)."
             )
             return
         if isinstance(result, Result) and result.applicability.level is Applicability.REFUSE:
             self.damage_unavailable.emit(
-                f"FACEHARD refused this shot: {result.applicability.message}"
+                f"{kernel_name} refused this shot: {result.applicability.message}"
             )
             return
+
+        # M79APCLC branch: post-impact analytics live in result.intermediates.
+        if kernel_name == "M79APCLC":
+            self._emit_m79_post_impact(result, inp, armor, gun, shell)
+            return
+
+        # Other non-FACEHARD kernels — no post-impact analytics available.
+        if kernel_name != "FACEHARD":
+            self.damage_unavailable.emit(
+                f"{kernel_name} kernel does not produce post-impact analytics."
+            )
+            return
+
+        # FACEHARD branch: requires full FH80 index mapping on shell + armor.
         if (
             shell.fh80_nation_index is None
             or shell.fh80_projectile_index is None
@@ -788,6 +809,36 @@ class CalcView(QWidget):
             "kernel_audit": list(bl.audit),
         }
         self.damage_computed.emit(dmg, context)
+
+    def _emit_m79_post_impact(
+        self,
+        result,
+        inp: ShotInputs,
+        armor: Armor,
+        gun: Gun,
+        shell: Shell,
+    ) -> None:
+        """Pull post-impact analytics out of the M79APCLC Result and emit
+        them on `m79_post_impact_computed`. v1.6 Item 7 follow-on."""
+        if not isinstance(result, Result):
+            self.damage_unavailable.emit(
+                "M79APCLC produced no Result (refused or bounded)."
+            )
+            return
+        # The kernel populates these intermediates directly (see
+        # M79APCLCKernel.compute → return Result(..., intermediates={...})).
+        intermediates = dict(result.intermediates)
+        context = {
+            "gun_name": gun.name,
+            "shell_id": shell.id,
+            "armor_name": armor.name,
+            "plate_thickness_in": inp.plate_thickness_in,
+            "vs_fps": inp.striking_velocity_fps,
+            "ob_deg": inp.obliquity_deg,
+            "nbl_fps": result.naval_limit_fps,
+            "kernel_notes": list(result.notes),
+        }
+        self.m79_post_impact_computed.emit(intermediates, context)
 
     def _on_plot_clicked(self) -> None:
         gun = self._current_gun()

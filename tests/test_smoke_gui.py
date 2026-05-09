@@ -13,6 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from facehard2.data.loader import load_all  # noqa: E402
+from facehard2.gui.damage_view import DamageView  # noqa: E402
 from facehard2.gui.main_window import MainWindow  # noqa: E402
 
 
@@ -262,8 +263,8 @@ def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
 
     # Damage tab populated — PENTYP value is "PENTYP = N" not the empty dash.
     assert "PENTYP" in dv.pentyp_value.text()
-    # Empty banner hidden after a successful FACEHARD calc
-    assert dv.empty_banner.isHidden() or not dv.empty_banner.isVisible()
+    # FACEHARD pane is the active stack page after a FACEHARD calc.
+    assert dv.stack.currentIndex() == DamageView._STACK_FACEHARD
 
 
 def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
@@ -396,19 +397,53 @@ def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
     assert len(armor.pqf_m79apclc.pqf_neighbors) == 1
 
 
-def test_damage_view_shows_empty_state_for_non_facehard_kernel(qapp, registry) -> None:
-    """Switching to M79APCLC should clear the damage tab back to empty state."""
+def test_damage_view_shows_empty_state_for_kernel_without_post_impact(
+    qapp, registry,
+) -> None:
+    """Switching to a non-post-impact kernel (De Marre) clears the damage
+    tab back to its empty pane."""
     window = MainWindow(registry)
     cv = window.calc_view
     dv = window.damage_view
 
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_classB_WWII"))
-    cv.kernel_combo.setCurrentText("M79APCLC")
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    cv.kernel_combo.setCurrentText("De Marre")
     cv.override_check.setChecked(True)
     cv.vstrike_manual.setValue(2000.0)
     cv.aof_manual.setValue(10.0)
     cv.calculate()
 
-    # Empty banner should be visible and contain a hint
-    assert dv.empty_banner.text() != ""
-    assert "FACEHARD" in dv.empty_banner.text()
+    # The damage tab should be on its empty pane.
+    assert dv.stack.currentIndex() == DamageView._STACK_EMPTY
+    assert "De Marre" in dv.empty_banner.text()
+
+
+def test_damage_view_renders_m79_post_impact(qapp, registry) -> None:
+    """v1.6 Item 7 follow-on: running M79APCLC populates the M79 pane on
+    the damage tab (BFPEN regime, EX/DF, VR, energy density)."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+    dv = window.damage_view
+
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
+    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    cv.kernel_combo.setCurrentText("M79APCLC")
+    cv.thickness_spin.setValue(8.0)
+    # Drive a high-VS shot that should produce a complete penetration so
+    # VR / EX populate as finite values rather than the -1 sentinel.
+    cv.override_check.setChecked(True)
+    cv.vstrike_manual.setValue(2400.0)
+    cv.aof_manual.setValue(10.0)
+    cv.aof_detailed.setValue(10.0)
+    cv.calculate()
+
+    # M79 pane is the active stack page.
+    assert dv.stack.currentIndex() == DamageView._STACK_M79
+    # Header: BFPEN regime label populated (not the empty dash).
+    assert dv.m79_bfpen_value.text() != "—"
+    # Reference velocities populated.
+    assert "fps" in dv.m79_nbl_value.text()
+    # VR populated as a velocity (not the em-dash sentinel) since VS > NBL.
+    assert "fps" in dv.m79_vr_value.text()
+    # Energy density rendered.
+    assert "ft·lbs/in³" in dv.m79_energy_value.text()

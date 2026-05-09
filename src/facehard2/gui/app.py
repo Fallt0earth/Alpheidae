@@ -1,4 +1,4 @@
-"""QApplication entrypoint for the Naval Penetration Simulator GUI."""
+"""QApplication entrypoint for the Facehard 2.0 GUI."""
 
 from __future__ import annotations
 

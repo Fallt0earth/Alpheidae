@@ -1,20 +1,22 @@
-"""Damage State tab — exposes the FACEHARD post-impact damage state machine
-to the historian.
+"""Damage State tab — exposes the post-impact analytics of whichever
+kernel was last run.
 
-The Calculation tab handles ballistic limits (VLMT/VHOL); this tab handles
-what happens AFTER the projectile reaches the plate. Outputs:
+Two modes drive a `QStackedWidget`:
 
-- PENTYP — categorical penetration outcome (0 = no holing, 6 = complete pen)
-- PENFLG — penetration regime flag (0/1/2)
-- EX, OBDF, OB45 — exit angle / post-impact obliquity / OB-45 fraction
-- Plug weights — normal / delta / total
-- Velocities — VNPLUG, VDPLUG, VR
-- Damage flags — NSBRK / BRK / BDYDM / CRTGD with NDAP / CRTAPR thresholds
-- Audit trail and applicability notes
+  - **FACEHARD mode** (the original v1.4 panel) — full post-impact damage
+    state machine: PENTYP, PENFLG, EX/OBDF/OB45, plug weights (normal /
+    delta / total), velocities (VNPLUG / VDPLUG / VR), damage flags
+    (NSBRK / BRK / BDYDM / CRTGD with NDAP / CRTAPR thresholds), and
+    the BAS-line audit trail.
 
-Empty-state messaging when no FACEHARD calculation has run yet, or when
-the user selected a non-FACEHARD kernel (M79APCLC / De Marre / Krupp /
-USN Empirical do not produce damage outputs).
+  - **M79APCLC mode** (v1.6 Item 7 follow-on) — the homogeneous-armor
+    kernel's post-impact analytics: BFPEN regime label, EX / DF,
+    NBL_NF / VMIN reference velocities, VR, and energy density (with
+    its cos²(OB) normal component).
+
+Empty-state messaging when no calculation has run yet, or when the
+user selected a kernel that doesn't produce post-impact outputs
+(De Marre / Krupp / USN Empirical).
 
 In remembrance of Nathan Okun (d. 2024).
 """
@@ -32,12 +34,21 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
+    QStackedWidget,
     QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
 from facehard2.calc.facehard.damage import PENTYP_LABELS, DamageOutputs
+
+
+_BFPEN_LABELS: dict[int, str] = {
+    0: "0 — nose-first (OB ≤ 45°)",
+    1: "1 — base-first (OB > 45°, VS < NBL_NF)",
+    -1: "-1 — nose-first (OB > 45°, NBL_NF = NBL)",
+    -2: "-2 — nose-first (OB > 45°, VS ≥ NBL_NF)",
+}
 
 
 def _format_velocity(v: float) -> str:
@@ -58,40 +69,68 @@ def _format_weight(w: float) -> str:
 
 
 class DamageView(QWidget):
-    """Renders FACEHARD post-impact damage state.
+    """Renders post-impact analytics for FACEHARD or M79APCLC.
 
-    Receives DamageOutputs + context dict via `update_damage(outputs, context)`.
-    The CalcView emits these on every successful FACEHARD calculation.
+    Two stacked panes select on the kernel's output shape:
+      - `update_damage(outputs, context)` — FACEHARD path; full damage
+        state machine. Emitted by CalcView on every successful FACEHARD
+        calculation.
+      - `update_m79(intermediates, context)` — M79APCLC path; post-impact
+        analytics from `Result.intermediates`. Emitted by CalcView on
+        every successful M79APCLC calculation.
     """
+
+    # QStackedWidget indices
+    _STACK_EMPTY = 0
+    _STACK_FACEHARD = 1
+    _STACK_M79 = 2
 
     def __init__(self) -> None:
         super().__init__()
         self._build_ui()
         self.show_empty_state(
-            "Run a FACEHARD calculation on the Calculation tab to populate "
-            "the post-impact damage state."
+            "Run a FACEHARD or M79APCLC calculation on the Calculation tab "
+            "to populate the post-impact panel."
         )
 
     # --- UI construction -----------------------------------------------------
 
     def _build_ui(self) -> None:
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
 
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self._build_empty_pane())     # _STACK_EMPTY = 0
+        self.stack.addWidget(self._build_facehard_pane())  # _STACK_FACEHARD = 1
+        self.stack.addWidget(self._build_m79_pane())       # _STACK_M79 = 2
+        outer.addWidget(self.stack)
+
+    def _build_empty_pane(self) -> QWidget:
         body = QWidget()
         layout = QVBoxLayout(body)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(12)
-
-        # Empty-state banner (visible only before first calc)
+        layout.setContentsMargins(40, 40, 40, 40)
         self.empty_banner = QLabel("")
         self.empty_banner.setStyleSheet(
             "background:#eef; color:#225; border:1px solid #99c; "
             "padding:12px; font-style:italic;"
         )
         self.empty_banner.setWordWrap(True)
-        self.empty_banner.setVisible(False)
         layout.addWidget(self.empty_banner)
+        layout.addStretch()
+        return body
+
+    def _build_facehard_pane(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        kernel_tag = QLabel("<b>Kernel:</b> FACEHARD")
+        kernel_tag.setStyleSheet("color:#225; padding:4px;")
+        kernel_tag.setTextFormat(Qt.TextFormat.RichText)
+        layout.addWidget(kernel_tag)
 
         # Header / verdict
         header_box = QGroupBox("Penetration Outcome (PENTYP)")
@@ -161,9 +200,98 @@ class DamageView(QWidget):
         layout.addWidget(self.provenance)
 
         scroll.setWidget(body)
-        outer = QHBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
+        return scroll
+
+    def _build_m79_pane(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        kernel_tag = QLabel("<b>Kernel:</b> M79APCLC (homogeneous armor)")
+        kernel_tag.setStyleSheet("color:#225; padding:4px;")
+        kernel_tag.setTextFormat(Qt.TextFormat.RichText)
+        layout.addWidget(kernel_tag)
+
+        # Header — penetration regime (BFPEN)
+        regime_box = QGroupBox("Penetration Regime (BFPEN)")
+        regime_layout = QVBoxLayout(regime_box)
+        self.m79_bfpen_value = QLabel("—")
+        rf = self.m79_bfpen_value.font()
+        rf.setPointSize(rf.pointSize() + 4)
+        rf.setBold(True)
+        self.m79_bfpen_value.setFont(rf)
+        self.m79_bfpen_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.m79_bfpen_value.setWordWrap(True)
+        regime_layout.addWidget(self.m79_bfpen_value)
+        layout.addWidget(regime_box)
+
+        # Detail groups in two columns
+        details_row = QHBoxLayout()
+        details_row.setSpacing(12)
+
+        # Left: reference velocities (NBL family)
+        ref_box = QGroupBox("Reference Velocities")
+        ref_form = QFormLayout(ref_box)
+        self.m79_nbl_value = QLabel("—")
+        self.m79_nbl_nf_value = QLabel("—")
+        self.m79_vmin_value = QLabel("—")
+        ref_form.addRow("NBL (full-body pen):", self.m79_nbl_value)
+        ref_form.addRow("NBL_NF (nose-first):", self.m79_nbl_nf_value)
+        ref_form.addRow("VMIN (energy NBL):", self.m79_vmin_value)
+        details_row.addWidget(ref_box, 1)
+
+        # Right: post-impact (exit, deflection, residual, energy)
+        out_box = QGroupBox("Post-Impact")
+        out_form = QFormLayout(out_box)
+        self.m79_ex_value = QLabel("—")
+        self.m79_df_value = QLabel("—")
+        self.m79_vr_value = QLabel("—")
+        vrf = self.m79_vr_value.font()
+        vrf.setBold(True)
+        self.m79_vr_value.setFont(vrf)
+        self.m79_energy_value = QLabel("—")
+        self.m79_energy_normal_value = QLabel("—")
+        out_form.addRow("EX (exit angle):", self.m79_ex_value)
+        out_form.addRow("DF (deflection):", self.m79_df_value)
+        out_form.addRow("VR (residual):", self.m79_vr_value)
+        out_form.addRow("Energy density:", self.m79_energy_value)
+        out_form.addRow("Energy (cos²OB norm):", self.m79_energy_normal_value)
+        details_row.addWidget(out_box, 1)
+
+        details_container = QWidget()
+        details_container.setLayout(details_row)
+        layout.addWidget(details_container)
+
+        # Notes / audit
+        audit_box = QGroupBox("Notes")
+        audit_layout = QVBoxLayout(audit_box)
+        self.m79_audit_text = QTextEdit()
+        self.m79_audit_text.setReadOnly(True)
+        af = QFont("Consolas, Courier New, monospace")
+        af.setStyleHint(QFont.StyleHint.Monospace)
+        self.m79_audit_text.setFont(af)
+        self.m79_audit_text.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding,
+        )
+        audit_layout.addWidget(self.m79_audit_text)
+        copy_btn = QPushButton("Copy notes")
+        copy_btn.clicked.connect(
+            lambda: self.m79_audit_text.selectAll() or self.m79_audit_text.copy()
+        )
+        audit_layout.addWidget(copy_btn)
+        layout.addWidget(audit_box, stretch=1)
+
+        # Provenance footer
+        self.m79_provenance = QLabel("")
+        self.m79_provenance.setWordWrap(True)
+        self.m79_provenance.setStyleSheet("color:#666; padding:4px;")
+        layout.addWidget(self.m79_provenance)
+
+        scroll.setWidget(body)
+        return scroll
 
     def _build_angles_group(self) -> QGroupBox:
         box = QGroupBox("Penetration Geometry")
@@ -223,33 +351,22 @@ class DamageView(QWidget):
     # --- Public API ----------------------------------------------------------
 
     def show_empty_state(self, message: str) -> None:
-        """Display a message instead of damage data (no FACEHARD calc yet)."""
+        """Display a message instead of post-impact data (no calc, or
+        a kernel that doesn't produce post-impact outputs)."""
         self.empty_banner.setText(message)
-        self.empty_banner.setVisible(True)
-        self.pentyp_value.setText("—")
-        self.pentyp_label.setText("(no calculation)")
-        for w in (
-            self.penflg_value, self.ex_value, self.obdf_value, self.ob45_value,
-            self.normplug_value, self.deltaplug_value, self.totplug_value,
-            self.vnplug_value, self.vdplug_value, self.vr_value,
-            self.nsbrk_value, self.brk_value, self.bdydm_value,
-            self.crtgd_value, self.ndap_value, self.crtapr_value,
-        ):
-            w.setText("—")
-        self.audit_text.clear()
-        self.provenance.setText("")
+        self.stack.setCurrentIndex(self._STACK_EMPTY)
 
     def update_damage(
         self,
         outputs: DamageOutputs,
         context: dict,
     ) -> None:
-        """Render the supplied DamageOutputs.
+        """Render FACEHARD post-impact damage state.
 
         `context` carries display metadata: gun_name, shell_id, armor_name,
         plate_thickness_in, vs_fps, ob_deg, kernel_audit (list[str]).
         """
-        self.empty_banner.setVisible(False)
+        self.stack.setCurrentIndex(self._STACK_FACEHARD)
 
         # Header
         self.pentyp_value.setText(f"PENTYP = {outputs.pentyp}")
@@ -302,3 +419,56 @@ class DamageView(QWidget):
         )
         self.provenance.setText(prov)
         self.provenance.setTextFormat(Qt.TextFormat.RichText)
+
+    def update_m79(
+        self,
+        intermediates: dict,
+        context: dict,
+    ) -> None:
+        """Render M79APCLC post-impact analytics from Result.intermediates.
+
+        Expected keys in `intermediates` (populated by M79APCLCKernel.compute):
+        NBL_NF, VMIN, BFPEN, EX, DF, VR, EnergyDensity_ft_lbs_in3,
+        EnergyNormal_ft_lbs_in3.
+
+        `context` carries display metadata: gun_name, shell_id, armor_name,
+        plate_thickness_in, vs_fps, ob_deg, kernel_notes (list[str]),
+        nbl_fps (the kernel's own NBL).
+        """
+        self.stack.setCurrentIndex(self._STACK_M79)
+
+        # Penetration regime header
+        bfpen = int(intermediates.get("BFPEN", 0))
+        self.m79_bfpen_value.setText(_BFPEN_LABELS.get(bfpen, f"{bfpen}"))
+
+        # Reference velocities
+        nbl = float(context.get("nbl_fps", 0.0))
+        self.m79_nbl_value.setText(_format_velocity(nbl))
+        self.m79_nbl_nf_value.setText(_format_velocity(intermediates.get("NBL_NF", -1.0)))
+        self.m79_vmin_value.setText(_format_velocity(intermediates.get("VMIN", -1.0)))
+
+        # Post-impact (sentinel -1 = not defined / VS < NBL)
+        self.m79_ex_value.setText(_format_angle(intermediates.get("EX", -1.0)))
+        self.m79_df_value.setText(_format_angle(intermediates.get("DF", -1.0)))
+        self.m79_vr_value.setText(_format_velocity(intermediates.get("VR", -1.0)))
+
+        ed = intermediates.get("EnergyDensity_ft_lbs_in3", float("nan"))
+        en = intermediates.get("EnergyNormal_ft_lbs_in3", float("nan"))
+        self.m79_energy_value.setText(f"{ed:,.0f} ft·lbs/in³" if ed == ed else "—")
+        self.m79_energy_normal_value.setText(f"{en:,.0f} ft·lbs/in³" if en == en else "—")
+
+        # Notes block
+        notes = context.get("kernel_notes", [])
+        self.m79_audit_text.setPlainText("\n".join(notes))
+
+        # Provenance
+        prov = (
+            f"<b>{context.get('gun_name', '')}</b> firing "
+            f"<b>{context.get('shell_id', '')}</b> @ "
+            f"<b>{context.get('vs_fps', 0):.0f} fps</b> "
+            f"vs <b>{context.get('armor_name', '')}</b> "
+            f"({context.get('plate_thickness_in', 0):.1f}\" @ "
+            f"{context.get('ob_deg', 0):.2f}° from-normal)"
+        )
+        self.m79_provenance.setText(prov)
+        self.m79_provenance.setTextFormat(Qt.TextFormat.RichText)

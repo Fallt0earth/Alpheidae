@@ -49,8 +49,11 @@ class MainWindow(QMainWindow):
         # button (v1.6 historian-feedback wind-rose chart).
         self.calc_view.bearing_sweep_requested.connect(self._handle_bearing_sweep_request)
 
-        # The damage tab subscribes to the calc view's FACEHARD signals.
+        # The damage tab subscribes to the calc view's post-impact signals.
+        # Two kernels populate it: FACEHARD (full damage state machine) and
+        # M79APCLC (post-impact analytics — v1.6 Item 7 follow-on).
         self.calc_view.damage_computed.connect(self.damage_view.update_damage)
+        self.calc_view.m79_post_impact_computed.connect(self.damage_view.update_m79)
         self.calc_view.damage_unavailable.connect(self.damage_view.show_empty_state)
 
         tabs.addTab(self.calc_view, "Calculation")

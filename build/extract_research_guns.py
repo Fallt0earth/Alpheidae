@@ -76,8 +76,6 @@ def main() -> int:
         REPO_ROOT / "Docs" / "research_request_findings_3.md",
     ]
 
-    existing_ids = {p.stem for p in GUNS_DIR.glob("*.yaml")}
-
     written: list[str] = []
     skipped_existing: list[str] = []
     skipped_non_gun: list[str] = []
@@ -99,10 +97,8 @@ def main() -> int:
             fname = filename_for(gun_id)
             target = GUNS_DIR / fname
             if target.exists() and not args.overwrite:
-                # Match against case-folded existing names
-                if fname.lower() in {p.lower() for p in existing_ids}:
-                    skipped_existing.append(f"{gun_id} -> {fname} (exists)")
-                    continue
+                skipped_existing.append(f"{gun_id} -> {fname} (exists)")
+                continue
             if args.dry_run:
                 print(f"DRY: would write {target} ({len(raw)} bytes)")
             else:

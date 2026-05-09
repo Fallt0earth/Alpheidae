@@ -501,7 +501,7 @@ class BearingSweepView(QWidget):
         with path.open("w", encoding="utf-8-sig", newline="") as f:
             writer = csv.writer(f)
             # Header block: scenario inputs
-            writer.writerow(["# Naval Penetration — bearing sweep export"])
+            writer.writerow(["# Facehard 2.0 — bearing sweep export"])
             writer.writerow(["# Gun", gun_name])
             writer.writerow(["# Shell", request.shell_id])
             writer.writerow(["# Armor", request.armor_id])

@@ -229,8 +229,8 @@ ensure that gift remains usable for future generations.
 
 For an active modernized GUI tool that uses faithful Python ports of
 Okun's calculations (validated bit-for-bit against the binaries in this
-bundle), see the Naval Penetration Simulator that ships alongside this
-preservation bundle.
+bundle), see Facehard 2.0 — the open-source successor to Nathan Okun's
+FACEHARD 8.0 — which ships alongside this preservation bundle.
 """
 
 ATTRIBUTION_TXT = """ATTRIBUTION
@@ -248,7 +248,7 @@ unmodified for continued accessibility.
 
 The wrapper components (DOSBox-Staging configurations, launcher scripts,
 README and attribution texts) are released under the MIT License along
-with the rest of the Naval Penetration Simulator project. They contain
+with the rest of the Facehard 2.0 project. They contain
 no Okun-authored material.
 
 DOSBox-Staging itself is GPLv2-licensed; consult its bundled LICENSE if
