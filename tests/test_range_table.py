@@ -6,13 +6,13 @@ import math
 
 import pytest
 
-from facehard2.ballistics.range_table import (
+from alpheidae.ballistics.range_table import (
     BallisticLookup,
     RangeTableMiss,
     lookup,
     sweep_range,
 )
-from facehard2.data.models import (
+from alpheidae.data.models import (
     Atmosphere,
     RangeTable,
     RangeTableRow,

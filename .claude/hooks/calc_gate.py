@@ -1,7 +1,7 @@
-"""PostToolUse gate: run FACEHARD parity tests after edits to src/facehard2/calc/.
+"""PostToolUse gate: run FACEHARD parity tests after edits to src/alpheidae/calc/.
 
 Reads the Claude Code hook payload from stdin, filters to edits inside
-src/facehard2/calc/, and runs the facehard_parity-marked tests. Exits 2 with
+src/alpheidae/calc/, and runs the facehard_parity-marked tests. Exits 2 with
 stderr piped to Claude on failure so the model sees the regression.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ def main() -> int:
         return 0
 
     repo = Path(__file__).resolve().parents[2]
-    calc_root = (repo / "src" / "facehard2" / "calc").resolve()
+    calc_root = (repo / "src" / "alpheidae" / "calc").resolve()
 
     touched_calc = False
     for raw in _file_paths(payload):

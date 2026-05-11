@@ -48,7 +48,7 @@ without Python or any project dependencies installed.
    neighbor; "Penetration: INDETERMINATE".
 
 5. **About tab:**
-   - Switch to About. Confirm "In Remembrance — Nathan Okun (d. 2024)"
+   - Switch to About. Confirm "With Gratitude — Nathan Okun"
      section is visible and respectful, with attribution links to navweaps
      and combinedfleet that open in the system browser.
 

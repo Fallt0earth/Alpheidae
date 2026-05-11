@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from facehard2.geometry.compound_angle import (
+from alpheidae.geometry.compound_angle import (
     DetailedAngleInputs,
     TargetClass,
     expert_obliquity,

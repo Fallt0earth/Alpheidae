@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from facehard2.data.loader import DataValidationError, load_all
-from facehard2.data.models import ArmorType, ShellType
+from alpheidae.data.loader import DataValidationError, load_all
+from alpheidae.data.models import ArmorType, ShellType
 
 
 @pytest.fixture
@@ -104,20 +104,54 @@ def test_cross_reference_gun_links_range_table(data_root) -> None:
 
 
 def test_find_dosbox_exe_env_override(tmp_path, monkeypatch) -> None:
-    """FACEHARD2_DOSBOX_EXE env var must take precedence over auto-discovery."""
-    from facehard2.data.packaging import find_dosbox_exe
+    """ALPHEIDAE_DOSBOX_EXE env var must take precedence over auto-discovery."""
+    from alpheidae.data.packaging import find_dosbox_exe
 
     fake_exe = tmp_path / "fake_dosbox.exe"
     fake_exe.write_bytes(b"")
-    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(fake_exe))
+    monkeypatch.setenv("ALPHEIDAE_DOSBOX_EXE", str(fake_exe))
     assert find_dosbox_exe() == fake_exe
+
+
+def test_find_dosbox_exe_legacy_facehard2_env_var_still_works(tmp_path, monkeypatch) -> None:
+    """Back-compat shim: $FACEHARD2_DOSBOX_EXE from v1.7 is still honored
+    (with a DeprecationWarning) so users who set it in their shell don't
+    break on the v1.7 → alpheidae rename."""
+    import warnings
+
+    from alpheidae.data.packaging import find_dosbox_exe
+
+    fake_exe = tmp_path / "fake_dosbox.exe"
+    fake_exe.write_bytes(b"")
+    monkeypatch.delenv("ALPHEIDAE_DOSBOX_EXE", raising=False)
+    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(fake_exe))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert find_dosbox_exe() == fake_exe
+    assert any(issubclass(w.category, DeprecationWarning) for w in caught), (
+        "expected a DeprecationWarning when matching the legacy env var"
+    )
+
+
+def test_find_dosbox_exe_new_env_var_takes_precedence_over_legacy(tmp_path, monkeypatch) -> None:
+    """If both env vars are set, ALPHEIDAE_DOSBOX_EXE wins."""
+    from alpheidae.data.packaging import find_dosbox_exe
+
+    new_exe = tmp_path / "new.exe"
+    new_exe.write_bytes(b"")
+    legacy_exe = tmp_path / "legacy.exe"
+    legacy_exe.write_bytes(b"")
+    monkeypatch.setenv("ALPHEIDAE_DOSBOX_EXE", str(new_exe))
+    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(legacy_exe))
+    assert find_dosbox_exe() == new_exe
 
 
 def test_find_dosbox_exe_returns_none_when_missing(tmp_path, monkeypatch) -> None:
     """Missing dosbox returns None (caller raises a friendly SystemExit)."""
-    from facehard2.data.packaging import find_dosbox_exe
+    from alpheidae.data.packaging import find_dosbox_exe
 
-    monkeypatch.setenv("FACEHARD2_DOSBOX_EXE", str(tmp_path / "nope.exe"))
+    monkeypatch.setenv("ALPHEIDAE_DOSBOX_EXE", str(tmp_path / "nope.exe"))
+    monkeypatch.delenv("FACEHARD2_DOSBOX_EXE", raising=False)
     monkeypatch.setenv("DOSBOX_EXE", str(tmp_path / "nope2.exe"))
     # Stub PATH lookups + skip Windows install paths by pointing
     # LOCALAPPDATA / ProgramFiles at empty dirs
@@ -132,12 +166,82 @@ def test_find_dosbox_exe_returns_none_when_missing(tmp_path, monkeypatch) -> Non
 
 def test_user_data_root_returns_platform_path() -> None:
     """user_data_root() must return a platform-appropriate Path under
-    the facehard2 application directory."""
-    from facehard2.data.packaging import user_data_root
+    the alpheidae application directory."""
+    from alpheidae.data.packaging import user_data_root
 
     p = user_data_root()
     assert p.name == "user_data"
-    assert p.parent.name == "facehard2"
+    assert p.parent.name == "alpheidae"
+
+
+def test_migrate_legacy_user_data_copies_v1_7_files(tmp_path, monkeypatch) -> None:
+    """One-shot migration carries v1.7 saved entries into the alpheidae dir."""
+    from alpheidae.data import packaging
+
+    # Redirect APPDATA so we don't touch the real user dir
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr("sys.platform", "win32")
+
+    legacy = tmp_path / "facehard2" / "user_data" / "armors"
+    legacy.mkdir(parents=True)
+    (legacy / "demo.yaml").write_text("id: DEMO\n", encoding="utf-8")
+
+    msg = packaging.migrate_legacy_user_data()
+    assert msg is not None and "Migrated 1" in msg
+
+    new_root = packaging.user_data_root()
+    assert (new_root / "armors" / "demo.yaml").read_text() == "id: DEMO\n"
+    assert (new_root / ".migrated_from_facehard2").exists()
+
+
+def test_migrate_legacy_user_data_is_idempotent(tmp_path, monkeypatch) -> None:
+    """Second call after a successful migration is a no-op."""
+    from alpheidae.data import packaging
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr("sys.platform", "win32")
+
+    legacy = tmp_path / "facehard2" / "user_data" / "armors"
+    legacy.mkdir(parents=True)
+    (legacy / "demo.yaml").write_text("id: DEMO\n", encoding="utf-8")
+
+    first = packaging.migrate_legacy_user_data()
+    assert first is not None
+    second = packaging.migrate_legacy_user_data()
+    assert second is None  # marker exists, no-op
+
+
+def test_migrate_legacy_user_data_no_legacy_dir(tmp_path, monkeypatch) -> None:
+    """Cold install (no v1.7 dir) returns None and writes the marker."""
+    from alpheidae.data import packaging
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr("sys.platform", "win32")
+
+    msg = packaging.migrate_legacy_user_data()
+    assert msg is None
+    assert (packaging.user_data_root() / ".migrated_from_facehard2").exists()
+
+
+def test_migrate_legacy_user_data_does_not_overwrite_existing(tmp_path, monkeypatch) -> None:
+    """If the historian has already saved a same-named file in the new dir,
+    the legacy copy is skipped — never clobber user edits."""
+    from alpheidae.data import packaging
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr("sys.platform", "win32")
+
+    legacy = tmp_path / "facehard2" / "user_data" / "armors"
+    legacy.mkdir(parents=True)
+    (legacy / "demo.yaml").write_text("id: LEGACY\n", encoding="utf-8")
+
+    new_armors = tmp_path / "alpheidae" / "user_data" / "armors"
+    new_armors.mkdir(parents=True)
+    (new_armors / "demo.yaml").write_text("id: NEW_EDIT\n", encoding="utf-8")
+
+    packaging.migrate_legacy_user_data()
+    # The pre-existing edit is preserved
+    assert (new_armors / "demo.yaml").read_text() == "id: NEW_EDIT\n"
 
 
 def test_load_all_with_no_user_data_returns_empty_user_sets(data_root) -> None:

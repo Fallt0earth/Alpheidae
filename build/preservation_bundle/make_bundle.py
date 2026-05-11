@@ -174,7 +174,7 @@ This zip preserves Nathan Okun's original FACEHARD 8.0 and M79APCLC
 naval-armor-penetration calculation programs in a form that runs on any
 modern Windows / macOS / Linux system, indefinitely.
 
-Nathan Okun (1949-2024) freely shared his decades of naval armor research
+Nathan Okun freely shared his decades of naval armor research
 with the historian and wargaming communities. This bundle ensures his
 methods remain accessible long after the original 16-bit DOS binaries can
 no longer run natively on modern operating systems.
@@ -221,15 +221,15 @@ Run_M79APCLC.{bat|command|sh}   Cross-platform launchers for M79APCLC
 ATTRIBUTION.txt                 Full source attribution and credits
 README.txt                      This file
 
------ IN REMEMBRANCE -----
+----- WITH GRATITUDE -----
 
-Nathan Okun (d. 2024) gave the naval-history community the gift of his
+Nathan Okun gave the naval-history community the gift of his
 research, freely and persistently. This bundle is a small attempt to
 ensure that gift remains usable for future generations.
 
 For an active modernized GUI tool that uses faithful Python ports of
 Okun's calculations (validated bit-for-bit against the binaries in this
-bundle), see Facehard 2.0 — the open-source successor to Nathan Okun's
+bundle), see Alpheidae — the open-source successor to Nathan Okun's
 FACEHARD 8.0 — which ships alongside this preservation bundle.
 """
 
@@ -248,7 +248,7 @@ unmodified for continued accessibility.
 
 The wrapper components (DOSBox-Staging configurations, launcher scripts,
 README and attribution texts) are released under the MIT License along
-with the rest of the Facehard 2.0 project. They contain
+with the rest of the Alpheidae project. They contain
 no Okun-authored material.
 
 DOSBox-Staging itself is GPLv2-licensed; consult its bundled LICENSE if

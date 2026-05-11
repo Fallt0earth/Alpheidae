@@ -1,0 +1,48 @@
+Category,Country,Material,Company,Time Frame,Tensile (kpsi),Yield (kpsi),Y/T Ratio,% EL,% RA,Brinell (face/back for FH)
+Misc Homogeneous,All,Pure Iron,All,1855-present,42,26,0.62,42,72,80
+Misc Homogeneous,All,Average Wrought Iron Construction and Armor Material,All,1855-1890,47,26,0.55,22,68,105
+Misc Homogeneous,All,"Average ""Mild/Medium"" Construction Steel and Armor",All,1876-Present,53-68,35-45,0.66,16-25,40-65,120-140
+Misc Homogeneous,All,Average High-Tensile Construction and Light Armor Steel (HT/HTS),All,1895-Present,78,47,0.60,22,68,160
+Misc Homogeneous,Germany,Schiffbaustahl (1890),All,1890-1901,53,28,0.53,16,c.58,120
+Misc Homogeneous,Germany,Schiffbaustahl I,All,1901-1931,50-58,28,0.48-0.56,22-25,65-68,120
+Misc Homogeneous,Germany,Schiffbaustahl II,All,1901-1931,58-68,34,0.50-0.59,18-22,60-65,140
+Misc Homogeneous,Germany,Schiffbaustahl III,All,1906-1935,80,51,0.64,18,c.60,160
+Misc Homogeneous,Germany,"Schiffbaustahl ""Ste. 42""",All,1931-1945,50,34,0.57,18,c.63,140
+Misc Homogeneous,Germany,"Schiffbaustahl ""Ste. 52""",All,1935-1945,74,51,0.69,18,c.58,150
+Misc Homogeneous,Germany,"WWI ""Low-%"" Nickel-Steel ""Protective"" Deck Armor",Krupp,1900-1918,73,45,0.62,21,c.65,150
+Misc Homogeneous,Germany,"WWI ""Low-%"" Nickel-Steel Anti-Torpedo Bulkheads",Krupp,1900-1918,78,50,0.64,21,c.64,160
+Misc Homogeneous,All,"Average Post-WWI Extra-High-Strength ""D"" Silicon-Manganese HT Steels",All,1925-present,89,55,0.62,22,64,170
+Misc Homogeneous,All,Average Nickel-Steel Armor,All,1890-1925,90,60,0.67,19,45,180
+Homog Cr-Ni,Germany,"""High-%"" Nickel-Steel",Krupp,1894-1918,113,78,0.69,20,60,220
+Homog Cr-Ni,Germany,"Post-WWI ""Krupp Non-Cemented"" (KNC) Armor",Krupp,1928-1934,c.113,c.78,c.69,c.20,c.60,c.220
+Homog Cr-Ni,Germany,"""Wotan Härte"" (Wh)",Krupp,1925-1945,113-127,79,0.62-0.70,18,60,225-250
+Homog Cr-Ni,Germany,"""Wotan Weich"" (Ww)",Krupp,1925-1945,92-117,68,0.64-0.74,22,65,180
+Homog Cr-Ni,Germany,"""Wotan Starrheit"" (Wsh)",Krupp,1925-1945,128-142,92,0.65-0.72,16,53,250-280
+Homog Cr-Ni,Britain,Average Krupp Non-Cemented (KNC) Armor,All,1900-1925,96-113,57-70,0.59-0.61,22,60,220
+Homog Cr-Ni,Britain,Average Post-1930 Non-Cemented Armor (NCA),All,1926-1946,120,85,0.71,25,60,225
+Homog Cr-Ni,Italy,"""Piastro Omogenee Nichel-Cromo-Vanadio"" (NCV) Light Armor",Terni,1929-1943,114.1,89.6,0.785,17.1,56,c.225
+Homog Cr-Ni,Italy,"""Acciaio Omogenee Duttile"" (AOD) Heavy Armor",Terni,1929-1943,136.6,110.7,0.81,15,38,281
+Homog Cr-Ni,U.S.,Carnegie Corp. Special Treatment Steel (STS) Armor/Construction Steel,Carnegie / Carnegie-Illinois / U.S. Steel,1910-1960,110-125,75-85,0.68,25,68,200-240
+Homog Cr-Ni,U.S.,"Average WWI-Era Class ""B"" Armor",All,1910-1932,108-117,85-92,0.79,22,60,240
+Homog Cr-Ni,U.S.,"Average WWII-Era Class ""B"" Armor",All,1933-1955,92-120,68-98,0.74-0.83,25,66,200-240
+Homog Cr-Ni,Japan,New Vickers Non-Cemented (NVNC) Armor,All,1926-1945,100-110,70-85,0.70-0.77,20,60,220
+Homog Cr-Ni,Japan,Molybdenum Non-Cemented (MNC) Armor,All,1941-1945,100-120,76-96,0.76-0.80,23,58,210-235
+Homog Cr-Ni,Japan,"Copper Non-Cemented (CNC, CNC1, & CNC2) Armor",All,1931-1945,110-122,85,0.70-0.72,22,58,225
+Pre-KC Face-Hardened,Germany,Grüson Chilled Cast Iron Land Fortification Armor,Grüson,1868-1890,22,22,1.00,0,0,475/163
+Pre-KC Face-Hardened,All,"Average ""Compound"" Hard-Steel-Faced Wrought Iron Armor",All,1878-1890,225,190,0.84,15,30,400/105
+Pre-KC Face-Hardened,All,Average Harveyized Mild Steel Armor,All,1891-1899,60-68,40-45,0.66-0.67,20-25,45,680/140
+Pre-KC Face-Hardened,All,Average Harveyized Nickel-Steel Armor,All,1890-1899,95,75,0.79,18,40,680/190
+Cr-Ni-Steel Face-Hardened,Germany,Average Original Krupp Cemented Armor (KC a/A),Krupp,1894-1918,92-105,61-71,0.66-0.68,18-22,c.59,680/225
+Cr-Ni-Steel Face-Hardened,Germany,Original 'Pocket-Battleship' Form of Krupp Cemented 'New Type' (KC n/A),Krupp,1928-1945,c.112-117,c.85-90,c.76,c.22,c.64,c.700/c.240
+Cr-Ni-Steel Face-Hardened,Germany,Thick-Plate Improved Krupp Cemented 'New Type' (KC n/A),Krupp,(post-1928),112-117,85-90,0.76,22,64,670/240
+Cr-Ni-Steel Face-Hardened,Austro-Hungary,Witkowitz Improved KC-Type Armor,Witkowitz,1905-1918,92-105,61-71,0.66-0.68,18-22,c.59,650/225
+Cr-Ni-Steel Face-Hardened,Britain,Average WWI-Era KC-Type Armor,All,1905-1925,96-113,57-64,0.53-0.57,20,58,650/210
+Cr-Ni-Steel Face-Hardened,Italy,WWI-Era Terni KC-Type Armor,All,1905-1918,,,,,,
+Cr-Ni-Steel Face-Hardened,Japan,1910-Recipe Vickers Cemented (VC) Armor,All,1915-1936,,,,,,
+Cr-Ni-Steel Face-Hardened,Britain,Post-1930 Cemented Armor (CA),All,1933-1946,120,85,0.71,25,60,600/225
+Cr-Ni-Steel Face-Hardened,Italy,Post-1930 Terni Cemented KC-Type Variable-Face-Thickness Armor,Terni,1929-1943,106-110,71-75,0.67-0.69,19-21,49-57,700/235
+Cr-Ni-Steel Face-Hardened,Japan,Vickers Hardened Non-Cemented Face-Hardened Armor (VH),All,1937-1945,98-106,63-82,0.64-0.77,23,58,515/210
+Cr-Ni-Steel Face-Hardened,U.S.,"Average WWI-Era Class ""A"" Armor",All,1900-1923,93-100,58-75,0.60-0.80,26,60,650/195
+Cr-Ni-Steel Face-Hardened,U.S.,"Pre-WWI Midvale Non-Cemented (MNC) Class ""A"" Armor",Midvale,1907-1912,100,60,0.60,26,66,490/200
+Cr-Ni-Steel Face-Hardened,U.S.,"Post-WWI Bethlehem Thin Chill (BTC) Class ""A"" Armor",Bethlehem & Midvale,1922-1923,93-100,58-75,0.60-0.80,26,60,650/200
+Cr-Ni-Steel Face-Hardened,U.S.,"Average WWII-Era Class ""A"" Armor",All,1933-1955,100-114,73-92,0.66-0.81,23-29,62-72,650/220

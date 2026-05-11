@@ -1,0 +1,142 @@
+Armor Type,Plate Section,Cemented Face %,Plate Thickness at Impact (inch),Cap Config,NBL Estimate (Okun),Obliquity (deg),Projectile ID,Projectile Diameter (inch),Projectile Weight (lb),Velocity (fps),Penetration Type,Penetration Depth (inch or Thru),Projectile Damage Codes,Plate Manufacturer,Cavity Present (Cv),Projectile Broke (Bk),Damage Details
+Harveyized Ni-Steel,Harvey 3in,33-50,3,None,NBL>>1800,0,Carp. AP,4,25,1206,IP,<0.5,BB NB,Carn,No,Yes,NC.
+Harveyized Ni-Steel,Harvey 3in,33-50,3,None,NBL>>1800,0,Carp. AP,4,25,1357,IP,<0.5,BB NB,Carn,No,Yes,NC.
+Harveyized Ni-Steel,Harvey 3in,33-50,3,None,NBL>>1800,0,Carp. AP,4,25,1800,IP,<0.5,BB NB,Carn,No,Yes,NC.
+Harveyized Ni-Steel,Harvey 3in,33-50,3,Soft-steel Johnson cylindrical (body ~24 lb),NBL<=1700 (Close),0,W-S. AP Shell,4,25,1700,CP,Thru,BB NB,Carn,No,Yes,All pieces in backing. No added cracks.
+Harveyized Ni-Steel,Harvey 4in,25-40,4,None,NBL>1977 (Close),0,Carp. AP Shell,5,50,1977,PP,Thru,BB NB,Carn,No,Yes (~Half projectile in backing. Conical plug.),NC.
+Harveyized Ni-Steel,Harvey 5in flat / 5-3.5in tapered (exp),~23-37,~4.25,None,NBL>>UNKNOWN,0,W-S. AP Shell,4,25,?,IP,<0.5,BB NB,Carn,No,Yes,FC. (4 impacts with same results)
+Harveyized Ni-Steel,Harvey 5in flat / 5-3.5in tapered (exp),~23-37,~4.25,None,NBL>>UNKNOWN,0,Carp. AP Shell,4,25,?,IP,<0.5,BB NB,Carn,No,Yes,FC. (4 impacts with same results)
+Harveyized Ni-Steel,Harvey 5in flat / 5-3.5in tapered (exp),~23-37,~4.25,Soft-steel Johnson cylindrical (body ~24 lb),NBL=<1711 (Close),0,W-S. AP Shell,4,25,1711,CP,Thru,BB NB,Carn,No,Yes,All proj. pieces in backing. No added cracks.
+Harveyized Ni-Steel,Harvey 5in,20-30,5,None,NBL>1712 (probably between 1850 & 2000),0,W-S. AP,5,50,1712,IP,2,BB NB NSIP,Carn,No,No,Crack in back bulge. Corner broke off.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,2110,PP,Thru,BB NB,Carn,Yes,Yes,"Nose stuck 18"" into backing. NC."
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,2030,PP,Thru,BB NB,Carn,Yes,No,One nose piece thru. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,1800,IP,4,BB NB NSIP,Carn,Yes,No,One TC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,1800,IP,2.7,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,2000,IP,4,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. Special,6,100,2000,IP,4.5,BB NB,Carn,Yes,Yes,Back spall. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,W-S. Special,6,100,1800,IP,4,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,W-S. Special,6,100,2100,Hole,Thru,BB NB,Carn,Yes,Yes,Projectile all in front. Old cracks widened.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,W-S. AP,6,100,2100,PP,Thru,BB NB,Carn,No,No,NC. Tip of broken nose just thru plate.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP,6,100,2100,IP,4,BB NB NSIP,Carn,No,No,One TC. Large back spall.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP Shell,6,100,1859,IP,<4,BB NB NSIP,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP Shell,6,100,1957,IP,<4,BB NB NSIP,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP Shell,6,~115,1986,IP,<4,BB NB,Carn,No,No,Projectile cavity filled with steel plug. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,W-S. AP Shell,6,100,1986,IP,<4,BB NB NSIP,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP Shell,6,100,2050,CP,Thru,BB NB,Carn,No,No,One Piece of projectile base in front. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,None,NBL>=2120 (Close),0,Carp. AP Shell,6,100,2122,CP,Thru,BB NB,Carn,No,No,Projectile in many small pieces. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~100.5,1986,IP,<4,BB NB NSIP,Carn,No,No,1/16in thick cap. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~101.5,1957,CP,Thru,BB NB,Carn,No,No,1/4in thick cap. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~101.5,1825,IP,4.5,BB NB,Carn,No,No,1/4in thick cap. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~103,1796,CP,Thru,BB NB,Carn,No,No,1/2in thick cap. Hole smooth. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~103,1807,IP,<4,BB NB,Carn,No,No,1/2in thick cap. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Copper contoured (body ~100 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,~103,1821,CP,Thru,BB NB,Carn,No,No,1/2in thick cap. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel 1in-thick contoured (French type?) (body ~100 lb),NBL<1784,0,Carp. AP Shell,6,~104,1784,CP,Thru,BB NB,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1785,CP,Thru,BB NB,Carn,No,No,Projectile in medium & large pieces. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1793,CP,Thru,BB NB,Carn,No,No,Projectile in few large pieces. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1813,Hole,?,BB NB,Carn,No,No,Projectile in many small pieces in front. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1821,PP,Thru,BB NB,Carn,No,No,~Half proj. pieces in back. Rough 7in hole.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1825,CP,Thru,BB NB,Carn,No,No,Projectile in large pieces. Smooth hole. NC.
+Harveyized Ni-Steel,Harvey 6in,15-25,6,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL=~1800 (Close),0,Carp. AP Shell,6,100,1986,CP,Thru,BB NB,Carn,No,No,Projectile in large pieces. Smooth hole. NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,None,NBL>>2100,0,John. AP Shot,6,103,2100,IP,3.75,BB NB NSIP,Carn,Yes,No,One TC. Face flaked.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,None,NBL>>2100,0,John. AP Shot,6,103,2100,IP,~4.5,BB NB NSIP,Carn,Yes,No,One TC. Face flaked.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,None,NBL>>2100,0,W-S. AP,6,100,2100,IP,5.4,BB NB NSIP,Carn,Yes,No,Several TC. Face flaked.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,None,NBL>>2100,0,W-S. AP Shell,6,100,1816,IP,3,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,None,NBL>>2100,0,Carp. AP Shell,6,100,1620,IP,2,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL<<2100,0,John. AP Shot,6,100,2100,CP,Thru,NB - Tip,Carn,Yes,Yes,Through everything. Smooth hole. NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL<<2100,0,John. AP Shot,6,100,2100,CP,Thru,NB,Carn,Yes,Yes,Through everything. Smooth hole. NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL<<2100,0,John. AP Shot,6,100,858,IP,<0.5,BB NB,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,Aluminum-bronze alloy Johnson cylindrical (body ~97.5 lb),NBL<<2100,0,John. AP Shot,6,100,2100,CP,Thru,NU,Carn,Yes,Yes,Through everything. Smooth hole. Many TC.
+Harveyized Ni-Steel,Harvey 7in,14.25-21.5,7,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL>2100,21,John. AP Shot,6,100,2100,Hole,5,BB NB,Carn,Yes,Yes,All projectile pieces in front. Plug thrown & imbedded in backing. One TC.
+Harveyized Ni-Steel,Harvey 8in flat / 8-4in tapered,,unknown,None,NBL>2149,0,Holt. AP,6,100,2149,IP,7,BB NB NSIP,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Whlr. AP,8,250,1701,IP,3.5,BB NB NSIP,Carn,No,No,Projectile pulverized. Plate dished 0.5in. NC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Midv. AP Exprmntl,8,250,1689,IP,7,BC NB NSIP,Carn,No,No,Projectile body cracked lengthwise. 4inx15in back bulge. Face flaked. One FC & one TC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Midv. AP Exprmntl,8,250,1799,IP,8.5,BU NB - Tip,Carn,No,No,"Proj. 6.5in shorter. 3.5inx21in back bulge, split open 9in wide. Face flaked. No new cracks."
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP Shell,8,250,1700,IP,4,BB NB NSIP,Carn,No,No,Projectile in 10 pieces. 2.25inx~8in back bulge. Face dish 1in x 48in. Several FC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1900,CP,Thru,BB NB,Carn,No,No,No more cracks.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1800,IP,6,BB NB NSIP,Carn,No,No,Projectile pulverized. Two TC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Whlr. AP,8,251,1800,IP,8,BB NB NSIP,Carn,No,No,Projectile pulverized. Several TC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Whlr. AP,8,251,1900,IP,7,BB NB NSIP,Carn,No,No,Projectile pulverized. Several TC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,W-S. AP,8,252,1900,CP,Thru,NB - Tip,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,W-S. AP,8,251,1900,CP,Thru,BsB,Carn,No,No,Projectile broke across at driving band. NC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,W-S. AP,8,251,1900,CP,Thru,None,Carn,No,No,NC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,W-S. AP Hvy Expr,8,260,2057,CP,Thru,BB NB,Carn,No,No,Broken plug 17in wide thrown. No other cracks.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,W-S. AP Exprmntl,8,250,1900,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. Many TC.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1900,CP,Thru,BC NC,Carn,No,No,Plate broke in two through hole.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1900,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. No more cracks.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1900,CP,Thru,BB NB,Carn,No,No,Projectile in 15 pieces. Broken plug thrown. Face flaked.
+Harveyized Ni-Steel,Harvey 8in,12.5-19,8,None,NBL=<1875 (Close),0,Carp. AP,8,250,1900,CP,Thru,BB NB,Carn,No,No,Projectile pulverized but all through. NC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,None,NBL>2100,0,Holt. AP,8,250,2076,IP,10,BB NB NSIP,Beth,Yes,No,Shallow dish. Face flaked. NC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,None,NBL>2100,0,Holt. AP,8,251,1950,IP,~6.5,BB NB NSIP,Carn,No,No,Shallow dish. Face flaked. One TC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,None,NBL>2100,0,W-S. AP,8,251,2080,IP,~7.3,BB NB NSIP,Carn,No,No,Projectile pulverized. Face flaked. One TC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,None,NBL>2100,0,Carp. AP,8,250,2064,IP,~7.3,BB NB NSIP,Carn,No,No,One TC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,None,NBL>2100,0,Carp. AP Shell,8,250,2064,IP,<4,BB NB,Carn,No,Yes,Projectile pulverized. One TC.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL>2100 & <<2500,0,John. AP Shot,6,100,2100,IP,7,BU NB NSIP,Carn,No,Yes,Proj. shortened. Old cracks widened; none new.
+Harveyized Ni-Steel,Harvey 10in,10-15,10,Soft-steel Johnson cylindrical (body ~97.5 lb),NBL>2100 & <<2500,0,John. AP Shot,6,100,2505,CP,Thru,BsB BC,Carn,No,Yes,Through everything. Projectile body slightly distorted. Base broke diagonally to driving band. Smooth hole. No new cracks.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (a),9-13.7,~11,None,NBL<<1942,0,W-S. AP,13,1100,1942,CP,Thru,BB NB,Carn,No,Yes,Through everything. Right side of plate broken up; backing crushed. All bolts bent.
+Harveyized Ni-Steel,Harvey 12in flat / 12-7in tapered,,unknown,None,NBL>1650 & <1810 (~1750 close),0,Carp. AP,13,1100,1473,IP,~9,BB NB NSIP,Beth,No,No,Projectile pulverized. Left side broken off plate through hole. Many TC. Face flaked.
+Harveyized Ni-Steel,Harvey 12in flat / 12-7in tapered,,unknown,None,NBL>1650 & <1810 (~1750 close),0,Carp. AP,13,1100,1650,IP,~8,BB NB NSIP,Beth,No,No,Projectile pulverized. Plate left upper corner broke off thru hole. Many TC. Face flaked.
+Harveyized Ni-Steel,Harvey 12in flat / 12-7in tapered,,unknown,None,NBL>1650 & <1810 (~1750 close),0,Carp. AP,13,1100,1810,CP,Thru,None,Beth,No,No,Dish 2in x (?). One TC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Whlr. AP,12,850,1769,CP,Thru,None,Beth,No,No,Corner broken off plate. Many TC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Whlr. AP,12,850,1787,CP,Thru,BB NB,Beth,No,No,Projectile broke into 6 pieces. Corner broken off plate. Many TC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Carp. AP,12,850,1800,CP,Thru,BB NB,Beth,No,No,Projectile pulverized. Plate right half broke apart; held on by bolts. Several TC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Whlr. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Projectile pulverized & only 6 tiny pieces in front. Corner broken off plate. Several TC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Carp. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Plate damage same as above; more pieces broken off plate.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Carp. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. Plate broke apart; held on by bolts.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Whlr. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Same plate damage as above.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,Holt. AP,12,850,1811,PP,Thru,BB NB,Carn,No,Yes,"Projectile pulverized & most in front. Dished 0.75in x (?). Cylindrical plug thrown, but remained in backing. NC."
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,None,NBL<1769 (Close),0,W-S. AP,12,850,1769,CP,Thru,BB NB,Carn,No,Yes,Projectile pulverized & little in front. NC.
+Harveyized Ni-Steel,Harvey 12in,8-12.5,12,Soft-steel Johnson cylindrical (body ~487 lb),NBL>>1600,0,John. AP Shot,10,500,1600,IP,9,BB NB,Carn,No,Yes,Plate broke apart; held on by bolts.
+Harveyized Ni-Steel,Harvey 12.5in,8-12,12.5,None,NBL>1950,0,Carp. AP,12,850,1932,Hole,10.5,BB NB,Carn,Yes,Yes,Projectile pulverized; all pieces in front. Conical plug thrown into backing. Plate broken into 3 pieces through hole.
+Harveyized Ni-Steel,Harvey 13in,7.5-11.5,13,None,NBL<1800,0,W-S. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. Conical plug thrown. Upper right corner broken off plate.
+Harveyized Ni-Steel,Harvey 13in,7.5-11.5,13,None,NBL<1800,0,W-S. AP,12,850,1800,CP,Thru,None,Carn,No,No,Several TC. Lower right corner broken off plate.
+Harveyized Ni-Steel,Harvey 13in,7.5-11.5,13,None,NBL<1800,0,Carp. AP,12,844.5,1800,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. Right half of plate broken apart.
+Harveyized Ni-Steel,Harvey 13in,7.5-11.5,13,None,NBL<1800,0,Whlr. AP,12,850,1800,CP,Thru,BB NB,Carn,No,No,Projectile pulverized. Many TC. Pieces broken off plate.
+Harveyized Ni-Steel,Harvey 13in,7.5-11.5,13,None,NBL<1800,0,Whlr. AP,12,850,1800,CP,Thru,None,Carn,No,No,Plate broken into several pieces.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL>>1930,0,Carp. AP,10,500,1930,IP,~9.5,BB NB NSIP,Carn,No,No,Face flaked over 24in diameter area. NC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL=~1825,0,W-S. AP,12,850,1858,CP,Thru,NB - Tip,Carn,No,No,Face flaked slightly. Hole smooth. NC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL=~1825,0,Carp. AP,12,850,1858,CP,Thru,BB NB,Carn,No,No,Rough hole 14.5in wide. One TC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL=~1825,0,W-S. AP,12,850,2037,CP,Thru,BB NB,Carn,No,No,Hole smooth. NC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL=~1825,0,W-S. AP,12,850,2000,CP,Thru,BB NB,Carn,No,Yes,Several TC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL=~1825,0,W-S. AP,12,850,1800,Hole,17,BB NSIP,Carn,No,Yes,Near NBL. Proj. nose intact. One TC. Many FC.
+Harveyized Ni-Steel,Harvey 14in,7-11,14,None,NBL<1800,0,W-S. AP,13,1100,1800,CP,Thru,NB - Tip,Carn,No,Yes,NC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (b),6.8-10.5,14.4,None,NBL<<1800,0,Carp. AP,13,1100,1800,CP,Thru,BB NB,Beth,No,Yes,Pieces buried in sand butte. Several TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (b),6.8-10.5,14.4,None,NBL<<1800,0,Carp. AP,13,1100,1800,CP,Thru,BB NB,Beth,No,Yes,SAME AS ABOVE.
+Harveyized Ni-Steel,Harvey 15in,6.5-10,15,None,NBL>>1940,0,Carp. AP Shell,10,500,1539,IP,3,BB NB,Beth,Yes,Yes,Projectile pulverized. NC.
+Harveyized Ni-Steel,Harvey 15in,6.5-10,15,None,NBL>>1940,0,Carp. AP Shell,10,500,1940,IP,5,BB NB,Beth,Yes,Yes,Projectile pulverized. NC.
+Harveyized Ni-Steel,Harvey 15in,6.5-10,15,None,NBL>1750,0,W-S. APs,12s,850s,1701s,IPs,11.5s,BB NBs,Beth,Yes,Yes,One TC. (Note: 's' suffix on values from source unclear)
+Harveyized Ni-Steel,Harvey 15in,6.5-10,15,Soft-steel Johnson cylindrical (body ~829 lb),NBL<<2000,0,W-S. AP Shell,12,850,2000,CP,Thru,BB NB,Beth,Yes,Yes,Through everything. Several TC.
+Harveyized Ni-Steel,Harvey 15in,6.5-10,15,Soft-steel Johnson cylindrical (body ~829 lb),NBL<<2000,21,John. AP Shot,12,850,2000,CP,Thru,BB NB,Beth,Yes,Yes,Through everything. Smooth 12in x 12.25in oval hole. Many TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (c),6.4-9.5,16,None,NBL>>2000,0,W-S. Common,13,1100,1942,IP,~7,BB NB NSIP,Carn,Yes,No,Projectile pulverized. Plate broken in 4 pieces through impact and fell to ground.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=2000 (Close),0,Midv. AP Shell,10,500,1983,IP,20,BU NU,Carn,Yes,Yes,Projectile shortened. Several TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=2000 (Close),0,Midv. AP Shell,10,500,1983,IP,12.5,BO BU NU,Carn,Yes,Yes,Projectile bent & shortened. More TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,Carp. AP Shell,12,850,1410,IP,15,None,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,W-S. AP Shell,12,850,1858,CP,Thru,None,Carn,Yes,Yes,Through everything. NC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,Carp. AP Shell,12,850,1858,IP,20,BB NB,Carn,Yes,Yes,One TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,Carp. AP Shell,12,850,1858,IP,19,BB NB,Carn,Yes,Yes,Opened up existing TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,W-S. AP,12,850,1858,CP,Thru,None,Carn,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,W-S. AP,12,850,1858,IP,9.5,BB NB,Carn,Yes,Yes,Two TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,Carp. AP,12,850,1858,IP,9.5,BB NB,Carn,Yes,Yes,One more TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,None,NBL>=1600 (if no proj. damage) & =~1875 (if proj. broken),0,Carp. AP,12,850,1838,IP,15,BB NB,Beth,Yes,Yes,One TC.
+Harveyized Ni-Steel,Harvey 17in,5.8-9,17,Soft-steel Johnson cylindrical (body ~475 lb),NBL=~2000,0,John. AP Shot,10,500,1983,Hole,20,BsB SIP,Carn,Yes,Yes,Near NBL. Widened existing TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (d),5.5-8.5,18,None,NBL>1950 (= 2000-2025 close),0,John. AP Shot,12,845,1926,IP,~9,BB NB NSIP,Beth,Yes,Yes,Several TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (d),5.5-8.5,18,None,NBL>1950 (= 2000-2025 close),0,Carp. AP Shell,12,850,1465,IP,11,BB NB,Beth,Yes,Yes,NC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (d),5.5-8.5,18,None,NBL>1950 (= 2000-2025 close),0,Carp. AP Shell,12,850,1926,IP,17,BB NB NSIP,Beth,Yes,No,One TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (d),5.5-8.5,18,None,NBL>1950 (= 2000-2025 close),0,W-S. AP Shell,12,850,1926,IP,15,BB NB NSIP,Beth,Yes,No,Several TC.
+Harveyized Ni-Steel,Harvey 18in flat / 18-8in tapered (d),5.5-8.5,18,Soft-steel Johnson cylindrical (body ~475 lb),NBL>2000 (=~2100 close),0,John. AP Shot,10,500,1983,IP,15.6,BB NB,Carn,Yes,Yes,Projectile broken into 5 undistorted pieces. Pieces broken off plate.
+Krupp Cemented KC a/A,KC 8 cm (3.15in),,3.15,None,Plate #1 NBL>1775 (~1800); Plate #2 NBL>1376 (~1450); avg ~1625,0,Krupp 105mm AP,4.1,35.3,1775,PP,Thru,BB NB,Krupp,No,Yes,"Proj. upper half pieces in back, rest in front. Plug thrown into backing. Plate #1."
+Krupp Cemented KC a/A,KC 8 cm (3.15in),,3.15,None,Plate #2 NBL>1376 (~1450),0,Krupp 105mm AP,4.1,35.3,1376,PP,Thru,BB NB,Krupp,No,Yes,"Proj. nose tip through plate, rest in front. Plug thrown into backing. Plate #2."
+Krupp Cemented KC a/A,KC 8 cm (3.15in),,3.15,None,Plate #2 NBL<<1334,0,Krupp 150mm AP,5.9,88.2,1334,CP,Thru,BB NB,Krupp,No,Yes,Proj. thru everything. Broken plug thrown into backing. Plate #2.
+Krupp Cemented KC a/A,KC 10 cm (3.94in),,3.94,None,NBL>2067 (~2100-2125 close),0,Krupp 105mm AP,4.1,35.3,2067,Hole,??,BB NB,Krupp,No,Yes,Proj. pulverized; all in front. Plug thrown into backing. Proj. probably did not penetrate very far into plate (~1in max).
+Krupp Cemented KC a/A,KC 10 cm (3.94in),,3.94,None,NBL>1342 (~1375 close),0,Krupp 150mm AP,5.9,112.4,1342,PP,Thru,BB NB SIP,Krupp,No,Yes,"Proj. nose pieces in back, base pieces in front. Plug thrown into backing."
+Krupp Cemented KC a/A,KC 14.5 cm (5.71in),,5.71,None,NBL<=2021 (Close),0,Krupp 150mm AP,5.9,112.4,2021,CP,Thru,BB NB,Krupp,No,Yes,Proj. pulverized; all in backing. Conical plug thrown. Plate #1.
+Krupp Cemented KC a/A,KC 14.5 cm (5.71in),,5.71,None,"NBL<=1643 (Close, both plates)",0,Krupp 210mm AP,8.3,210,1562,IP,<3,BB NB,Krupp,No,Yes,Proj. pulverized. Plate #1.
+Krupp Cemented KC a/A,KC 14.5 cm (5.71in),,5.71,None,"NBL<=1643 (Close, both plates)",0,Krupp 210mm AP,8.3,210,1627,PP,Thru,BB NB,Krupp,No,Yes,Proj. pulverized; about half in backing. Plate #1.
+Krupp Cemented KC a/A,KC 14.5 cm (5.71in),,5.71,None,"NBL<=1643 (Close, both plates)",0,Krupp 210mm AP,8.3,210,1643,CP,Thru,BB NB,Krupp,No,Yes,Proj. pulverized; all but one piece in backing. Three FC. Plate #2.
+Krupp Cemented KC a/A,KC 30 cm (11.8in),,11.8,None,NBL>1993 (~2050-2150),0,Krupp 305mm AP,12,715.4,1889,IP,7,BB NB NSIP,Krupp,No,Yes,NC. Plate rather soft; it allowed deep penetration w/o plugging.
+Krupp Cemented KC a/A,KC 30 cm (11.8in),,11.8,None,NBL>1993 (~2050-2150),0,Krupp 305mm AP,12,712.6,1993,IP,?,NB,Krupp,No,Yes,Proj. body intact. Three FC. One BC on 3in back bulge.
+Krupp Cemented KC a/A,KC 35 cm (13.8in),,13.8,None,NBL>=2125 (Close),0,St. Chamond 305mm AP,12,717.3,2116,CP,Thru,BB NB,St. Chamond,No,Yes,One proj. piece in front; rest in back. Plug thrown into backing. Several FC.
+Krupp Cemented KC a/A,KC 35 cm (13.8in),,13.8,None,NBL>=2125 (Close),0,St. Chamond 305mm AP,12,718.6,2120,IP,?,BB NB SIP,St. Chamond,No,Yes,Proj. split lengthwise in two. Back bulge cracked split & open to 3.15in width. Probably imbedded ~8in into plate. No plug here.
+Krupp Cemented KC a/A,KC 35 cm (13.8in),,13.8,None,NBL>=2125 (Close),0,St. Chamond 305mm AP,12,715.6,2104,PP,Thru,BB NB,St. Chamond,No,Yes,Proj. body pieces all in front; nose flattened and welded to plug. Plug thrown into backing. Several more FC.
+Krupp Cemented KC a/A,KC 36.8 cm (14.5in),,14.5,None,NBL>2160 (~2200-2250 close),0,St. Chamond 305mm AP,12,715.6,2159,PP,Thru,BB NB,St. Chamond,No,Yes,Proj. body pieces in front; nose flattened and welded to plug. Plug thrown into backing. Several FC.
+Krupp Cemented KC a/A,KC 36.8 cm (14.5in),,14.5,None,NBL>2160 (~2200-2250 close),0,St. Chamond 305mm AP,12,715.7,2157,PP,Thru,BB NB,St. Chamond,No,Yes,Proj. body pieces in front; nose flattened and welded to plug. Plug thrown into backing. Several FC.
+Krupp Cemented KC a/A,KC 36.8 cm (14.5in),,14.5,None,NBL>2160 (~2200-2250 close),0,Krupp 305mm AP,12,718.1,2152,Hole,?,BB NB NSIP,Krupp,No,Yes,Proj. pulverized; all in front. Plug thrown into backing. Several FC. Proj. probably didn't penetrate deeply.

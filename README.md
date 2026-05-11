@@ -1,4 +1,4 @@
-# Facehard 2.0
+# Alpheidae
 
 > The open-source successor to Nathan Okun's FACEHARD 8.0.
 
@@ -9,33 +9,41 @@ ballistic lookup, ±2.5% V / ±2.5° Ob epistemic uncertainty bracketing,
 and explicit refusal of single-value answers for armors with no
 documented Plate Quality Factor.
 
-The application is named after its centerpiece kernel — Okun's
-**FACEHARD** algorithm, faithfully ported from QuickBASIC and validated
-bit-for-bit against his original compiled binary. The "2.0" denotes the
-Python re-implementation; the original FACEHARD 8.0 (the latest
-QuickBASIC version) is preserved verbatim in the `Okun-Preservation-Bundle`
-that ships alongside.
+The name is taken from *Alpheidae*, the pistol-shrimp family — the
+snapping-claw shockwave is a fitting metaphor for armor-piercing
+ballistics. The historical centrepiece is Okun's **FACEHARD** algorithm,
+faithfully ported from QuickBASIC and validated bit-for-bit against his
+original compiled binary; the original `FACEHD80.EXE` is preserved
+verbatim in the `Okun-Preservation-Bundle` that ships alongside this
+application.
 
-## In remembrance — Nathan Okun (d. 2024)
 
-For decades, Nathan Okun freely shared his naval armor research with the
-historian, wargaming, and naval-history communities. His FACEHARD and
-M79APCLC programs, his metallurgy tables, his exhaustive *Major
-Historical Naval Armor Penetration Formulae*, and his contributions to
-the [navweaps](http://navweaps.com) and [combinedfleet](http://combinedfleet.com)
-forums are the foundation on which this tool is built.
 
-The FACEHARD and M79APCLC kernels in this application are **faithful
-Python ports of his QuickBASIC source**, validated bit-for-bit against
-his original compiled binaries (M79apclc.exe: 12/12 fixtures ±1 ft/s
-parity; FACEHD80.EXE: 20/22 fixtures ±1 ft/s parity, 2 documented
-limitations). The port is undertaken in gratitude for his work and to
-ensure his methods remain accessible on modern systems long after the
-original 16-bit binaries can no longer run natively.
+## Acknowledgments
 
-The `Okun-Preservation-Bundle` ships Okun's original binaries inside
-DOSBox-Staging so they remain runnable indefinitely across operating
-systems and hardware generations.
+Alpheidae stands on the shoulders of two foundational figures in
+naval ballistics and armor research:
+
+- **W. J. Jurens** — His 1984 article *"Exterior Ballistics with
+  MICROCOMPUTERS"* (Warship International No. 1, 1984) provided the
+  algorithmic foundation for this project's exterior ballistics module.
+  The drag function tables (KD1, KD7, KD8) are transcribed from that
+  article (KD2 omitted — the article's KD2 column is byte-identical to
+  KD8, almost certainly a 1984 typesetting error; documented in
+  `Docs/exterior_ballistics_provenance.md`). Jurens granted permission
+  for non-commercial reproduction of his program; this implementation is
+  independent Python 3 work written from his published specification.
+
+- **Nathan Okun** — His decades of work on naval armor
+  penetration, distributed via NavWeaps.com (Tony DiGiulian's site),
+  is the basis of this project's FACEHARD and M79APCLC porting work.
+  The algorithms, projectile data tables, and armor quality factors
+  derive from Okun's published articles. This implementation is
+  independent Python work; Okun's compiled binaries were not
+  decompiled.
+
+Anyone redistributing or building on Alpheidae is asked to preserve
+these acknowledgments out of respect for the underlying work.
 
 ## Features
 
@@ -51,6 +59,11 @@ systems and hardware generations.
   flare) and a raw θ_v / θ_h expert mode.
 - **Range-table ballistic lookup** with linear or cubic-spline interpolation,
   plus manual V_strike / AoF override.
+- **KD-table exterior-ballistics estimator** (v1.7) — opt-in fallback
+  Jurens-1984 KD8 trajectory integrator (scipy `solve_ivp` RK45) for the
+  ~45 guns in the corpus that lack a published range table. Validated
+  against the 8 published tables: median ~5% V_strike / ~0.85° AoF with
+  default form factor (see `Docs/v1.7-kd-validation-report.txt`).
 - **Always-on uncertainty bracket** (Okun's recommended ±2.5% V / ±2.5° Ob);
   full 4-corner envelope per result.
 - **Refusal of single-value answers** for armors with no documented PQF
@@ -58,16 +71,22 @@ systems and hardware generations.
   bounded ranges only, derived from the closest documented neighbors.
 - **Audit trail and citations** for every calculation — every formula,
   intermediate value, and source URL is exposed in the GUI.
-- **Penetration-vs-range chart** (matplotlib).
+- **Penetration-vs-range chart** (matplotlib) — falls back to the KD8
+  estimator when no range table is available.
+- **Polar / wind-rose pen-vs-bearing chart** with table view and CSV
+  export — historian-feedback feature for at-a-glance "is this ship
+  vulnerable broadside vs bow-on at this range" reads.
+- **User-defined guns and armors** via in-app Add / Manage Entries
+  dialogs, persisted under `%APPDATA%\alpheidae\user_data\`.
 
 ## Two deliverables
 
-1. **`Facehard2.exe`** — the GUI simulator (this app).
+1. **`Alpheidae.exe`** — the GUI simulator (this app).
 2. **`Okun-Preservation-Bundle.zip`** — Okun's original `FACEHD80.EXE` +
    `M79apclc.exe` + DOSBox-Staging + cross-platform launchers (Windows /
    macOS / Linux). For bit-exact reproduction of his published results
    on modern systems. (Bundle name unchanged — it preserves Okun's
-   binaries, which are distinct from the Facehard 2.0 application.)
+   binaries, which are distinct from the Alpheidae application.)
 
 ## Building from source
 
@@ -77,24 +96,24 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -e .[dev]
 
 # Run from source
-.venv/Scripts/python.exe -m facehard2
-# OR (after editable install): facehard2
+.venv/Scripts/python.exe -m alpheidae
+# OR (after editable install): alpheidae
 
-# Run tests (460 pass, 1 skipped, 0 xfailed as of v1.6 close)
+# Run tests (535 pass, 1 skipped, 0 xfailed as of v1.7 close)
 .venv/Scripts/python.exe -m pytest
 
 # Build single-file Windows .exe via PyInstaller
 .venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
-# Output: dist/Facehard2.exe
+# Output: dist/Alpheidae.exe
 
 # Build the preservation bundle
 .venv/Scripts/python.exe build/preservation_bundle/make_bundle.py
 # Output: dist/Okun-Preservation-Bundle.zip
 ```
 
-## Test status (current — v1.6 close)
+## Test status (current — v1.7 close)
 
-460 pass, 1 skipped, 0 xfailed. Headline gates:
+535 pass, 1 skipped, 0 xfailed. Headline gates:
 
 | Suite | Status |
 |---|---|
@@ -102,11 +121,12 @@ python -m venv .venv
 | Classical kernels (De Marre, Krupp, USN) | 14/14 |
 | M79APCLC port + ±1 ft/s parity + post-impact analytics | 49/49 |
 | FACEHARD spike (leaf subroutines) | 43/43 + 1 skipped |
-| FACEHARD parity (numeric + dispatch + damage) vs FACEHD80.EXE | 162/162 across 54 fixtures |
+| FACEHARD parity (numeric + dispatch + damage) vs FACEHD80.EXE | 162/162 across 57 fixtures |
 | Range tables | 10/10 |
+| KD-table exterior ballistics (atmosphere + drag tables + solver) | 41/41 |
 | Uncertainty bracketing & unsourced-PQF refusal | 5/5 |
-| Data loader (53 guns, 31 armors, 8 range tables) | 14/14 |
-| GUI smoke (incl. polar wind-rose + CSV export) | 13/13 |
+| Data loader (53 guns, 31 armors, 8 range tables) + user-data migration | 21/21 |
+| GUI smoke (incl. polar wind-rose, KD fallback chart) | 20/20 |
 | Bearing sweep engine | 25/25 |
 
 ## Source attribution
@@ -121,10 +141,14 @@ python -m venv .venv
 
 ## License
 
-This project's own code is released under the MIT License (see `LICENSE`).
-Okun's original BAS source and compiled binaries remain his work and are
-included unmodified for preservation purposes; please credit him in any
-derivative use.
+This project's own code is released under the **Creative Commons
+Attribution-NonCommercial 4.0 International** license (CC BY-NC 4.0; see
+`LICENSE`). The NonCommercial clause matches the spirit of the upstream
+references: W. J. Jurens's 1983 personal license on the BASIC ballistics
+program is non-commercial, and Okun's NavWeaps articles were freely
+shared with the community. Okun's original BAS source and compiled
+binaries remain his work and are included unmodified for preservation
+purposes; please credit him in any derivative use.
 
 ## Disclaimer
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from facehard2.data.models import (
+from alpheidae.data.models import (
     Armor,
     ArmorType,
     CapType,

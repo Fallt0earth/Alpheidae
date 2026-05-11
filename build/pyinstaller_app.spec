@@ -1,24 +1,31 @@
-# PyInstaller spec for Facehard 2.0 (one-file Windows .exe).
+# PyInstaller spec for Alpheidae (one-file Windows .exe).
 #
 # Usage:
 #   .venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
 #
-# Output: dist/Facehard2.exe (single file, no Python install required)
+# Output: dist/Alpheidae.exe (single file, no Python install required)
 
 from pathlib import Path
 
 # SPECPATH is provided by PyInstaller at parse time
 PROJECT_ROOT = Path(SPECPATH).parent
 DATA_DIR = PROJECT_ROOT / "data"
+ICON_DIR = PROJECT_ROOT / "src" / "alpheidae" / "resources"
+APP_ICON = ICON_DIR / "alpheidae.ico"
 
 a = Analysis(
-    [str(PROJECT_ROOT / "src" / "facehard2" / "__main__.py")],
+    [str(PROJECT_ROOT / "src" / "alpheidae" / "__main__.py")],
     pathex=[str(PROJECT_ROOT / "src")],
     binaries=[],
     datas=[
         (str(DATA_DIR / "armors"),        "data/armors"),
         (str(DATA_DIR / "guns"),          "data/guns"),
         (str(DATA_DIR / "range_tables"),  "data/range_tables"),
+        (str(DATA_DIR / "drag_tables"),   "data/drag_tables"),
+        # Bundle icons next to the package so importlib.resources finds them
+        # at runtime (matches the editable-install layout).
+        (str(ICON_DIR / "alpheidae.ico"), "alpheidae/resources"),
+        (str(ICON_DIR / "alpheidae.png"), "alpheidae/resources"),
     ],
     hiddenimports=[],
     hookspath=[],
@@ -37,7 +44,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="Facehard2",
+    name="Alpheidae",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -49,4 +56,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(APP_ICON),              # multi-resolution Windows .ico
 )

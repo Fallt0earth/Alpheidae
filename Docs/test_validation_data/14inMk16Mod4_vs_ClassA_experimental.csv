@@ -1,0 +1,31 @@
+Manufacturer,PlateID,Thickness (inch),Obliquity (deg),Striking Velocity (fps),Result,Remarks
+Bethlehem,4C209A1,9.81,35,1387,IP-NBi,33% face; TS=98000psi; grooves in back surface; button thrown
+Bethlehem,4C209A1,9.84,36,1409,CP-NBe,2 impacts
+Bethlehem,53C078A1,9.69,35,1355,CP-NBe,Original plate: 43.5% face; TS=91000psi
+Bethlehem,53C078A1,9.65,35,1395,IP-NBe,Retreated plate: 62% face; TS=108000psi; plate holed; 2 impacts
+Bethlehem,3B642A1,9.63,34.5,1369,CP-NBe,Original plate: 36% face; TS=92000psi
+Bethlehem,3B642A1,9.8,35,1396,IP-NBi,Retreated plate: 68.5% face; TS=94500psi; 2 impacts
+Bethlehem,3B642A1,9.74,35,1425,CP-NBi,
+Carnegie-Illinois,EE537,9.66,34,1369,IP-NBe,50% face; plate holed
+Bethlehem,34C250A1,9.56,35.5,1344,CP-BDe,Original plate: 39% face; TS=91000psi
+Bethlehem,34C250A1,9.21,34,1302,IP-NBe,Retreated plate: 76% face; TS=98000psi
+Bethlehem,34C250A1,9.52,34,1356,CP-NBe,
+Carnegie-Illinois,EE940,17.32,30,2110,IP-X,Barbette plate; 49.5% face; TS=100000psi; 2 impacts
+Carnegie-Illinois,EE940,17.36,30,2163,CP-BDe,
+Carnegie-Illinois,EE183,17.19,28.5,2068,CP-NR,Barbette plate; 40% face
+Bethlehem,3B253A1,16.3,30,2002,CP-NR,Barbette plate
+Midvale,6156,14.81,30,1843,SIP-NBe,53% face; TS=97000psi; cemented layer about 1.5 inch thick
+Midvale,6156,15.06,30,1988,CP-E,
+Carnegie-Illinois,EE879,13.13,30,1685,IP-NBe,Barbette plate; 49% face; 2 impacts
+Carnegie-Illinois,EE829,12.38,29,1612,IP-NBe,48% face; plate holed
+Midvale,7331,11.97,31,1576,IP-NBe,50% face; plate holed
+Bethlehem,5A306A1,11.37,20,1392,CP-E,48% face
+Bethlehem,5A306A1,11.37,30,1578,IP-NBe,
+Bethlehem,5A306A1,11.44,30,1654,CP-NBi,
+Bethlehem,5A306A1,11.24,35,1680,IP-X,2 impacts
+Midvale,8558,10.68,31,1422,CP-NBi,Barbette plate; 49.5% face; retreated plate
+Midvale/Bethlehem [BTC],4126,13.5,30,1789,CP-BBe,Midvale test projectile with 15% AP cap
+Midvale/Bethlehem [BTC],4233,13.5,30,1800,IP-NBe,Cr-Ni-Mo alloy test projectile
+Midvale/Bethlehem [BTC],4233,13.5,30,1830,CP-BBe,Midvale test projectile with 15% AP cap
+Midvale/Bethlehem [BTC],4441,13.5,30,1819,CP-E,Test projectile with 10% AP cap & decreased depth of body hardness
+Midvale/Bethlehem [BTC],4441,13.5,29.5,1815,CP-BCi,Midvale test projectile with 15% AP cap

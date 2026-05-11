@@ -6,9 +6,9 @@ import math
 
 import pytest
 
-from facehard2.calc.de_marre import DeMarreKernel, de_marre_v_nbl
-from facehard2.calc.kernels import ShotInputs
-from facehard2.calc.krupp_allpurpose import (
+from alpheidae.calc.de_marre import DeMarreKernel, de_marre_v_nbl
+from alpheidae.calc.kernels import ShotInputs
+from alpheidae.calc.krupp_allpurpose import (
     KRUPP_C_TABLE,
     KruppAllPurposeKernel,
     KruppCKey,
@@ -16,8 +16,8 @@ from facehard2.calc.krupp_allpurpose import (
     krupp_v_nbl,
     lookup_krupp_C,
 )
-from facehard2.calc.result import Applicability
-from facehard2.calc.usn_empirical import UsnEmpiricalKernel, usn_empirical_v_nbl
+from alpheidae.calc.result import Applicability
+from alpheidae.calc.usn_empirical import UsnEmpiricalKernel, usn_empirical_v_nbl
 
 
 # ----- De Marre -----------------------------------------------------------------

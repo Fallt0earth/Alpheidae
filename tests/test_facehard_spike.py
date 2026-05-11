@@ -18,7 +18,7 @@ import math
 
 import pytest
 
-from facehard2.calc.facehard.armor_info import (
+from alpheidae.calc.facehard.armor_info import (
     ARMOR_TABLE,
     FH80ArmorIndex,
     get_armor_params,
@@ -26,8 +26,8 @@ from facehard2.calc.facehard.armor_info import (
     harvey_thnchl_for_ub,
     kcaa_1911_q_for_thickness,
 )
-from facehard2.calc.facehard.scaling import _select_scaling_constants, scale_factor
-from facehard2.calc.obliquity.fh80_table import (
+from alpheidae.calc.facehard.scaling import _select_scaling_constants, scale_factor
+from alpheidae.calc.obliquity.fh80_table import (
     M_TABLE,
     MS_TABLE,
     Fh80TableModel,
@@ -362,7 +362,7 @@ def test_strategy_mshatthk_secant_formula() -> None:
 # ----- US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734) -----
 
 
-from facehard2.calc.facehard.nbl_pipeline import _apply_us_mk8_extreme_conditions
+from alpheidae.calc.facehard.nbl_pipeline import _apply_us_mk8_extreme_conditions
 
 
 def test_mk8_override_skipped_for_other_nation() -> None:
@@ -473,9 +473,9 @@ def test_mk8_no_override_leaves_projectile_pristine() -> None:
 # ----- PDM / PNI / VITRU chain (FH80MAIN.BAS:716-922) — v1.4 Item 2 -----------
 
 
-from facehard2.calc.facehard.nbl_pipeline import _apply_pdm_quality, compute_facehard_nbl_hbl
-from facehard2.calc.facehard.kernel import FacehardInputs
-from facehard2.calc.facehard.projectile_data import get_projectile
+from alpheidae.calc.facehard.nbl_pipeline import _apply_pdm_quality, compute_facehard_nbl_hbl
+from alpheidae.calc.facehard.kernel import FacehardInputs
+from alpheidae.calc.facehard.projectile_data import get_projectile
 
 
 def test_pdm_default_branch_no_caphdloss() -> None:
@@ -560,7 +560,7 @@ def test_vitru_clamp_to_vltru_floor() -> None:
 
 def test_caphdloss_zero_for_non_japtype91() -> None:
     """CAPHDLOSS = 0 unless CAPHD=2 (Japanese Type 88/91/1)."""
-    from facehard2.calc.facehard.nbl_pipeline import compute_caphdloss
+    from alpheidae.calc.facehard.nbl_pipeline import compute_caphdloss
 
     assert compute_caphdloss(caphd=0, caphd_removed=True, ob_deg=30.0) == 0.0
     assert compute_caphdloss(caphd=1, caphd_removed=True, ob_deg=30.0) == 0.0
@@ -569,14 +569,14 @@ def test_caphdloss_zero_for_non_japtype91() -> None:
 
 def test_caphdloss_zero_when_cap_head_intact() -> None:
     """CAPHDRMV=False (default) → CAPHDLOSS=0 even for CAPHD=2 projectiles."""
-    from facehard2.calc.facehard.nbl_pipeline import compute_caphdloss
+    from alpheidae.calc.facehard.nbl_pipeline import compute_caphdloss
 
     assert compute_caphdloss(caphd=2, caphd_removed=False, ob_deg=30.0) == 0.0
 
 
 def test_caphdloss_constant_below_45deg() -> None:
     """OB < 45° + CAPHD=2 + CAPHDRMV=True → CAPHDLOSS = 0.045 (BAS:444)."""
-    from facehard2.calc.facehard.nbl_pipeline import compute_caphdloss
+    from alpheidae.calc.facehard.nbl_pipeline import compute_caphdloss
 
     assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=0.0) == 0.045
     assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=30.0) == 0.045
@@ -585,7 +585,7 @@ def test_caphdloss_constant_below_45deg() -> None:
 
 def test_caphdloss_decreases_above_45deg() -> None:
     """OB ≥ 45° → CAPHDLOSS = 0.045·cos²(2·(OB-45°)) — falls toward 0 at 90°."""
-    from facehard2.calc.facehard.nbl_pipeline import compute_caphdloss
+    from alpheidae.calc.facehard.nbl_pipeline import compute_caphdloss
 
     # At OB=45°: cos(0°)² = 1.0, full 0.045
     assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=45.0) == pytest.approx(0.045)

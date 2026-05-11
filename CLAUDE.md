@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project mission
 
-**Facehard 2.0** — academic-historian tool for naval armor penetration outcomes (1905–1945), the open-source successor to Nathan Okun's FACEHARD 8.0. Two deliverables shipped together:
-- **`Facehard2.exe`** — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
-- **`Okun-Preservation-Bundle.zip`** — DOSBox-Staging wrapper around Okun's original `FACEHD80.EXE` + `M79apclc.exe` so they keep running after Windows drops 16-bit support. (Bundle name unchanged — it preserves Okun's binaries, distinct from the Facehard 2.0 application.)
+**Alpheidae** — academic-historian tool for naval armor penetration outcomes (1905–1945), the open-source successor to Nathan Okun's FACEHARD 8.0. Two deliverables shipped together:
+- **`Alpheidae.exe`** — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
+- **`Okun-Preservation-Bundle.zip`** — DOSBox-Staging wrapper around Okun's original `FACEHD80.EXE` + `M79apclc.exe` so they keep running after Windows drops 16-bit support. (Bundle name unchanged — it preserves Okun's binaries, distinct from the Alpheidae application.)
 
-In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are gratitude ports of his work; preserve attribution in source headers, README, and the GUI About tab. The application name "Facehard 2.0" honors his work as the spiritual successor to FACEHARD 8.0.
+With gratitude to Nathan Okun for sharing his work. The FACEHARD/M79APCLC kernels are gratitude ports of his work; preserve attribution in source headers, README, and the GUI About tab. The application name "Alpheidae" honors his work as the spiritual successor to FACEHARD 8.0.
 
 ## Where to start each session
 
@@ -21,8 +21,8 @@ In remembrance of Nathan Okun (d. 2024). The FACEHARD/M79APCLC kernels are grati
 
 ```bash
 # Working environment is the project's venv (Python 3.11.4)
-.venv/Scripts/python.exe -m facehard2               # launch GUI from source
-# OR (after editable install): facehard2
+.venv/Scripts/python.exe -m alpheidae               # launch GUI from source
+# OR (after editable install): alpheidae
 
 # Tests — must remain ≥ 486 passing, 0 xfailed (current as of v1.6 close)
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
@@ -45,19 +45,19 @@ QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -m regression  # ga
 .venv/Scripts/python.exe tests/dosbox/capture_m79apclc.py
 ```
 
-DOSBox-Staging is auto-discovered via `find_dosbox_exe()` in `src/facehard2/data/packaging.py` — searches `$FACEHARD2_DOSBOX_EXE` → `$DOSBOX_EXE` → standard Windows install paths → `dosbox` / `dosbox-staging` on `$PATH`. Override the env var if your install lives somewhere unusual.
+DOSBox-Staging is auto-discovered via `find_dosbox_exe()` in `src/alpheidae/data/packaging.py` — searches `$ALPHEIDAE_DOSBOX_EXE` → `$DOSBOX_EXE` → standard Windows install paths → `dosbox` / `dosbox-staging` on `$PATH`. Override the env var if your install lives somewhere unusual.
 
 `QT_QPA_PLATFORM=offscreen` is required for GUI smoke tests on headless runs. Without it, `tests/test_smoke_gui.py` will try to open a real window.
 
 ## Architecture
 
-### Layered, with physics confined to `src/facehard2/calc/`
+### Layered, with physics confined to `src/alpheidae/calc/`
 
-The Python package is named `facehard2`. The historical FACEHARD subsystem lives at `src/facehard2/calc/facehard/` — that's the kernel named after Okun's algorithm, not the app. The two share a name by design (the app is named after its centerpiece kernel) but are different scopes.
+The Python package is named `alpheidae`. The historical FACEHARD subsystem lives at `src/alpheidae/calc/facehard/` — that's the kernel named after Okun's algorithm, not the app. The two share a name by design (the app is named after its centerpiece kernel) but are different scopes.
 
 ```
 data/                       Hand-curated YAML/CSV (armors, guns, shells, range tables)
-src/facehard2/
+src/alpheidae/
   data/                     Pydantic models, YAML loader, registry, PyInstaller resource path
   citations.py, units.py    Foundation: Citation dataclass, explicit unit conversions
   geometry/compound_angle.py  The reducer — upstream of every kernel (highest bug density)
@@ -87,7 +87,7 @@ Kernel work always lands BEFORE GUI work — every commit must keep `pytest` gre
 
 ### FACEHARD pipeline (reading order for new sessions)
 
-`compute_facehard_nbl_hbl` in [src/facehard2/calc/facehard/nbl_pipeline.py](src/facehard2/calc/facehard/nbl_pipeline.py) is the orchestrator. Stage order mirrors `FH80MAIN.BAS:700-925`:
+`compute_facehard_nbl_hbl` in [src/alpheidae/calc/facehard/nbl_pipeline.py](src/alpheidae/calc/facehard/nbl_pipeline.py) is the orchestrator. Stage order mirrors `FH80MAIN.BAS:700-925`:
 
 1. ARMORINFO + projectile lookup → Q, QDAM, UB, SOFTSHAT, etc.
 2. SCALEFACTOR (SC = AZ·D^BZ + CZ branched on UB)

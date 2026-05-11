@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: |
+  If you use Alpheidae in published work, please cite as below
+  AND cite the underlying foundational sources (Jurens 1984,
+  Okun's NavWeaps articles).
+authors:
+  - family-names: Stokes
+    given-names: David
+title: "Alpheidae: Naval Penetration Simulator"
+version: 1.5.0
+url: "https://github.com/Fallt0earth/Alpheidae"
+references:
+  - type: article
+    authors:
+      - family-names: Jurens
+        given-names: "W. J."
+    title: "Exterior Ballistics with MICROCOMPUTERS"
+    journal: Warship International
+    issue: 1
+    year: 1984
+  - type: software
+    authors:
+      - family-names: Okun
+        given-names: Nathan
+    title: "FACEHARD / M79APCLC armor penetration programs"
+    url: "http://www.navweaps.com/index_nathan/"
+    notes: "Distributed via NavWeaps"

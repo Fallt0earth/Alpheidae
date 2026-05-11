@@ -12,9 +12,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from facehard2.data.loader import load_all  # noqa: E402
-from facehard2.gui.damage_view import DamageView  # noqa: E402
-from facehard2.gui.main_window import MainWindow  # noqa: E402
+from alpheidae.data.loader import load_all  # noqa: E402
+from alpheidae.gui.damage_view import DamageView  # noqa: E402
+from alpheidae.gui.main_window import MainWindow  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -56,6 +56,43 @@ def test_mainwindow_constructs_and_runs_a_calculation(qapp, registry) -> None:
     assert "FACEHARD" in audit or "facehard" in audit, "audit trail missing kernel name"
 
 
+def test_kd_estimator_falls_back_for_gun_without_range_table(qapp, registry) -> None:
+    """v1.7 Item 1: with the KD-estimator box ticked, calc tab can resolve
+    V_strike + AoF for guns that have no published range table."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+
+    # BR 16"/45 Mk I (Nelson class) — no range table in the v1.7 corpus.
+    gun_idx = cv.gun_combo.findData("BR_16in_45_Mk1")
+    assert gun_idx >= 0, "BR_16in_45_Mk1 must be in the registry"
+    cv.gun_combo.setCurrentIndex(gun_idx)
+    cv.range_spin.setValue(25000.0)
+
+    # Without the KD box ticked, label should say no range table
+    cv.kd_estimate_check.setChecked(False)
+    cv._refresh_range_table_lookup()
+    assert "no range table" in cv.vstrike_label.text().lower() or \
+           "use override" in cv.aof_label.text().lower()
+
+    # Tick the KD estimator and verify the labels populate
+    cv.kd_estimate_check.setChecked(True)
+    cv._refresh_range_table_lookup()
+    assert "fps" in cv.vstrike_label.text(), (
+        f"KD estimator did not populate V_strike: {cv.vstrike_label.text()!r}"
+    )
+    assert "KD8 estimate" in cv.vstrike_label.text()
+    assert "°" in cv.aof_label.text()
+    assert "KD8 estimate" in cv.aof_label.text()
+
+    # Run a calculation through the full path; audit should cite KD8
+    cv.kernel_combo.setCurrentText("De Marre")
+    cv.calculate()
+    audit = cv.audit_text.toPlainText()
+    assert "KD-table" in audit or "KD8" in audit, (
+        f"calculation audit missing KD-table mention; got:\n{audit[:500]}"
+    )
+
+
 def test_mainwindow_unsourced_armor_shows_banner(qapp, registry) -> None:
     """Russian unsourced armor + M79APCLC must show the bounded banner."""
     window = MainWindow(registry)
@@ -84,6 +121,47 @@ def test_chart_view_plots_pen_vs_range(qapp, registry) -> None:
         kernel_name="FACEHARD",
     )
     # The figure should have at least one axes after plotting
+    assert len(window.chart_view.figure.axes) >= 1
+
+
+def test_chart_view_kd_estimator_fallback_for_gun_without_range_table(qapp, registry) -> None:
+    """v1.7 follow-on: pen-vs-range chart can drive itself off the KD8
+    estimator when no range table covers the gun."""
+    window = MainWindow(registry)
+    cv = window.calc_view
+
+    # Pick a gun without a range table (BR Nelson 16"/45 Mk I)
+    gun_id = "BR_16in_45_Mk1"
+    gun = registry.guns[gun_id]
+    shell_id = gun.shells[0].id
+    mv_fps = gun.shells[0].new_gun_mv_fps or gun.shells[0].avg_gun_mv_fps
+
+    # Without the KD flag, chart refuses with a guidance message
+    window.chart_view.plot(
+        gun_id=gun_id, shell_id=shell_id,
+        armor_id="US_ClassA_WWII", plate_thickness_in=12.0,
+        kernel_name="De Marre",
+        mv_fps=mv_fps, use_kd_estimator=False,
+    )
+    assert "No range table" in window.chart_view.title_label.text()
+    assert "KD-table" in window.chart_view.title_label.text()
+
+    # With the KD flag + a real MV, the chart populates
+    window.chart_view.plot(
+        gun_id=gun_id, shell_id=shell_id,
+        armor_id="US_ClassA_WWII", plate_thickness_in=12.0,
+        kernel_name="De Marre",
+        mv_fps=mv_fps, use_kd_estimator=True,
+    )
+    assert len(window.chart_view.figure.axes) >= 1
+    title = window.chart_view.title_label.text()
+    assert "KD8 estimator" in title
+
+    # And the calc-tab signal carries the KD flag through to the chart
+    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData(gun_id))
+    cv.kd_estimate_check.setChecked(True)
+    cv._on_plot_clicked()
+    # Plot ran without raising; same axes assertion
     assert len(window.chart_view.figure.axes) >= 1
 
 
@@ -119,8 +197,8 @@ def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
 
 def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     """CSV export writes a header block + one row per bearing."""
-    from facehard2.gui.bearing_view import BearingSweepRequest
-    from facehard2.geometry.compound_angle import DetailedAngleInputs
+    from alpheidae.gui.bearing_view import BearingSweepRequest
+    from alpheidae.geometry.compound_angle import DetailedAngleInputs
 
     window = MainWindow(registry)
     bv = window.bearing_view
@@ -158,8 +236,8 @@ def test_bearing_sweep_chart_renders_input_summary_legend(
     Drives both modes (range-table lookup and manual override) since the
     summary's range row is conditional on `range_yd is not None`.
     """
-    from facehard2.gui.bearing_view import BearingSweepRequest
-    from facehard2.geometry.compound_angle import DetailedAngleInputs
+    from alpheidae.gui.bearing_view import BearingSweepRequest
+    from alpheidae.geometry.compound_angle import DetailedAngleInputs
 
     window = MainWindow(registry)
     bv = window.bearing_view
@@ -276,9 +354,9 @@ def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
     Uses monkeypatch to redirect user_data_root() to tmp_path so the test
     leaves no filesystem trace outside the pytest tmp dir.
     """
-    from facehard2.data import user_data_io
-    from facehard2.gui.main_window import MainWindow
-    from facehard2.gui.user_data_dialogs import AddGunDialog
+    from alpheidae.data import user_data_io
+    from alpheidae.gui.main_window import MainWindow
+    from alpheidae.gui.user_data_dialogs import AddGunDialog
 
     # Redirect user-data writes to tmp_path
     monkeypatch.setattr(user_data_io, "user_data_root", lambda: tmp_path)
@@ -307,7 +385,7 @@ def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
 
     # Persist and reload
     user_data_io.save_user_gun(gun, root=tmp_path)
-    new_registry = __import__("facehard2.data.loader", fromlist=["load_all"]).load_all(
+    new_registry = __import__("alpheidae.data.loader", fromlist=["load_all"]).load_all(
         Path(__file__).resolve().parents[1] / "data", user_root=tmp_path,
     )
     cv.replace_registry(new_registry)
@@ -322,7 +400,7 @@ def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
     """User feedback: don't hard-require a source. Empty source field must
     still allow Save and produce a dummy citation tagging the entry as
     user-unverified rather than silently fabricated."""
-    from facehard2.gui.user_data_dialogs import AddGunDialog
+    from alpheidae.gui.user_data_dialogs import AddGunDialog
 
     dialog = AddGunDialog(set(registry.guns.keys()))
     dialog.id_edit.setText("ZZ_no_source_gun")
@@ -344,7 +422,7 @@ def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
 
 def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
     """Empty source on Add Armor must produce a dummy citation, not error."""
-    from facehard2.gui.user_data_dialogs import AddArmorDialog
+    from alpheidae.gui.user_data_dialogs import AddArmorDialog
 
     dialog = AddArmorDialog(set(registry.armors.keys()))
     dialog.id_edit.setText("ZZ_no_source_armor")
@@ -370,7 +448,7 @@ def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
 def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
     """An armor with is_sourced=False must require pqf_neighbors and
     pass Pydantic validation."""
-    from facehard2.gui.user_data_dialogs import AddArmorDialog
+    from alpheidae.gui.user_data_dialogs import AddArmorDialog
 
     dialog = AddArmorDialog(set(registry.armors.keys()))
     dialog.id_edit.setText("ZZ_test_unsourced")
@@ -515,7 +593,7 @@ def test_manage_user_entries_dialog_lists_and_refreshes(qapp, registry, tmp_path
     armor_yaml = fake_root / "armors" / "test_armor.yaml"
     armor_yaml.write_text("id: test_armor\n", encoding="utf-8")
 
-    import facehard2.gui.manage_user_entries_dialog as md
+    import alpheidae.gui.manage_user_entries_dialog as md
     monkeypatch.setattr(md, "user_data_root", lambda: fake_root)
 
     dialog = md.ManageUserEntriesDialog(parent=None)

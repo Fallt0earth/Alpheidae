@@ -1,0 +1,58 @@
+Manufacturer,PlateID,Thickness (inch),Obliquity (deg),Striking Velocity (fps),Result,Remarks
+Bethlehem,5A323A1,11.84,35,1637,IP-NBe,
+Bethlehem,5A323A1,11.75,31,1533,IP-NBi,
+Bethlehem,5J686A1,11,35.5,1559,IP-NBe,
+Bethlehem,5J498A1,11,35,1535,IP-E,
+Midvale,6632,9.66,35,1363,CP-X,
+Bethlehem,5B764A1,9.66,35,1386,IP-NBe,Plate holed
+Bethlehem,2B213A1,9.56,35,1375,IP-NBe,
+Carnegie-Illinois,EE122,9.56,35,1362,IP-NBe,
+Midvale,9234,9.18,34.5,1340,IP-NBe,
+Bethlehem,6B181A1,17.92,28,1984,CP-E,Barbette (curved) plate; 3 impacts; no projectile breakage
+Bethlehem,6B288A1,17.78,29.5,2153,PP-X,Retest plate for lot with 6B181A1 above; passed
+Bethlehem,6B288A1,17.6,28.5,2021,CP-NXi,
+Bethlehem,6B288A1,17.78,29,1924,CP-NBi,
+Bethlehem,6B288A1,17.74,30,1810,IP-NBi,
+Bethlehem,6C020A1,17.61,29,1969,IP-BFe,Barbette plate; button started
+Bethlehem,6C020A1,17.5,30,2125,CP-BBe,
+Carnegie-Illinois,EE694,17.37,29.5,2061,CP-NBe,Barbette plate; 2 impacts; not enough projectile breakage
+Carnegie-Illinois,EE747,17.5,30,2121,IP-NXi,Retest plate for lot with EE694 above; passed; 2 impacts
+Bethlehem,2B583A1,17.5,30,2146,CP-BFe,Barbette plate
+Bethlehem,2B583A1,17.5,30,1991,IP-NBe,
+Bethlehem,6B190A1,17.43,29.5,2090,IP-X,Barbette plate
+Bethlehem,6B190A1,17.5,28.5,2070,CP-BFe,
+Bethlehem,6B190A1,17.3,30,1984,IP-X,
+Bethlehem,1B385A1,17.36,29.5,2102,IP-NBe,Barbette plate
+Bethlehem,1B385A1,17.22,27.5,2018,CP-NCe,
+Midvale,6727,17.08,29,2038,CP-NR,Barbette plate; no test (projectile damage not determined)
+Midvale,6741,16.93,29.5,2068,CP-NR,Retest plate for lot with 6727 above; no test again
+Midvale,6741,17.23,29.5,2086,IP-NBe,Passed
+Bethlehem,4A288A1,17.08,29.5,2052,CP-NBi,Barbette plate; low NBL
+Bethlehem,4A279A1,17.08,30.x,2085,IP-NBi,Retest plate for lot with 4A288A1 above; passed
+Bethlehem,4A279A1,17.08,30.x,2119,CP-B2i,
+Carnegie-Illinois,EE125,15.26,32,1929,CP-NBe,Barbette plate
+Carnegie-Illinois,JJ63,13.55,29,1684,IP-NBi,2 impacts
+Carnegie-Illinois,EE90,12.56,30,1615,IP-NBi,
+Bethlehem,2A642A1,12.5,31,1625,IP-NBe,
+Bethlehem,4A712A1,12.46,31,1586,IP-NBe,
+Bethlehem,2B160A1,12.46,30,1595,IP-NBe,Plate holed
+Midvale,6711,12.25,30,1585,IP-NBe,
+Midvale,7596,12.18,30,1573,IP-NBe,Plate holed
+Midvale,6704,12.18,30.5,1578,IP-NBi,
+Bethlehem,1B134A1,12.18,30,1563,IP-NBe,Plate holed
+Midvale,8600,12,30.5,1556,IP-NBi,Barbette plate; plate holed
+Carnegie-Illinois,EE161,11.38,31,1492,IP-NBe,
+Carnegie-Illinois,EE273,11.34,29.5,1470,IP-NBe,Plate holed
+Midvale,8915,11.06,30.8,1444,IP-NXe,Barbette plate
+Midvale,8915,11.03,30,1437,CP-NXe,
+Bethlehem,3B187A,17.68,27.5,2032,CP-NBi,Barbette plate; barely over NBL
+Midvale,7596,12.32,25,1462,CP-E,Barely over limit
+Midvale,7016,12.32,25,1485,IP-E,Plate holed
+Carnegie-Illinois,EE548,12.18,24.5,1447,IP-NBe,
+Midvale,8039,11.76,25,1435,IP-E,Plate holed
+Bethlehem,8915,17.3,15,1820,CP-BFe,Barbette plate; barely over NBL
+Bethlehem,8915,17.43,15,1710,IP-E,
+Bethlehem,8915,17.36,29.5,2102,IP-NUe,2 impacts
+Midvale/Bethlehem [BTC],4077,13.5,30,2007,CP-BBe,Projectile acceptance test; Bethlehem Thin Chill 15-20% face 1921-25 Class A made by Midvale under license
+Midvale/Bethlehem [BTC],4077,13.5,30,2018,CP-NBe,
+Midvale/Bethlehem [BTC],4053,13.5,30,1985,CP-BDe,

@@ -1,0 +1,64 @@
+# KD8 drag function — Mach number vs zero-yaw drag coefficient.
+#
+# Source: W. R. Jurens, "Exterior Ballistics with MICROCOMPUTERS",
+#   Warship International No. 1, 1984, p. 67 (column "MACH NO VS KD8 FUNCTION").
+# Source (cross-check): BAS DIM array M(0..46)/K(0..46) at lines 140-200 of
+#   Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS — byte-for-byte
+#   identical to the article column EXCEPT entries at Mach 2.55, 2.60, 2.65, 2.70
+#   (BAS array slots M(37..40) are uninitialized in the original, defaulting to 0;
+#   the article tabulates 0.109, 0.108, 0.106, 0.105 at those Mach numbers).
+#   Values below are taken from the article tabulation, which we treat as
+#   authoritative; this fixes a latent bug in Jurens 1984 BAS that would have
+#   produced negative or zero Cd at supersonic Mach 2.55-2.70.
+# Use:    modern AP / hood-cap streamlined shells (most US/UK/JP capital-ship
+#         WWII AP rounds — Mk 8, Type 91, Iowa Mk 7, etc.).
+#
+# Transcribed from the scanned PDF page 18 (PDF index) / journal page 67.
+mach,cd
+0.3,0.0825
+0.5,0.0825
+0.7,0.0825
+0.8,0.0825
+0.9,0.0825
+0.95,0.094
+1.0,0.14
+1.05,0.172
+1.1,0.175
+1.15,0.175
+1.2,0.1725
+1.25,0.169
+1.3,0.166
+1.35,0.1625
+1.4,0.1605
+1.45,0.157
+1.5,0.1535
+1.55,0.151
+1.6,0.149
+1.65,0.146
+1.7,0.143
+1.75,0.14
+1.8,0.138
+1.85,0.136
+1.9,0.1335
+1.95,0.132
+2.0,0.129
+2.05,0.127
+2.1,0.125
+2.15,0.123
+2.2,0.121
+2.25,0.119
+2.3,0.1175
+2.35,0.116
+2.4,0.1145
+2.45,0.112
+2.5,0.111
+2.55,0.109
+2.6,0.108
+2.65,0.106
+2.7,0.105
+2.75,0.104
+2.8,0.103
+3.25,0.09
+3.8,0.08
+4.15,0.075
+4.4,0.0735

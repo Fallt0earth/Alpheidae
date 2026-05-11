@@ -1,0 +1,57 @@
+Projectile,Capped,Measurement Category,Measurement,Value (cal.)
+46 cm,Yes,Length,With Windscreen,4.251
+46 cm,Yes,Length,Without Windscreen but with Cap Head,3.077
+46 cm,Yes,Length,To Top of 0.674 cal. Wide Cap Head Threaded Edge,2.829
+46 cm,Yes,Length,To 0.709 cal. Wide Flat Nose without Cap Head,2.768
+46 cm,Yes,Length,Without AP Cap,2.63
+46 cm,Yes,Length,To Top of Forward Bourrelet,1.852
+46 cm,Yes,Length,To Center of 0.984 cal. S.O. Pointed Nose Arc,1.77
+46 cm,Yes,Length,To Center of 3.178 cal. S.O. Lower AP Cap Shoulder Arc,1.795
+46 cm,Yes,Length,To Center of 0.464 cal. S.O. Cap Head Face Arc,2.616
+46 cm,Yes,Length,To 0.978 cal. Wide Lower Edge of AP Cap,2.063
+46 cm,Yes,Length,To 23 deg Conical Nose/Lower AP Cap Shoulder Arc Boundary,2.446
+46 cm,Yes,Width,At Conical Nose/Lower AP Cap Shoulder Arc Boundary,0.869
+46 cm,Yes,Nose Height,With Cap Head,1.107
+46 cm,Yes,Nose Height,Without Cap Head,0.887
+46 cm,Yes,Nose Height,Without AP Cap,0.79
+41 cm,Yes,Length,With Windscreen,4.24
+41 cm,Yes,Length,Without Windscreen but with Cap Head,3.0
+41 cm,Yes,Length,To Top of 0.659 cal. Wide Cap Head Threaded Edge,2.843
+41 cm,Yes,Length,To 0.707 cal. Wide Flat Nose without Cap Head,2.78
+41 cm,Yes,Length,Without AP Cap,2.683
+41 cm,Yes,Length,To Top of Forward Bourrelet,1.893
+41 cm,Yes,Length,To Center of 1.098 cal. S.O. Pointed Nose Arc,1.854
+41 cm,Yes,Length,To Center of 3.329 cal. S.O. Lower AP Cap Shoulder Arc,1.822
+41 cm,Yes,Length,To Center of 0.768 cal. S.O. Cap Head Face Arc,2.246
+41 cm,Yes,Length,To 0.937 cal. Wide Lower Edge of AP Cap,2.098
+41 cm,Yes,Length,To 23 deg Conical Nose/Lower AP Cap Shoulder Arc Boundary,2.436
+41 cm,Yes,Width,At Conical Nose/Lower AP Cap Shoulder Arc Boundary,0.891
+41 cm,Yes,Nose Height,With Cap Head,1.225
+41 cm,Yes,Nose Height,Without Cap Head,0.916
+41 cm,Yes,Nose Height,Without AP Cap,0.778
+36 cm,Yes,Length,With Windscreen,4.317
+36 cm,Yes,Length,Without Windscreen but with Cap Head,3.04
+36 cm,Yes,Length,To Top of 0.671 cal. Wide Cap Head Threaded Edge,2.885
+36 cm,Yes,Length,To 0.697 cal. Wide Flat Nose without Cap Head,2.821
+36 cm,Yes,Length,Without AP Cap,2.694
+36 cm,Yes,Length,To Top of Forward Bourrelet,1.949
+36 cm,Yes,Length,To Center of 0.99 cal. S.O. Pointed Nose Arc,1.876
+36 cm,Yes,Length,To Center of 3.037 cal. S.O. Lower AP Cap Shoulder Arc,1.864
+36 cm,Yes,Length,To Center of 0.8 cal. S.O. Cap Head Face Arc,2.258 (2.453 with 15.5 cm shell)
+36 cm,Yes,Length,To 0.973 cal. Wide Lower Edge of AP Cap,2.154
+36 cm,Yes,Length,To 23 deg Conical Nose/Lower AP Cap Shoulder Arc Boundary,2.473
+36 cm,Yes,Width,At Conical Nose/Lower AP Cap Shoulder Arc Boundary,0.88
+36 cm,Yes,Nose Height,With Cap Head,1.091 (= 15.5 cm shell)
+36 cm,Yes,Nose Height,Without Cap Head,0.872
+36 cm,Yes,Nose Height,Without AP Cap,0.745
+20 cm,No (uncapped body; Cap Head only),Length,With Windscreen,4.469
+20 cm,No (uncapped body; Cap Head only),Length,Without Windscreen but with Cap Head,3.361 (= 3.235 with 15.5 cm shell)
+20 cm,No (uncapped body; Cap Head only),Length,To Top of 0.63 cal. Wide Cap Head Threaded Edge,3.08
+20 cm,No (uncapped body; Cap Head only),Length,To 0.689 cal. Wide Flat Nose without Cap Head,3.007
+20 cm,No (uncapped body; Cap Head only),Length,To Top of Forward Bourrelet,2.318
+20 cm,No (uncapped body; Cap Head only),Length,To Center of 1.275 cal. S.O. Lower Nose Shoulder Arc,2.19
+20 cm,No (uncapped body; Cap Head only),Length,To Center of 0.903 cal. S.O. Cap Head Face Arc,2.584 (see 36 cm with 15.5 cm shell)
+20 cm,No (uncapped body; Cap Head only),Length,To 23 deg Conical Nose/Lower Nose Shoulder Arc Boundary,2.5
+20 cm,No (uncapped body; Cap Head only),Width,At Conical Nose/Lower Nose Shoulder Arc Boundary,0.929
+20 cm,No (uncapped body; Cap Head only),Nose Height,With Cap Head,1.043 (see 36 cm with 15.5 cm shell)
+20 cm,No (uncapped body; Cap Head only),Nose Height,Without Cap Head,0.689

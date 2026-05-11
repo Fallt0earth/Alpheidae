@@ -1,0 +1,87 @@
+D (inch),Pro. Identifier,T (inch),Hrdns (BHN),TS (kpi),Obliq. (deg),NBL (fps),Error (fps),NBL (HCWC),%BHNChg.,Comments
+14,US Mk 16-8 AP,7.26,?,?,55,1724,41,1714,?,ClB(45)
+14,US Mk 16-8 AP,7.20,~203,104,55,1688,33,1703,+7.85,ClB(43)Lamin-Turret Top
+14,US Mk 16-10 AP,7.10,?,?,55.2,1681,41,1701,?,ClB(43)Lamin(Body Bent)
+14,US Mk 16-8 AP,6.38,?,?,55,>1459,--,1543,?,ClB(47)1 shot
+14,US Mk 16-8 AP,5.50,?,?,55.3,1426,29,1436,?,ClB(43)Lamin(Base Flattened-Eff)
+14,US Mk 16-8 AP,5.20,~246,126,49.8,1121,15,1238,-14.56,ClB(43)
+14,US Mk 16-8 AP,10.00,?,?,38,>1501,--,1627,?,ClB(43)Tapered-1 shot
+14,US Mk 16-8 AP,11.25,?,?,35.5,>1587,--,1717,?,ClB(43)Tapered-1 shot
+14,US Mk 16-8 AP,10.30,?,?,35.5,<1491,--,1623,?,ClB(44)Tapered-1 shot(Broke in 2)
+14,US Mk 16-8 AP,9.88,?,?,35.7,>1434,--,1582,?,ClB(44)
+14,US Mk 16-8 AP,9.60,?,?,35,<1381,--,1549,?,ClB(43)Tapered-1 shot
+14,US Mk 16-8 AP,9.40,?,?,35,>1334,--,1528,?,ClB(43)Tapered-1 shot
+14,US Mk 16-8 AP,7.20,?,?,54.7,1676,20,1688,?,ClB(43)Lamin(Base Flattened-Eff)
+14,US Mk 16-9 AP,7.20,?,?,55,>1774,--,1705,?,ClB(43)1 shot(Base Flattened-Eff)
+14,US Mk 16-7 AP,7.20,?,?,54.7,1740,28,1685,?,ClB(43)Lamin-1-shot(Base Plug Out)
+14,US Mk 16-4 AP,17.20,~190,97,30,2090,21,2153,+2.96,ClB(42)1 shot(Brkin2-Ns Thru)-Orig. [plate Carnegie KK405]
+14,US Mk 16-8 AP,17.50,~198,101,31,2067,8,2197,+2.58,ClB(45)2nd heat treatment [plate Carnegie KK405]
+14,US Mk 16-9 AP,17.37,~200,102,30,<2109,--,2187,+2.53,ClB(43)Lamin-1 shot-3rd heat trtmnt [plate Carnegie KK405]
+14,US Mk 16-9 AP,17.30,~200,102,32.5,<2170,--,2210,+2.55,ClB(43)Lamin-1 shot-3rd heat trtmnt [plate Carnegie KK405]
+14,US Mk 16-7 AP,17.25,~200,102,31,<2060,--,2171,+2.57,ClB(43)Lamin-1 shot-3rd heat trtmnt [plate Carnegie KK405]
+14,US Mk 16-7 AP,17.37,~200,102,35.6,<2215,--,2181,+2.53,ClB(43)Lamin-1 shot-3rd heat trtmnt [plate Carnegie KK405]
+14,US Mk 16-9 AP,18.8,~235,120,31,<2221,--,2319,-1.67,ClB(43)1 shot(Body Bent)
+14,US Mk 16-8 AP,18.8,~235,120,31,2296,--,2301,-1.67,ClB(43)1 shot(Broke in 2-Nose Thru)
+14,US Mk 16-4 AP,18.8,~225,115,30,<2321,--,2280,0,ClB(42)Lamin-3 shots(Base Brkn-Inef)
+14,US Mk 16-2 AP,18.6,~196,100,10,1957,8,2065,+2.25,ClB(40)
+14,US Mk 16-10 AP,18.7,?,?,31,<2306,--,2313,?,ClB(43)
+14,US Mk 16-7+ AP,18.6,?,?,30.5,<2272,--,2324,?,ClB(43)1 shot-15% AP cap vice 10.1%
+14,US Mk 16-8 AP,18.5,?,?,29.5,<2149,22,2239,?,ClB(43)Lamin-1 shot
+14,US Mk 16-8 AP,18.7,?,?,32,<2306,--,2304,?,ClB(43)1 shot(Base Cracked-Inef)
+14,US Mk 16-8 AP,18.25,~202,103,30,>2145,--,2247,+2.15,ClB(44)Lamin-1 shot(Base Flatnd-Eff)
+14,US Mk 16-8 AP,18.25,~202,103,30,>2175,--,2247,+2.15,ClB(43)1 shot(Bas Brkn-Upr Bdy Thru)
+14,US Mk 16-8 AP,17.72,?,?,30.5,>2077,--,2211,?,ClB(46)1 shot(Body Bent)
+14,US Mk 16-4 AP,18.55,~195,99.5,14,1876,8,2083,+2.29,ClB(41)Original plate [plate Bethlehem 4A443A1]
+14,US Mk 16-4 AP,17.95,~219,112,14.5,1917,38,2043,+0.81,ClB(41)2nd heat treatment [plate Bethlehem 4A443A1]
+14,US Mk 16-10 AP,17.93,~219,112,29.6,2067,8,2214,+0.82,ClB(43)2nd heat treatment [plate Bethlehem 4A443A1]
+14,US Mk 16-8 AP,17.99,~219,112,29.3,2026,21,2197,+0.8,ClB(43)2nd heat treatment [plate Bethlehem 4A443A1]
+14,US Mk 16-8 AP,17.3,?,?,29.3,2020,8,2142,?,ClB(43)Lamin-1 shot
+14,US Mk 16-8 AP,17.3,~215,110,29.5,2058,21,2142,+1.35,ClB(43)Lamin-2 shots(Bas Crakd-Inef)
+14,US Mk 16-8 AP,16.95,?,?,29.5,1995,12,2117,?,ClB(43)
+14,US Mk 16-10 AP,16.9,?,?,29,2052,12,2123,?,ClB(43)Lamin-1 shot(Ns Flatnd(Upset))
+14,US Mk 16-8 AP,13.38,?,?,30,<1645,--,1842,?,ClB(45)1 shot(Broke in 2)-Orig Plate
+14,US Mk 16-8 AP,13.29,?,?,30,1688,22,1834,?,ClB(47)2nd heat treatment
+14,US Mk 16-8 AP,13.19,?,?,31,>1670,--,1834,?,ClB(43)1 shot-NBL is under 1700 fps
+14,US Mk 16-8 AP,10.69,?,?,29.5,1418,13,1580,?,ClB(44)
+14,US Mk 16-2 AP,5.25,?,?,61,>1611,--,1730,?,ClB(42)
+14,US Mk 16-2 AP,5.05,?,?,60,>1532,--,1602,?,ClB(43)
+14,US Mk 16-4 AP,7.28,?,?,51,>1454,--,1439,?,ClB(41)Turret Top
+14,US Mk 16-4 AP,7.28,?,?,50,>1424,--,1379,?,ClB(41)
+14,US Mk 16-4 AP,7.06,?,?,50,>1560,--,1350,?,ClB(42)
+14,US Mk 16-2 AP,6.95,?,?,52,>1426,--,1453,?,ClB(41)
+14,US Mk 16-4 AP,6.12,?,?,51,1453,51,1480,?,ClB(42)
+14,US Mk 16-2 AP,13.38,?,?,35,>1809,--,1893,?,ClB(39)Tapered Heavy STS
+14,US Mk 16-2 AP,13.34,?,?,35,<1826,--,1890,?,ClB(40)Tapered Heavy STS
+14,US Mk 16-2 AP,13.06,?,?,35,<1815,--,1865,?,ClB(40)Tapered Heavy STS
+14,US Mk 16-2 AP,11.13,?,?,35,1580,18,1685,?,ClB(40)Tapered Heavy STS
+14,US Mk 16-2 AP,10.98,~194,99,35,1565,53,1670,+6.38,ClB(39)Experimentl Taprd Heavy STS
+14,US Mk 16-2 AP,10.64,~188,96,35.5,1585,17,1641,+7.40,ClB(39)Experimentl Taprd Heavy STS
+14,US Mk 16-2 AP,10.1,?,?,35,1484,17,1584,?,ClB(39)Heavy STS
+14,US Mk 16-3 AP,9.52,~192,98,35,1458,49,1526,+7.92,ClB(39)Experimentl Taprd Heavy STS
+14,US Mk 16-3 AP,8.96,?,?,35,1382,32,1468,?,ClB(39)Experimentl Taprd Heavy STS
+14,US Mk 16-4 AP,18.6,~219,112,30,<2256,--,2264,+0.75,ClB(42)Plate crack
+14,US Mk 16-4 AP,17.47,~194,99,29.5,2067,33,2150,+2.74,ClB(42)Original Plate
+14,US Mk 16-4 AP,17.19,~194,99,29.5,2030,21,2128,+2.81,ClB(42)2nd heat treatment(retemper)
+14,US Mk 16-4 AP,17.08,?,?,29,2112,20,2112,?,ClB(42)Conning Tower Side (EXACT!!)
+14,US Mk 16-8 AP,16.56,~198,101,30,1949,8,2111,+2.93,ClB(42)
+14,US Mk 16-4 AP,11.62,?,?,30.5,1548,34,1683,?,ClB(41)Tapered Heavy STS
+14,US Mk 16-4 AP,10.61,~192,98,29.5,1465,7,1567,+6.94,ClB(42)
+14,US Mk 16-4 AP,10.6,~205,105,29.5,1522,3,1566,+4.90,ClB(42)
+14,US Mk 16-4 AP,6.31,?,?,30,<1095,--,1021,?,ClB(41)
+14,US Mk 16-2 AP,15.88,~178,91,0,1628,17,1850,+3.84,ClB(42)Conning Tower Tube-Orig Plate
+14,US Mk 16-2 AP,15.88,~198,101,0,1663,17,1850,+3.21,ClB(42)2nd heat treatment
+14,US Mk 16-8 AP,12.0,?,?,35,1551,--,1785,?,ClB(47)Average US(Krupp Wh armr tst)
+14,US Mk 16-8 AP,17.5,?,?,35,2066,--,2271,?,ClB(47)Average US(Krupp Wh armr tst)
+14,US Mk 16-8 AP,7.25,?,?,55,1718,33,1712,?,ClB(47)2 shots(Base Broken-Eff) [same plate as next row]
+14,Br. Mk IBNT APC,7.25,?,?,55,>1679,--,1577/1776,?,ClB(47)2 shots(Broke in svrl pieces) [1577 w/o Cap Edge Effect; 1776 w/ it]
+16,US Mk 8-3 AP,6.44,~213,109,64.6,1766,223,1939,+7.21,ClB(44)Very vague NBL value found
+16,US Mk 8-3 AP,21.2,~194,99,30,2009,20,2057,+3.57,ClB(42)Lamin-2 shots(Body Upset) [Carnegie MONTANA Cl B Barbette GG609]
+16,US Mk 8-1 AP,17.52,~176,90,10,1458,16,1658,+6.22,ClB(40)
+16,US Mk 8-3 AP,18.69,~245,125,29.5,<1810,--,1875,-6.67,ClB(42)1 shot
+16,US Mk 8-3 AP,18.62,~245,125,30,>1756,--,1892,-6.70,ClB(42)1 shot(Projectile Shattered)
+18,US Type B-1 AP,17.9,?,?,29,1570,34,1672,?,ClB(43)Crucible Steel Drwg. 284491 3850 lb/1.7% Windscreen/10% AP Cap
+12,US Mk 18-1 AP,11.12,?,?,34.5,>1643,--,1679,?,ClB(46)
+12,US Mk 18-1 AP,10.36,?,?,35,1579,13,1623,?,ClB(45)Old plate (Ex-CROSSROADS)
+12,US Mk 18-1 AP,9.5,?,?,35,>1409,--,1537,?,ClB(46)
+12,US Mk 18-1 AP,10.1,~192,95,29.5,>1358,--,1522,+4.32,ClB(44)
+12,US Mk 18-1 AP,10.7,?,?,35,1612,--,1656,?,ClB(47)Average US(Krupp Wh armr tst)

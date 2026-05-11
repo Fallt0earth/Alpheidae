@@ -1,0 +1,1794 @@
+[
+  {
+    "range_table_id": "br_14in_45_mk7__apc_mkviib__mv2400",
+    "gun_id": "BR_14in_45_MkVII",
+    "gun_name": "14\"/45 Mark VII",
+    "shell_id": "BR_14in_apc_mk7b",
+    "shell_type": "APCBC",
+    "mass_kg": 721.0,
+    "caliber_mm": 355.6,
+    "mv_fps": 2400.0,
+    "atmosphere": "british",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 5000.0,
+        "qe_deg": 2.5,
+        "expected": {
+          "vstrike_fps": 2160.0,
+          "aof_deg": 2.8,
+          "tof_s": 6.59
+        },
+        "raw_ff1": {
+          "predicted_range_m": 4386.457357065599,
+          "range_delta_pct": -4.05823803443571,
+          "predicted_vstrike_mps": 648.048216164426,
+          "vstrike_delta_fps": -33.85755851566296,
+          "vstrike_delta_pct": -1.5674795609103223,
+          "predicted_aof_deg": 2.710177075447435,
+          "aof_delta_deg": -0.08982292455256502,
+          "predicted_tof_s": 6.375999184746959,
+          "tof_delta_s": -0.2140008152530406,
+          "tof_delta_pct": -3.247356832367839
+        },
+        "fitted_ff": {
+          "predicted_range_m": 4418.9087732355365,
+          "range_delta_pct": -3.348452028969018,
+          "predicted_vstrike_mps": 655.2290095257363,
+          "vstrike_delta_fps": -10.298525178030767,
+          "vstrike_delta_pct": -0.47678357305698,
+          "predicted_aof_deg": 2.690296886593289,
+          "aof_delta_deg": -0.1097031134067108,
+          "predicted_tof_s": 6.387982347131813,
+          "tof_delta_s": -0.20201765286818674,
+          "tof_delta_pct": -3.0655182529315135
+        }
+      },
+      {
+        "range_yd": 10000.0,
+        "qe_deg": 5.5,
+        "expected": {
+          "vstrike_fps": 1927.0,
+          "aof_deg": 6.5,
+          "tof_s": 14.06
+        },
+        "raw_ff1": {
+          "predicted_range_m": 8804.348543655136,
+          "range_delta_pct": -3.7144734945851225,
+          "predicted_vstrike_mps": 570.3793558335472,
+          "vstrike_delta_fps": -55.67665408941226,
+          "vstrike_delta_pct": -2.889291857260626,
+          "predicted_aof_deg": 6.4887658013000715,
+          "aof_delta_deg": -0.011234198699928477,
+          "predicted_tof_s": 13.696418645326577,
+          "tof_delta_s": -0.363581354673423,
+          "tof_delta_pct": -2.585927131389922
+        },
+        "fitted_ff": {
+          "predicted_range_m": 8934.639762119557,
+          "range_delta_pct": -2.289591402891979,
+          "predicted_vstrike_mps": 582.8987870343374,
+          "vstrike_delta_fps": -14.602404742987646,
+          "vstrike_delta_pct": -0.7577791771140451,
+          "predicted_aof_deg": 6.396056589299558,
+          "aof_delta_deg": -0.10394341070044177,
+          "predicted_tof_s": 13.749409336409492,
+          "tof_delta_s": -0.31059066359050824,
+          "tof_delta_pct": -2.209037436632349
+        }
+      },
+      {
+        "range_yd": 15000.0,
+        "qe_deg": 9.25,
+        "expected": {
+          "vstrike_fps": 1726.0,
+          "aof_deg": 11.5,
+          "tof_s": 22.57
+        },
+        "raw_ff1": {
+          "predicted_range_m": 13346.780325446545,
+          "range_delta_pct": -2.6918903073305245,
+          "predicted_vstrike_mps": 501.08242129732383,
+          "vstrike_delta_fps": -82.0288015179667,
+          "vstrike_delta_pct": -4.752537747275011,
+          "predicted_aof_deg": 11.874385462526442,
+          "aof_delta_deg": 0.3743854625264422,
+          "predicted_tof_s": 22.39914535179953,
+          "tof_delta_s": -0.17085464820047136,
+          "tof_delta_pct": -0.756998884361858
+        },
+        "fitted_ff": {
+          "predicted_range_m": 13642.53280454479,
+          "range_delta_pct": -0.5356313462759584,
+          "predicted_vstrike_mps": 517.0446982437052,
+          "vstrike_delta_fps": -29.659126497030563,
+          "vstrike_delta_pct": -1.7183734934548414,
+          "predicted_aof_deg": 11.630447567250485,
+          "aof_delta_deg": 0.130447567250485,
+          "predicted_tof_s": 22.53277378058957,
+          "tof_delta_s": -0.03722621941043158,
+          "tof_delta_pct": -0.16493672756061845
+        }
+      },
+      {
+        "range_yd": 20000.0,
+        "qe_deg": 13.75,
+        "expected": {
+          "vstrike_fps": 1563.0,
+          "aof_deg": 18.2,
+          "tof_s": 32.41
+        },
+        "raw_ff1": {
+          "predicted_range_m": 17770.478915161093,
+          "range_delta_pct": -2.8298397027499287,
+          "predicted_vstrike_mps": 448.9132770776653,
+          "vstrike_delta_fps": -90.1874111625155,
+          "vstrike_delta_pct": -5.770147867083526,
+          "predicted_aof_deg": 18.90222263131646,
+          "aof_delta_deg": 0.7022226313164595,
+          "predicted_tof_s": 32.27956299810934,
+          "tof_delta_s": -0.13043700189065532,
+          "tof_delta_pct": -0.4024591233898653
+        },
+        "fitted_ff": {
+          "predicted_range_m": 18282.926022607404,
+          "range_delta_pct": -0.027744845760040104,
+          "predicted_vstrike_mps": 466.4783132086788,
+          "vstrike_delta_fps": -32.55933986653956,
+          "vstrike_delta_pct": -2.0831311494906948,
+          "predicted_aof_deg": 18.432223676754113,
+          "aof_delta_deg": 0.23222367675411348,
+          "predicted_tof_s": 32.53877878222064,
+          "tof_delta_s": 0.12877878222064254,
+          "tof_delta_pct": 0.39734274057587954
+        }
+      },
+      {
+        "range_yd": 25000.0,
+        "qe_deg": 19.25,
+        "expected": {
+          "vstrike_fps": 1459.0,
+          "aof_deg": 26.4,
+          "tof_s": 43.86
+        },
+        "raw_ff1": {
+          "predicted_range_m": 22127.15761623962,
+          "range_delta_pct": -3.2057847058634317,
+          "predicted_vstrike_mps": 416.97365701752005,
+          "vstrike_delta_fps": -90.97619088740151,
+          "vstrike_delta_pct": -6.235516853146094,
+          "predicted_aof_deg": 27.515665922748763,
+          "aof_delta_deg": 1.1156659227487644,
+          "predicted_tof_s": 43.66324812970699,
+          "tof_delta_s": -0.19675187029300645,
+          "tof_delta_pct": -0.44859067554265036
+        },
+        "fitted_ff": {
+          "predicted_range_m": 22895.504821514623,
+          "range_delta_pct": 0.15531417985399595,
+          "predicted_vstrike_mps": 434.91956043251423,
+          "vstrike_delta_fps": -32.09855501143637,
+          "vstrike_delta_pct": -2.200038040537106,
+          "predicted_aof_deg": 26.78475978332377,
+          "aof_delta_deg": 0.3847597833237728,
+          "predicted_tof_s": 44.10084558929766,
+          "tof_delta_s": 0.2408455892976633,
+          "tof_delta_pct": 0.5491235506102675
+        }
+      },
+      {
+        "range_yd": 30000.0,
+        "qe_deg": 26.2,
+        "expected": {
+          "vstrike_fps": 1432.0,
+          "aof_deg": 35.6,
+          "tof_s": 57.43
+        },
+        "raw_ff1": {
+          "predicted_range_m": 26455.967685944488,
+          "range_delta_pct": -3.5580063941947797,
+          "predicted_vstrike_mps": 407.2381482166012,
+          "vstrike_delta_fps": -95.91683655970748,
+          "vstrike_delta_pct": -6.698103111711417,
+          "predicted_aof_deg": 37.30249038481943,
+          "aof_delta_deg": 1.702490384819427,
+          "predicted_tof_s": 57.15644410171921,
+          "tof_delta_s": -0.2735558982807902,
+          "tof_delta_pct": -0.47632926742258436
+        },
+        "fitted_ff": {
+          "predicted_range_m": 27507.716965968957,
+          "range_delta_pct": 0.2760169363114504,
+          "predicted_vstrike_mps": 424.98086434346726,
+          "vstrike_delta_fps": -37.705825644792554,
+          "vstrike_delta_pct": -2.63308838301624,
+          "predicted_aof_deg": 36.3519132104884,
+          "aof_delta_deg": 0.7519132104883965,
+          "predicted_tof_s": 57.83298972462595,
+          "tof_delta_s": 0.4029897246259537,
+          "tof_delta_pct": 0.7017059457181851
+        }
+      },
+      {
+        "range_yd": 35000.0,
+        "qe_deg": 36.0,
+        "expected": {
+          "vstrike_fps": 1482.0,
+          "aof_deg": 46.1,
+          "tof_s": 74.97
+        },
+        "raw_ff1": {
+          "predicted_range_m": 30674.28217567468,
+          "range_delta_pct": -4.1548488449110055,
+          "predicted_vstrike_mps": 422.4078795988603,
+          "vstrike_delta_fps": -96.14737664415928,
+          "vstrike_delta_pct": -6.487677236447995,
+          "predicted_aof_deg": 48.21963897292965,
+          "aof_delta_deg": 2.11963897292965,
+          "predicted_tof_s": 74.71502813950549,
+          "tof_delta_s": -0.25497186049450704,
+          "tof_delta_pct": -0.3400985200673697
+        },
+        "fitted_ff": {
+          "predicted_range_m": 32017.056529185807,
+          "range_delta_pct": 0.04079655413638123,
+          "predicted_vstrike_mps": 439.8735957380235,
+          "vstrike_delta_fps": -38.845158339818106,
+          "vstrike_delta_pct": -2.621130792160466,
+          "predicted_aof_deg": 47.18845923300732,
+          "aof_delta_deg": 1.0884592330073204,
+          "predicted_tof_s": 75.71920215023934,
+          "tof_delta_s": 0.7492021502393413,
+          "tof_delta_pct": 0.999335934692999
+        }
+      },
+      {
+        "range_yd": 36500.0,
+        "qe_deg": 40.7,
+        "expected": {
+          "vstrike_fps": 1523.0,
+          "aof_deg": 50.3,
+          "tof_s": 82.42
+        },
+        "raw_ff1": {
+          "predicted_range_m": 31853.9753012512,
+          "range_delta_pct": -4.559093166111763,
+          "predicted_vstrike_mps": 434.83103014113146,
+          "vstrike_delta_fps": -96.38900872332212,
+          "vstrike_delta_pct": -6.328890920769673,
+          "predicted_aof_deg": 52.466565652199975,
+          "aof_delta_deg": 2.166565652199978,
+          "predicted_tof_s": 82.52166256799659,
+          "tof_delta_s": 0.10166256799658413,
+          "tof_delta_pct": 0.12334696432490187
+        },
+        "fitted_ff": {
+          "predicted_range_m": 33279.88583816907,
+          "range_delta_pct": -0.2867788499110882,
+          "predicted_vstrike_mps": 452.27983435310745,
+          "vstrike_delta_fps": -39.1422757443983,
+          "vstrike_delta_pct": -2.570077199238234,
+          "predicted_aof_deg": 51.46344947760443,
+          "aof_delta_deg": 1.1634494776044306,
+          "predicted_tof_s": 83.66965355252711,
+          "tof_delta_s": 1.249653552527107,
+          "tof_delta_pct": 1.5162018351457256
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.9055560476290667,
+      "form_factor_scatter_pct": 3.241194936049807,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 6.00283236011481,
+        "median_abs_aof_deg": 0.9089442770326119,
+        "median_abs_tof_pct": 0.46245997148261736
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 2.1415845950139003,
+        "median_abs_aof_deg": 0.30849173003894315,
+        "median_abs_tof_pct": 0.850520940205592
+      }
+    }
+  },
+  {
+    "range_table_id": "br_15in_42_mk1__apc_mkxviib_6crh__mv2458",
+    "gun_id": "BR_15in_42_Mk1",
+    "gun_name": "15\"/42 Mk I",
+    "shell_id": "BR_15in_42_mk1_apc_mkxviib_6crh",
+    "shell_type": "APCBC",
+    "mass_kg": 879.0,
+    "caliber_mm": 381.0,
+    "mv_fps": 2458.0,
+    "atmosphere": "british",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 0.0,
+        "qe_deg": 0.0,
+        "expected": {
+          "vstrike_fps": 2458.0,
+          "aof_deg": 0.0,
+          "tof_s": 0.0
+        },
+        "raw_ff1": {
+          "error": "float division by zero"
+        },
+        "fitted_ff": {
+          "skipped_reason": "no fitted FF available"
+        }
+      },
+      {
+        "range_yd": 2000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 4000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 6000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 8000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 10000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 12000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 14000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 16000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 18000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 20000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 22000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 24000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 26000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 28000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 30000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 32000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 33600.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": null,
+      "form_factor_scatter_pct": null,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": null,
+        "median_abs_aof_deg": null,
+        "median_abs_tof_pct": null
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": null,
+        "median_abs_aof_deg": null,
+        "median_abs_tof_pct": null
+      }
+    }
+  },
+  {
+    "range_table_id": "de_28cm_skc34__pzgr_l44__mv2920",
+    "gun_id": "DE_28cm_SK_C34",
+    "gun_name": "28 cm SK C/34",
+    "shell_id": "DE_283mm_skc34_L44_apc",
+    "shell_type": "APCBC",
+    "mass_kg": 330.0,
+    "caliber_mm": 283.0,
+    "mv_fps": 2920.0,
+    "atmosphere": "icao",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 5470.0,
+        "qe_deg": 2.0,
+        "expected": {
+          "vstrike_fps": 2513.0,
+          "aof_deg": 2.5,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 5027.807040785471,
+          "range_delta_pct": 0.5205967327047379,
+          "predicted_vstrike_mps": 750.1609979511913,
+          "vstrike_delta_fps": -51.8418702388739,
+          "vstrike_delta_pct": -2.062947482645201,
+          "predicted_aof_deg": 2.241392471573093,
+          "aof_delta_deg": -0.25860752842690715,
+          "predicted_tof_s": 6.154527743533571,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 5093.689416428953,
+          "range_delta_pct": 1.837778490104965,
+          "predicted_vstrike_mps": 764.9443567758485,
+          "vstrike_delta_fps": -3.340036824644348,
+          "vstrike_delta_pct": -0.13291033922182044,
+          "predicted_aof_deg": 2.212431348247153,
+          "aof_delta_deg": -0.28756865175284707,
+          "predicted_tof_s": 6.175131591770289,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 10940.0,
+        "qe_deg": 4.3,
+        "expected": {
+          "vstrike_fps": 2139.0,
+          "aof_deg": 5.7,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 9609.7505563516,
+          "range_delta_pct": -3.9364625033428124,
+          "predicted_vstrike_mps": 632.5188324456736,
+          "vstrike_delta_fps": -63.80698016511289,
+          "vstrike_delta_pct": -2.9830285257182276,
+          "predicted_aof_deg": 5.396250776670427,
+          "aof_delta_deg": -0.3037492233295733,
+          "predicted_tof_s": 12.831231448556602,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 9851.858123012142,
+          "range_delta_pct": -1.516242626485858,
+          "predicted_vstrike_mps": 656.420156220777,
+          "vstrike_delta_fps": 14.609436419871942,
+          "vstrike_delta_pct": 0.683003105183354,
+          "predicted_aof_deg": 5.26450507507586,
+          "aof_delta_deg": -0.4354949249241402,
+          "predicted_tof_s": 12.915692910437354,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 16400.0,
+        "qe_deg": 7.4,
+        "expected": {
+          "vstrike_fps": 1824.0,
+          "aof_deg": 10.3,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 14416.718396149809,
+          "range_delta_pct": -3.8639331925652387,
+          "predicted_vstrike_mps": 525.5027575892456,
+          "vstrike_delta_fps": -99.90958796179311,
+          "vstrike_delta_pct": -5.477499340010587,
+          "predicted_aof_deg": 10.487389731367745,
+          "aof_delta_deg": 0.18738973136774462,
+          "predicted_tof_s": 21.269259542525734,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 14960.073336741583,
+          "range_delta_pct": -0.240639358731946,
+          "predicted_vstrike_mps": 554.4791758680173,
+          "vstrike_delta_fps": -4.842598858211462,
+          "vstrike_delta_pct": -0.2654933584545757,
+          "predicted_aof_deg": 10.120208243239158,
+          "aof_delta_deg": -0.17979175676084225,
+          "predicted_tof_s": 21.486416239379846,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 21870.0,
+        "qe_deg": 11.3,
+        "expected": {
+          "vstrike_fps": 1578.0,
+          "aof_deg": 17.2,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 19066.466052840336,
+          "range_delta_pct": -4.657792283078844,
+          "predicted_vstrike_mps": 445.61119916326237,
+          "vstrike_delta_fps": -116.02100012053046,
+          "vstrike_delta_pct": -7.352408119171765,
+          "predicted_aof_deg": 17.77918376084804,
+          "aof_delta_deg": 0.5791837608480392,
+          "predicted_tof_s": 31.159080252319853,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 20003.093347245675,
+          "range_delta_pct": 0.0258294121554725,
+          "predicted_vstrike_mps": 475.71889123891947,
+          "vstrike_delta_fps": -17.242482811944196,
+          "vstrike_delta_pct": -1.092679519134613,
+          "predicted_aof_deg": 17.02731560400854,
+          "aof_delta_deg": -0.17268439599146035,
+          "predicted_tof_s": 31.591262700263357,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 27340.0,
+        "qe_deg": 16.2,
+        "expected": {
+          "vstrike_fps": 1430.0,
+          "aof_deg": 25.7,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 23633.378247078082,
+          "range_delta_pct": -5.465337470191307,
+          "predicted_vstrike_mps": 396.91482092943573,
+          "vstrike_delta_fps": -127.7860205727175,
+          "vstrike_delta_pct": -8.93608535473549,
+          "predicted_aof_deg": 27.18905311999194,
+          "aof_delta_deg": 1.4890531199919401,
+          "predicted_tof_s": 42.7255619422427,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 25034.305628002712,
+          "range_delta_pct": 0.13844019544362568,
+          "predicted_vstrike_mps": 426.080313842433,
+          "vstrike_delta_fps": -32.098707866033614,
+          "vstrike_delta_pct": -2.2446648857366167,
+          "predicted_aof_deg": 25.96695245858303,
+          "aof_delta_deg": 0.26695245858303096,
+          "predicted_tof_s": 43.47022438629493,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 32810.0,
+        "qe_deg": 22.0,
+        "expected": {
+          "vstrike_fps": 1371.0,
+          "aof_deg": 35.3,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 28014.040708709297,
+          "range_delta_pct": -6.624421032555954,
+          "predicted_vstrike_mps": 380.32245158977946,
+          "vstrike_delta_fps": -123.22292785505432,
+          "vstrike_delta_pct": -8.987813847925187,
+          "predicted_aof_deg": 37.11441460721261,
+          "aof_delta_deg": 1.814414607212612,
+          "predicted_tof_s": 55.538808726232034,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 29915.03488354872,
+          "range_delta_pct": -0.2880829963873753,
+          "predicted_vstrike_mps": 407.8826381635877,
+          "vstrike_delta_fps": -32.80236822969912,
+          "vstrike_delta_pct": -2.392587033530206,
+          "predicted_aof_deg": 35.51090608688577,
+          "aof_delta_deg": 0.21090608688577106,
+          "predicted_tof_s": 56.681623460302355,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 38280.0,
+        "qe_deg": 29.2,
+        "expected": {
+          "vstrike_fps": 1404.0,
+          "aof_deg": 44.0,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 32531.34075874184,
+          "range_delta_pct": -7.061894288099328,
+          "predicted_vstrike_mps": 388.8638326361616,
+          "vstrike_delta_fps": -128.20002415957492,
+          "vstrike_delta_pct": -9.131055851821577,
+          "predicted_aof_deg": 46.57565301736744,
+          "aof_delta_deg": 2.5756530173674435,
+          "predicted_tof_s": 70.53859997689985,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 34989.23647573806,
+          "range_delta_pct": -0.03998351998449704,
+          "predicted_vstrike_mps": 416.69534449156055,
+          "vstrike_delta_fps": -36.88928972585131,
+          "vstrike_delta_pct": -2.6274422881660477,
+          "predicted_aof_deg": 44.750800523181326,
+          "aof_delta_deg": 0.7508005231813257,
+          "predicted_tof_s": 72.17455523737918,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 43740.0,
+        "qe_deg": 38.2,
+        "expected": {
+          "vstrike_fps": 1509.0,
+          "aof_deg": 52.0,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 36983.18610925433,
+          "range_delta_pct": -7.532455089211409,
+          "predicted_vstrike_mps": 419.3198504836514,
+          "vstrike_delta_fps": -133.27870576229867,
+          "vstrike_delta_pct": -8.83225352964206,
+          "predicted_aof_deg": 54.57486592430121,
+          "aof_delta_deg": 2.574865924301207,
+          "predicted_tof_s": 88.18304125446662,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 40014.13186037209,
+          "range_delta_pct": 0.045694384868489264,
+          "predicted_vstrike_mps": 449.2690500893695,
+          "vstrike_delta_fps": -35.02017687214746,
+          "vstrike_delta_pct": -2.3207539345359485,
+          "predicted_aof_deg": 52.73526356122757,
+          "aof_delta_deg": 0.7352635612275691,
+          "predicted_tof_s": 90.41154708704458,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.8801193583985312,
+      "form_factor_scatter_pct": 1.1901120991576395,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 8.092330824406913,
+        "median_abs_aof_deg": 1.0341184404199897,
+        "median_abs_tof_pct": null
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 1.6686722024356149,
+        "median_abs_aof_deg": 0.277260555167939,
+        "median_abs_tof_pct": null
+      }
+    }
+  },
+  {
+    "range_table_id": "de_38cm_skc34__pzgr_l44__mv2690",
+    "gun_id": "DE_38cm_SK_C34",
+    "gun_name": "38 cm SK C/34",
+    "shell_id": "DE_380mm_skc34_L44_apc",
+    "shell_type": "APCBC",
+    "mass_kg": 800.0,
+    "caliber_mm": 380.0,
+    "mv_fps": 2690.0,
+    "atmosphere": "icao",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 5470.0,
+        "qe_deg": 2.2,
+        "expected": {
+          "vstrike_fps": 2385.0,
+          "aof_deg": 2.4,
+          "tof_s": 6.5
+        },
+        "raw_ff1": {
+          "predicted_range_m": 4830.386105108732,
+          "range_delta_pct": -3.4264263134809054,
+          "predicted_vstrike_mps": 721.8593709744432,
+          "vstrike_delta_fps": -16.694977117968776,
+          "vstrike_delta_pct": -0.699999040585693,
+          "predicted_aof_deg": 2.394728977882987,
+          "aof_delta_deg": -0.005271022117012691,
+          "predicted_tof_s": 6.282391820118455,
+          "tof_delta_s": -0.21760817988154457,
+          "tof_delta_pct": -3.3478181520237627
+        },
+        "fitted_ff": {
+          "predicted_range_m": 4872.373475628051,
+          "range_delta_pct": -2.5869757328198557,
+          "predicted_vstrike_mps": 731.2909858091044,
+          "vstrike_delta_fps": 14.248641105985348,
+          "vstrike_delta_pct": 0.5974273000413144,
+          "predicted_aof_deg": 2.374119588349574,
+          "aof_delta_deg": -0.025880411650426094,
+          "predicted_tof_s": 6.296276400385684,
+          "tof_delta_s": -0.20372359961431563,
+          "tof_delta_pct": -3.134209224835625
+        }
+      },
+      {
+        "range_yd": 10940.0,
+        "qe_deg": 4.9,
+        "expected": {
+          "vstrike_fps": 2103.0,
+          "aof_deg": 5.8,
+          "tof_s": 13.9
+        },
+        "raw_ff1": {
+          "predicted_range_m": 9762.897485668891,
+          "range_delta_pct": -2.40553454629552,
+          "predicted_vstrike_mps": 628.6479219880754,
+          "vstrike_delta_fps": -40.506817624424734,
+          "vstrike_delta_pct": -1.9261444424357934,
+          "predicted_aof_deg": 5.845807085743184,
+          "aof_delta_deg": 0.04580708574318404,
+          "predicted_tof_s": 13.644839619807625,
+          "tof_delta_s": -0.2551603801923754,
+          "tof_delta_pct": -1.8356861884343554
+        },
+        "fitted_ff": {
+          "predicted_range_m": 9934.813332843756,
+          "range_delta_pct": -0.6869837541069869,
+          "predicted_vstrike_mps": 645.175930777245,
+          "vstrike_delta_fps": 13.718932996210352,
+          "vstrike_delta_pct": 0.6523505942087662,
+          "predicted_aof_deg": 5.7456688993540235,
+          "aof_delta_deg": -0.05433110064597635,
+          "predicted_tof_s": 13.707235041422809,
+          "tof_delta_s": -0.19276495857719134,
+          "tof_delta_pct": -1.3867982631452613
+        }
+      },
+      {
+        "range_yd": 16400.0,
+        "qe_deg": 8.1,
+        "expected": {
+          "vstrike_fps": 1864.0,
+          "aof_deg": 10.4,
+          "tof_s": 22.3
+        },
+        "raw_ff1": {
+          "predicted_range_m": 14553.381730181714,
+          "range_delta_pct": -2.952611000538041,
+          "predicted_vstrike_mps": 549.2531712292538,
+          "vstrike_delta_fps": -61.98828336859032,
+          "vstrike_delta_pct": -3.3255516828642873,
+          "predicted_aof_deg": 10.555618091821879,
+          "aof_delta_deg": 0.15561809182187858,
+          "predicted_tof_s": 21.936833698400722,
+          "tof_delta_s": -0.36316630159927854,
+          "tof_delta_pct": -1.6285484376649262
+        },
+        "fitted_ff": {
+          "predicted_range_m": 14932.5034796687,
+          "range_delta_pct": -0.42448547048911367,
+          "predicted_vstrike_mps": 570.2128808866204,
+          "vstrike_delta_fps": 6.777168263189864,
+          "vstrike_delta_pct": 0.36358198836855493,
+          "predicted_aof_deg": 10.297834056772667,
+          "aof_delta_deg": -0.10216594322733386,
+          "predicted_tof_s": 22.08971368803875,
+          "tof_delta_s": -0.21028631196125147,
+          "tof_delta_pct": -0.9429879460145806
+        }
+      },
+      {
+        "range_yd": 21870.0,
+        "qe_deg": 12.1,
+        "expected": {
+          "vstrike_fps": 1677.0,
+          "aof_deg": 16.4,
+          "tof_s": 32.0
+        },
+        "raw_ff1": {
+          "predicted_range_m": 19419.461686521787,
+          "range_delta_pct": -2.892631243987943,
+          "predicted_vstrike_mps": 485.05383738308035,
+          "vstrike_delta_fps": -85.6160190843823,
+          "vstrike_delta_pct": -5.105308234012063,
+          "predicted_aof_deg": 17.055547484752967,
+          "aof_delta_deg": 0.6555474847529688,
+          "predicted_tof_s": 31.74640969018191,
+          "tof_delta_s": -0.2535903098180903,
+          "tof_delta_pct": -0.7924697181815321
+        },
+        "fitted_ff": {
+          "predicted_range_m": 20082.238605510134,
+          "range_delta_pct": 0.4215967049693065,
+          "predicted_vstrike_mps": 508.14337189071796,
+          "vstrike_delta_fps": -9.862953114442648,
+          "vstrike_delta_pct": -0.5881307760550177,
+          "predicted_aof_deg": 16.543340706118386,
+          "aof_delta_deg": 0.14334070611838712,
+          "predicted_tof_s": 32.04605959406448,
+          "tof_delta_s": 0.04605959406448079,
+          "tof_delta_pct": 0.14393623145150247
+        }
+      },
+      {
+        "range_yd": 27340.0,
+        "qe_deg": 16.8,
+        "expected": {
+          "vstrike_fps": 1552.0,
+          "aof_deg": 23.8,
+          "tof_s": 43.0
+        },
+        "raw_ff1": {
+          "predicted_range_m": 24078.70850226165,
+          "range_delta_pct": -3.683994788330032,
+          "predicted_vstrike_mps": 444.15921543174306,
+          "vstrike_delta_fps": -94.78472627380901,
+          "vstrike_delta_pct": -6.10726329083821,
+          "predicted_aof_deg": 24.886065495180393,
+          "aof_delta_deg": 1.0860654951803923,
+          "predicted_tof_s": 42.632901179458685,
+          "tof_delta_s": -0.36709882054131526,
+          "tof_delta_pct": -0.8537181873053843
+        },
+        "fitted_ff": {
+          "predicted_range_m": 25068.70013543499,
+          "range_delta_pct": 0.27601989814191624,
+          "predicted_vstrike_mps": 467.63020939191637,
+          "vstrike_delta_fps": -17.78015291366039,
+          "vstrike_delta_pct": -1.1456284093853346,
+          "predicted_aof_deg": 24.06986566139452,
+          "aof_delta_deg": 0.26986566139451895,
+          "predicted_tof_s": 43.13355062697309,
+          "tof_delta_s": 0.13355062697308995,
+          "tof_delta_pct": 0.31058285342579056
+        }
+      },
+      {
+        "range_yd": 32810.0,
+        "qe_deg": 22.4,
+        "expected": {
+          "vstrike_fps": 1499.0,
+          "aof_deg": 31.9,
+          "tof_s": 55.5
+        },
+        "raw_ff1": {
+          "predicted_range_m": 28652.888318143116,
+          "range_delta_pct": -4.495032915250017,
+          "predicted_vstrike_mps": 426.4720437940015,
+          "vstrike_delta_fps": -99.81350461285618,
+          "vstrike_delta_pct": -6.658672756027764,
+          "predicted_aof_deg": 33.52801177107466,
+          "aof_delta_deg": 1.6280117710746609,
+          "predicted_tof_s": 54.89346544252828,
+          "tof_delta_s": -0.6065345574717185,
+          "tof_delta_pct": -1.092855058507601
+        },
+        "fitted_ff": {
+          "predicted_range_m": 30001.523669263977,
+          "range_delta_pct": 0.0001988878408647388,
+          "predicted_vstrike_mps": 449.7383256546558,
+          "vstrike_delta_fps": -23.48055887580134,
+          "vstrike_delta_pct": -1.5664148682989554,
+          "predicted_aof_deg": 32.43513054094059,
+          "aof_delta_deg": 0.5351305409405924,
+          "predicted_tof_s": 55.65338952903389,
+          "tof_delta_s": 0.15338952903388758,
+          "tof_delta_pct": 0.27637752979078845
+        }
+      },
+      {
+        "range_yd": 38280.0,
+        "qe_deg": 29.1,
+        "expected": {
+          "vstrike_fps": 1516.0,
+          "aof_deg": 40.3,
+          "tof_s": 69.9
+        },
+        "raw_ff1": {
+          "predicted_range_m": 33134.64588441911,
+          "range_delta_pct": -5.338324516950004,
+          "predicted_vstrike_mps": 430.7149581239906,
+          "vstrike_delta_fps": -102.89318200790505,
+          "vstrike_delta_pct": -6.787149208964714,
+          "predicted_aof_deg": 42.105856462016206,
+          "aof_delta_deg": 1.8058564620162088,
+          "predicted_tof_s": 68.7594389884139,
+          "tof_delta_s": -1.140561011586101,
+          "tof_delta_pct": -1.6317038792361958
+        },
+        "fitted_ff": {
+          "predicted_range_m": 34854.45678857904,
+          "range_delta_pct": -0.42503278388966464,
+          "predicted_vstrike_mps": 453.8213050045245,
+          "vstrike_delta_fps": -27.084957334237348,
+          "vstrike_delta_pct": -1.7866066843164476,
+          "predicted_aof_deg": 40.845099201616925,
+          "aof_delta_deg": 0.545099201616928,
+          "predicted_tof_s": 69.83496673606707,
+          "tof_delta_s": -0.06503326393293207,
+          "tof_delta_pct": -0.09303757358073257
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.8942221469216611,
+      "form_factor_scatter_pct": 3.3933482282289273,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 5.105308234012063,
+        "median_abs_aof_deg": 0.6555474847529688,
+        "median_abs_tof_pct": 1.6285484376649262
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 0.6523505942087662,
+        "median_abs_aof_deg": 0.14334070611838712,
+        "median_abs_tof_pct": 0.31058285342579056
+      }
+    }
+  },
+  {
+    "range_table_id": "fr_380mm_45_m1935__opfk_mle1936__mv2723",
+    "gun_id": "FR_380mm_45_M1935",
+    "gun_name": "380 mm/45 Mod\u00e8le 1935",
+    "shell_id": "FR_380mm_m1935_opfk_m1936_apc",
+    "shell_type": "APCBC",
+    "mass_kg": 884.0,
+    "caliber_mm": 380.0,
+    "mv_fps": 2723.0,
+    "atmosphere": "icao",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 10936.0,
+        "qe_deg": 4.4,
+        "expected": {
+          "vstrike_fps": 2215.0,
+          "aof_deg": 5.2,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 9250.971253954487,
+          "range_delta_pct": -7.489162528671474,
+          "predicted_vstrike_mps": 663.6914164887862,
+          "vstrike_delta_fps": -37.5347228058197,
+          "vstrike_delta_pct": -1.6945698783665777,
+          "predicted_aof_deg": 5.104665585120241,
+          "aof_delta_deg": -0.09533441487975924,
+          "predicted_tof_s": 12.498273761490028,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 9484.243184490993,
+          "range_delta_pct": -5.156414857094725,
+          "predicted_vstrike_mps": 688.8743914043698,
+          "vstrike_delta_fps": 45.08658597234171,
+          "vstrike_delta_pct": 2.03551178204703,
+          "predicted_aof_deg": 4.980024564604319,
+          "aof_delta_deg": -0.2199754353956811,
+          "predicted_tof_s": 12.579176050151036,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 16404.0,
+        "qe_deg": 7.4,
+        "expected": {
+          "vstrike_fps": 1995.0,
+          "aof_deg": 9.0,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 14178.628680599362,
+          "range_delta_pct": -5.4746593678621664,
+          "predicted_vstrike_mps": 586.6737465421479,
+          "vstrike_delta_fps": -70.21736698770377,
+          "vstrike_delta_pct": -3.5196675181806403,
+          "predicted_aof_deg": 9.310214042487539,
+          "aof_delta_deg": 0.31021404248753903,
+          "predicted_tof_s": 20.507533559189977,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 14726.327383899903,
+          "range_delta_pct": -1.8232902785437692,
+          "predicted_vstrike_mps": 620.0664375613993,
+          "vstrike_delta_fps": 39.338705910102654,
+          "vstrike_delta_pct": 1.9718649578998824,
+          "predicted_aof_deg": 8.974005704368382,
+          "aof_delta_deg": -0.025994295631617703,
+          "predicted_tof_s": 20.7156909628022,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 21872.0,
+        "qe_deg": 10.9,
+        "expected": {
+          "vstrike_fps": 1785.0,
+          "aof_deg": 14.0,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 18962.878350005598,
+          "range_delta_pct": -5.184455292948369,
+          "predicted_vstrike_mps": 524.5419742170216,
+          "vstrike_delta_fps": -64.06176437985083,
+          "vstrike_delta_pct": -3.5888943630168533,
+          "predicted_aof_deg": 14.727729594178944,
+          "aof_delta_deg": 0.7277295941789443,
+          "predicted_tof_s": 29.41173632749753,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 19931.676525453713,
+          "range_delta_pct": -0.34040551206245717,
+          "predicted_vstrike_mps": 562.9653116431947,
+          "vstrike_delta_fps": 61.99905394748883,
+          "vstrike_delta_pct": 3.473336355601615,
+          "predicted_aof_deg": 14.058548485656054,
+          "aof_delta_deg": 0.05854848565605408,
+          "predicted_tof_s": 29.816145686338366,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 27340.0,
+        "qe_deg": 14.9,
+        "expected": {
+          "vstrike_fps": 1686.0,
+          "aof_deg": 20.2,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 23537.699418624037,
+          "range_delta_pct": -5.848057437882296,
+          "predicted_vstrike_mps": 480.98337440060305,
+          "vstrike_delta_fps": -107.97055642846792,
+          "vstrike_delta_pct": -6.40394759362206,
+          "predicted_aof_deg": 21.19542696002942,
+          "aof_delta_deg": 0.9954269600294197,
+          "predicted_tof_s": 39.101809177930974,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 24999.693677328883,
+          "range_delta_pct": -9.290797441765056e-06,
+          "predicted_vstrike_mps": 521.4981701100132,
+          "vstrike_delta_fps": 24.952001673271504,
+          "vstrike_delta_pct": 1.4799526496602313,
+          "predicted_aof_deg": 20.110909276593993,
+          "aof_delta_deg": -0.08909072340600588,
+          "predicted_tof_s": 39.77388340180306,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 32808.0,
+        "qe_deg": 19.8,
+        "expected": {
+          "vstrike_fps": 1608.0,
+          "aof_deg": 27.2,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 28254.79948920453,
+          "range_delta_pct": -5.816189760852388,
+          "predicted_vstrike_mps": 455.31455272657576,
+          "vstrike_delta_fps": -114.18585063459417,
+          "vstrike_delta_pct": -7.101110114091678,
+          "predicted_aof_deg": 28.87011105330481,
+          "aof_delta_deg": 1.6701110533048116,
+          "predicted_tof_s": 50.39790977851864,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 30293.036645047912,
+          "range_delta_pct": 0.9780167095095599,
+          "predicted_vstrike_mps": 496.36782411815193,
+          "vstrike_delta_fps": 20.503359967689843,
+          "vstrike_delta_pct": 1.2750845751050897,
+          "predicted_aof_deg": 27.332469986579262,
+          "aof_delta_deg": 0.13246998657926312,
+          "predicted_tof_s": 51.430381762688654,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 38276.0,
+        "qe_deg": 25.5,
+        "expected": {
+          "vstrike_fps": 1572.0,
+          "aof_deg": 38.1,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 32878.27498986597,
+          "range_delta_pct": -6.060929158424367,
+          "predicted_vstrike_mps": 449.96490884412947,
+          "vstrike_delta_fps": -95.73717570823683,
+          "vstrike_delta_pct": -6.09015112647817,
+          "predicted_aof_deg": 36.75617336709768,
+          "aof_delta_deg": -1.3438266329023207,
+          "predicted_tof_s": 62.89586982306619,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 35518.88220254208,
+          "range_delta_pct": 1.483754621147861,
+          "predicted_vstrike_mps": 490.8438309821931,
+          "vstrike_delta_fps": 38.38002290745742,
+          "vstrike_delta_pct": 2.4414772841894035,
+          "predicted_aof_deg": 34.868005140591634,
+          "aof_delta_deg": -3.231994859408367,
+          "predicted_tof_s": 64.36466306895706,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.8233737957260042,
+      "form_factor_scatter_pct": 14.129203734219143,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 4.839522744747511,
+        "median_abs_aof_deg": 0.861578277104182,
+        "median_abs_tof_pct": null
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 2.0036883699734562,
+        "median_abs_aof_deg": 0.1107803549926345,
+        "median_abs_tof_pct": null
+      }
+    }
+  },
+  {
+    "range_table_id": "jp_41cm_45_3yt__type91_apc__mv2645",
+    "gun_id": "JP_41cm_45_3YT",
+    "gun_name": "41 cm/45 3rd Year Type",
+    "shell_id": "JP_41cm_45_3yt_t91_apc",
+    "shell_type": "APCBC",
+    "mass_kg": 1000.0,
+    "caliber_mm": 410.0,
+    "mv_fps": 2645.0,
+    "atmosphere": "icao",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 0.0,
+        "qe_deg": 0.0,
+        "expected": {
+          "vstrike_fps": 2645.0,
+          "aof_deg": 0.0,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "error": "float division by zero"
+        },
+        "fitted_ff": {
+          "skipped_reason": "no fitted FF available"
+        }
+      },
+      {
+        "range_yd": 2000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 4000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 6000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 8000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 10000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 12000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 14000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 16000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 18000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 20000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 22000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 24000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 26000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 28000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 30000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 32000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 34000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 36000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 38000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      },
+      {
+        "range_yd": 40000.0,
+        "qe_deg": null,
+        "skipped_reason": "row has no elev_deg"
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": null,
+      "form_factor_scatter_pct": null,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": null,
+        "median_abs_aof_deg": null,
+        "median_abs_tof_pct": null
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": null,
+        "median_abs_aof_deg": null,
+        "median_abs_tof_pct": null
+      }
+    }
+  },
+  {
+    "range_table_id": "jp_46cm_45_t94__type91_apc__mv2559",
+    "gun_id": "JP_46cm_45_Type94",
+    "gun_name": "46 cm/45 Type 94",
+    "shell_id": "JP_46cm_type91_apc",
+    "shell_type": "APCBC",
+    "mass_kg": 1460.0,
+    "caliber_mm": 460.0,
+    "mv_fps": 2559.0,
+    "atmosphere": "icao",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 5470.0,
+        "qe_deg": 2.4,
+        "expected": {
+          "vstrike_fps": 2264.0,
+          "aof_deg": 3.3,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 4839.566876958471,
+          "range_delta_pct": -3.2428757799547916,
+          "predicted_vstrike_mps": 702.1521379539945,
+          "vstrike_delta_fps": 39.64874656822318,
+          "vstrike_delta_pct": 1.75126972474484,
+          "predicted_aof_deg": 2.574124585084597,
+          "aof_delta_deg": -0.7258754149154028,
+          "predicted_tof_s": 6.544538697231459,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 4874.651091321026,
+          "range_delta_pct": -2.541439520565011,
+          "predicted_vstrike_mps": 709.7903266867054,
+          "vstrike_delta_fps": 64.70842088814078,
+          "vstrike_delta_pct": 2.858145798946148,
+          "predicted_aof_deg": 2.5556222393339225,
+          "aof_delta_deg": -0.7443777606660773,
+          "predicted_tof_s": 6.5565652849722,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 10840.0,
+        "qe_deg": 5.4,
+        "expected": {
+          "vstrike_fps": 2034.0,
+          "aof_deg": 7.2,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 10011.039838141436,
+          "range_delta_pct": 0.9982130736166859,
+          "predicted_vstrike_mps": 624.4114847886594,
+          "vstrike_delta_fps": 14.594110199013802,
+          "vstrike_delta_pct": 0.717507876057709,
+          "predicted_aof_deg": 6.260199144402329,
+          "aof_delta_deg": -0.9398008555976709,
+          "predicted_tof_s": 14.409362520621608,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 10161.114335914477,
+          "range_delta_pct": 2.5122671926752687,
+          "predicted_vstrike_mps": 638.3459862689404,
+          "vstrike_delta_fps": 60.310978572638845,
+          "vstrike_delta_pct": 2.965141522745273,
+          "predicted_aof_deg": 6.168910646342606,
+          "aof_delta_deg": -1.0310893536573937,
+          "predicted_tof_s": 14.46522724366924,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      },
+      {
+        "range_yd": 16400.0,
+        "qe_deg": 8.6,
+        "expected": {
+          "vstrike_fps": 1844.0,
+          "aof_deg": 11.5,
+          "tof_s": null
+        },
+        "raw_ff1": {
+          "predicted_range_m": 14676.824060809498,
+          "range_delta_pct": -2.129451400828622,
+          "predicted_vstrike_mps": 562.5790062560856,
+          "vstrike_delta_fps": 1.7316478218026738,
+          "vstrike_delta_pct": 0.09390714868778058,
+          "predicted_aof_deg": 10.672259221280367,
+          "aof_delta_deg": -0.8277407787196331,
+          "predicted_tof_s": 22.446832135860824,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        },
+        "fitted_ff": {
+          "predicted_range_m": 14996.209207858032,
+          "range_delta_pct": 0.0003281363897949712,
+          "predicted_vstrike_mps": 580.4735524058915,
+          "vstrike_delta_fps": 60.44078873323946,
+          "vstrike_delta_pct": 3.277700039763528,
+          "predicted_aof_deg": 10.454146784204266,
+          "aof_delta_deg": -1.0458532157957343,
+          "predicted_tof_s": 22.57649550389901,
+          "tof_delta_s": null,
+          "tof_delta_pct": null
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.8938590015955209,
+      "form_factor_scatter_pct": 61.54855762146058,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 0.717507876057709,
+        "median_abs_aof_deg": 0.8277407787196331,
+        "median_abs_tof_pct": null
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 2.965141522745273,
+        "median_abs_aof_deg": 1.0310893536573937,
+        "median_abs_tof_pct": null
+      }
+    }
+  },
+  {
+    "range_table_id": "us_16in_50_mk7__ap_mk8__mv2500",
+    "gun_id": "US_16in_50_Mk7",
+    "gun_name": "16\"/50 Mark 7",
+    "shell_id": "US_AP_Mk8",
+    "shell_type": "APCBC",
+    "mass_kg": 1224.7,
+    "caliber_mm": 406.4,
+    "mv_fps": 2500.0,
+    "atmosphere": "us_pre_1945",
+    "drag_table": "KD8",
+    "rows": [
+      {
+        "range_yd": 5000.0,
+        "qe_deg": 2.36,
+        "expected": {
+          "vstrike_fps": 2279.0,
+          "aof_deg": 2.5,
+          "tof_s": 6.29
+        },
+        "raw_ff1": {
+          "predicted_range_m": 4576.918168631725,
+          "range_delta_pct": 0.10757149238244021,
+          "predicted_vstrike_mps": 693.8736506898881,
+          "vstrike_delta_fps": -2.5116447182151065,
+          "vstrike_delta_pct": -0.11020819298881557,
+          "predicted_aof_deg": 2.511958068983741,
+          "aof_delta_deg": 0.011958068983740855,
+          "predicted_tof_s": 6.299285094847958,
+          "tof_delta_s": 0.009285094847958142,
+          "tof_delta_pct": 0.1476167702378083
+        },
+        "fitted_ff": {
+          "predicted_range_m": 4578.662006561073,
+          "range_delta_pct": 0.14571317937605452,
+          "predicted_vstrike_mps": 694.269417467825,
+          "vstrike_delta_fps": -1.2131972840391156,
+          "vstrike_delta_pct": -0.053233755333002,
+          "predicted_aof_deg": 2.5110035165504434,
+          "aof_delta_deg": 0.011003516550443404,
+          "predicted_tof_s": 6.299894961325549,
+          "tof_delta_s": 0.009894961325549012,
+          "tof_delta_pct": 0.15731258069235313
+        }
+      },
+      {
+        "range_yd": 10000.0,
+        "qe_deg": 5.05,
+        "expected": {
+          "vstrike_fps": 2074.0,
+          "aof_deg": 5.01,
+          "tof_s": 13.24
+        },
+        "raw_ff1": {
+          "predicted_range_m": 9137.791477588913,
+          "range_delta_pct": -0.06789722671792389,
+          "predicted_vstrike_mps": 629.8810866614915,
+          "vstrike_delta_fps": -7.461001766760261,
+          "vstrike_delta_pct": -0.35973971874446775,
+          "predicted_aof_deg": 5.731307489223398,
+          "aof_delta_deg": 0.7213074892233982,
+          "predicted_tof_s": 13.24142430302304,
+          "tof_delta_s": 0.0014243030230396414,
+          "tof_delta_pct": 0.010757575702716324
+        },
+        "fitted_ff": {
+          "predicted_range_m": 9144.700126917822,
+          "range_delta_pct": 0.007656681078540711,
+          "predicted_vstrike_mps": 630.5882433592336,
+          "vstrike_delta_fps": -5.140933860782219,
+          "vstrike_delta_pct": -0.24787530669152458,
+          "predicted_aof_deg": 5.727021489212769,
+          "aof_delta_deg": 0.7170214892127689,
+          "predicted_tof_s": 13.244014507091723,
+          "tof_delta_s": 0.0040145070917230186,
+          "tof_delta_pct": 0.03032105054171464
+        }
+      },
+      {
+        "range_yd": 15000.0,
+        "qe_deg": 8.16,
+        "expected": {
+          "vstrike_fps": 1892.0,
+          "aof_deg": 9.78,
+          "tof_s": 20.98
+        },
+        "raw_ff1": {
+          "predicted_range_m": 13696.390072500446,
+          "range_delta_pct": -0.14297118328633737,
+          "predicted_vstrike_mps": 572.6716603950133,
+          "vstrike_delta_fps": -13.155969832633897,
+          "vstrike_delta_pct": -0.695347242739635,
+          "predicted_aof_deg": 9.856428615624294,
+          "aof_delta_deg": 0.0764286156242946,
+          "predicted_tof_s": 20.974374305007984,
+          "tof_delta_s": -0.00562569499201615,
+          "tof_delta_pct": -0.026814561449076027
+        },
+        "fitted_ff": {
+          "predicted_range_m": 13711.688888020097,
+          "range_delta_pct": -0.031431262612301086,
+          "predicted_vstrike_mps": 573.6046768696256,
+          "vstrike_delta_fps": -10.094892160021498,
+          "vstrike_delta_pct": -0.5335566680772461,
+          "predicted_aof_deg": 9.845837601004526,
+          "aof_delta_deg": 0.06583760100452629,
+          "predicted_tof_s": 20.980608598708066,
+          "tof_delta_s": 0.000608598708065955,
+          "tof_delta_pct": 0.0029008518020302906
+        }
+      },
+      {
+        "range_yd": 20000.0,
+        "qe_deg": 11.77,
+        "expected": {
+          "vstrike_fps": 1740.0,
+          "aof_deg": 14.92,
+          "tof_s": 29.59
+        },
+        "raw_ff1": {
+          "predicted_range_m": 18233.282338504352,
+          "range_delta_pct": -0.29919981132790857,
+          "predicted_vstrike_mps": 524.987258862454,
+          "vstrike_delta_fps": -17.600856750479156,
+          "vstrike_delta_pct": -1.0115434914068482,
+          "predicted_aof_deg": 15.02258709490615,
+          "aof_delta_deg": 0.10258709490615026,
+          "predicted_tof_s": 29.59761715347643,
+          "tof_delta_s": 0.0076171534764313265,
+          "tof_delta_pct": 0.025742323340423545
+        },
+        "fitted_ff": {
+          "predicted_range_m": 18259.6466587048,
+          "range_delta_pct": -0.15503795546368293,
+          "predicted_vstrike_mps": 526.0541760464449,
+          "vstrike_delta_fps": -14.100472288566818,
+          "vstrike_delta_pct": -0.8103719706072884,
+          "predicted_aof_deg": 15.002507302086334,
+          "aof_delta_deg": 0.08250730208633428,
+          "predicted_tof_s": 29.609293428314384,
+          "tof_delta_s": 0.019293428314384187,
+          "tof_delta_pct": 0.06520252894350857
+        }
+      },
+      {
+        "range_yd": 25000.0,
+        "qe_deg": 16.03,
+        "expected": {
+          "vstrike_fps": 1632.0,
+          "aof_deg": 21.12,
+          "tof_s": 39.3
+        },
+        "raw_ff1": {
+          "predicted_range_m": 22792.58302377625,
+          "range_delta_pct": -0.2949124069280432,
+          "predicted_vstrike_mps": 489.6947301254949,
+          "vstrike_delta_fps": -25.389993026591714,
+          "vstrike_delta_pct": -1.5557593766293942,
+          "predicted_aof_deg": 21.313573503969266,
+          "aof_delta_deg": 0.1935735039692652,
+          "predicted_tof_s": 39.34273615455244,
+          "tof_delta_s": 0.042736154552443395,
+          "tof_delta_pct": 0.10874339580774402
+        },
+        "fitted_ff": {
+          "predicted_range_m": 22832.670701250558,
+          "range_delta_pct": -0.11955073818653712,
+          "predicted_vstrike_mps": 490.85030468030567,
+          "vstrike_delta_fps": -21.598737925506562,
+          "vstrike_delta_pct": -1.3234520787687842,
+          "predicted_aof_deg": 21.281135184579533,
+          "aof_delta_deg": 0.1611351845795319,
+          "predicted_tof_s": 39.36211528886826,
+          "tof_delta_s": 0.06211528886826301,
+          "tof_delta_pct": 0.15805417014825193
+        }
+      },
+      {
+        "range_yd": 30000.0,
+        "qe_deg": 21.11,
+        "expected": {
+          "vstrike_fps": 1567.0,
+          "aof_deg": 28.25,
+          "tof_s": 50.32
+        },
+        "raw_ff1": {
+          "predicted_range_m": 27376.74058937449,
+          "range_delta_pct": -0.20144142106120294,
+          "predicted_vstrike_mps": 469.19385433913465,
+          "vstrike_delta_fps": -27.65008418919098,
+          "vstrike_delta_pct": -1.7645235602546894,
+          "predicted_aof_deg": 28.592922540634785,
+          "aof_delta_deg": 0.34292254063478467,
+          "predicted_tof_s": 50.43656047831655,
+          "tof_delta_s": 0.11656047831655059,
+          "tof_delta_pct": 0.23163847042239782
+        },
+        "fitted_ff": {
+          "predicted_range_m": 27432.02755939688,
+          "range_delta_pct": 0.00010046440974027135,
+          "predicted_vstrike_mps": 470.3585107230673,
+          "vstrike_delta_fps": -23.829033060803017,
+          "vstrike_delta_pct": -1.5206785616338874,
+          "predicted_aof_deg": 28.54801774976818,
+          "aof_delta_deg": 0.2980177497681815,
+          "predicted_tof_s": 50.465959845174766,
+          "tof_delta_s": 0.14595984517476523,
+          "tof_delta_pct": 0.2900632853234603
+        }
+      },
+      {
+        "range_yd": 35000.0,
+        "qe_deg": 27.37,
+        "expected": {
+          "vstrike_fps": 1556.0,
+          "aof_deg": 36.27,
+          "tof_s": 63.22
+        },
+        "raw_ff1": {
+          "predicted_range_m": 32000.60723124004,
+          "range_delta_pct": -0.0106010772402223,
+          "predicted_vstrike_mps": 465.46482352716447,
+          "vstrike_delta_fps": -28.88443724683591,
+          "vstrike_delta_pct": -1.856326301210534,
+          "predicted_aof_deg": 36.65796863320562,
+          "aof_delta_deg": 0.3879686332056167,
+          "predicted_tof_s": 63.41599219865723,
+          "tof_delta_s": 0.19599219865722972,
+          "tof_delta_pct": 0.3100161320108031
+        },
+        "fitted_ff": {
+          "predicted_range_m": 32072.55635815517,
+          "range_delta_pct": 0.2142118427545579,
+          "predicted_vstrike_mps": 466.61094662689976,
+          "vstrike_delta_fps": -25.12419085662826,
+          "vstrike_delta_pct": -1.6146652221483457,
+          "predicted_aof_deg": 36.60320729667518,
+          "aof_delta_deg": 0.3332072966751767,
+          "predicted_tof_s": 63.45848840731639,
+          "tof_delta_s": 0.23848840731638887,
+          "tof_delta_pct": 0.377235696482741
+        }
+      },
+      {
+        "range_yd": 40000.0,
+        "qe_deg": 36.08,
+        "expected": {
+          "vstrike_fps": 1607.0,
+          "aof_deg": 47.73,
+          "tof_s": 79.96
+        },
+        "raw_ff1": {
+          "predicted_range_m": 36640.110274983985,
+          "range_delta_pct": 0.1752796232064324,
+          "predicted_vstrike_mps": 481.2654525754172,
+          "vstrike_delta_fps": -28.0451030990251,
+          "vstrike_delta_pct": -1.7451837647184254,
+          "predicted_aof_deg": 45.945607730497734,
+          "aof_delta_deg": -1.7843922695022627,
+          "predicted_tof_s": 80.27975560646105,
+          "tof_delta_s": 0.31975560646105805,
+          "tof_delta_pct": 0.3998944553039746
+        },
+        "fitted_ff": {
+          "predicted_range_m": 36728.527822875534,
+          "range_delta_pct": 0.41701613865795656,
+          "predicted_vstrike_mps": 482.42361788014637,
+          "vstrike_delta_fps": -24.245348162249662,
+          "vstrike_delta_pct": -1.5087335508556106,
+          "predicted_aof_deg": 45.886987799299604,
+          "aof_delta_deg": -1.843012200700393,
+          "predicted_tof_s": 80.33918014953278,
+          "tof_delta_s": 0.379180149532786,
+          "tof_delta_pct": 0.4742122930625138
+        }
+      },
+      {
+        "range_yd": 42345.0,
+        "qe_deg": 45.0,
+        "expected": {
+          "vstrike_fps": 1686.0,
+          "aof_deg": 51.23,
+          "tof_s": 95.32
+        },
+        "raw_ff1": {
+          "predicted_range_m": 38851.650293483726,
+          "range_delta_pct": 0.3393114259532757,
+          "predicted_vstrike_mps": 507.7300636370646,
+          "vstrike_delta_fps": -20.218951321966877,
+          "vstrike_delta_pct": -1.199226057056161,
+          "predicted_aof_deg": 53.70895956957203,
+          "aof_delta_deg": 2.4789595695720337,
+          "predicted_tof_s": 95.96556661509116,
+          "tof_delta_s": 0.6455666150911696,
+          "tof_delta_pct": 0.6772625000956459
+        },
+        "fitted_ff": {
+          "predicted_range_m": 38946.87485255658,
+          "range_delta_pct": 0.5852409197079579,
+          "predicted_vstrike_mps": 508.86270768750165,
+          "vstrike_delta_fps": -16.50292753444365,
+          "vstrike_delta_pct": -0.9788213247000979,
+          "predicted_aof_deg": 53.65633030394012,
+          "aof_delta_deg": 2.4263303039401265,
+          "predicted_tof_s": 96.04079688929555,
+          "tof_delta_s": 0.7207968892955563,
+          "tof_delta_pct": 0.7561864134447717
+        }
+      }
+    ],
+    "summary": {
+      "median_fitted_ff": 0.9937189622261248,
+      "form_factor_scatter_pct": 2.183759027900028,
+      "raw_ff1": {
+        "median_abs_vstrike_pct": 1.199226057056161,
+        "median_abs_aof_deg": 0.34292254063478467,
+        "median_abs_tof_pct": 0.1476167702378083
+      },
+      "fitted_ff": {
+        "median_abs_vstrike_pct": 0.9788213247000979,
+        "median_abs_aof_deg": 0.2980177497681815,
+        "median_abs_tof_pct": 0.15805417014825193
+      }
+    }
+  }
+]
