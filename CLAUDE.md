@@ -8,7 +8,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **`Alpheidae.exe`** — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
 - **`Okun-Preservation-Bundle.zip`** — DOSBox-Staging wrapper around Okun's original `FACEHD80.EXE` + `M79apclc.exe` so they keep running after Windows drops 16-bit support. (Bundle name unchanged — it preserves Okun's binaries, distinct from the Alpheidae application.)
 
-With gratitude to Nathan Okun for sharing his work. The FACEHARD/M79APCLC kernels are gratitude ports of his work; preserve attribution in source headers, README, and the GUI About tab. The application name "Alpheidae" honors his work as the spiritual successor to FACEHARD 8.0.
+### Core goal: faithful BAS-source reproduction
+
+**The overriding goal of this software is to duplicate the logic of the original QuickBASIC source files written by Nathan Okun and William Jurens.** Alpheidae is not a "ballistics framework inspired by" or a "modernized rewrite of" — it is a line-by-line port whose correctness is judged against the BAS files themselves, not against any independent physics intuition.
+
+The three authoritative BAS sources, kept in-repo and treated as ground truth:
+
+| Source | Author | Subsystem | Port location |
+|---|---|---|---|
+| `Docs/facehard/FH80MAIN.BAS` + `FH80SBM1.BAS` + `FH80SBM2.BAS` | Nathan Okun | FACEHARD penetration kernel (~5,000 lines) | `src/alpheidae/calc/facehard/` |
+| `Docs/M79APCLC/M79apclc.bas` + `M79lprnt.bas` | Nathan Okun | M79APCLC post-impact damage kernel | `src/alpheidae/calc/m79apclc.py` |
+| `Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS` + `_Extra_Tables.BAS` | William Jurens | KD-table exterior ballistics integrator | `src/alpheidae/ballistics/kd/` |
+
+**What "faithful" means in practice:**
+- Every ported function carries a docstring citing its BAS source range (e.g., `Port of FH80MAIN.BAS:805-879`, `Port of Ballistics_Jurens_1984_Original.BAS:880-895`). When reviewing a port, you should be able to open the cited range and read it side-by-side with the Python.
+- BAS tables (M[16]/MS[18] obliquity multipliers, KD-table M[40] drag arrays, armor parameter tables, projectile parameter tables) are transcribed byte-for-byte. Reference values published in papers/articles are second-priority to the actual array literals in the BAS.
+- When the BAS has a bug, **we faithfully reproduce the bug** and document it. Example: Jurens KD8 array slots M(37..40) are uninitialized in the original BAS; the v1.7 port matches that behavior and documents the divergence from the published article values.
+- We never "fix up" or "modernize" the physics. If FH80 dispatches on `IF SHAT = 0 AND OB <= 45`, the port dispatches the same way — not with a "cleaner" rewrite.
+- Numeric parity is verified by running Okun's original `FACEHD80.EXE` and `M79apclc.exe` under DOSBox and comparing the port output against captured fixtures (`tests/fixtures/facehard/`, `tests/fixtures/m79apclc/`). Tolerance is ±1 ft/s.
+- The other kernels (De Marre, Krupp All-Purpose, USN Empirical) are independent literature implementations, not BAS ports — they are reference kernels for the historian to cross-check against the Okun ports.
+
+**Anti-patterns** — things this project explicitly is not:
+- Not a "ballistics library" with its own opinions about correct physics.
+- Not a refactor that splits BAS subroutines into "cleaner" abstractions when doing so obscures the source mapping.
+- Not a place to introduce alternative formulas because they "look more accurate."
+- Not a sandbox for general-purpose modelling — every numeric output must trace to a BAS line or a cited primary source.
+
+With gratitude to Nathan Okun for sharing his work, and to William Jurens for the 1984 exterior-ballistics paper and source listing. The FACEHARD/M79APCLC kernels and the KD-table integrator are gratitude ports of their work; preserve attribution in source headers, README, and the GUI About tab. The application name "Alpheidae" honors Okun's work as the spiritual successor to FACEHARD 8.0.
 
 ## Where to start each session
 
@@ -116,9 +142,10 @@ Adding a fixture means: add a `FHCase` to `tests/dosbox/capture_facehard.py`, ru
 ## Conventions
 
 ### BAS-port discipline
-- Every ported function has a docstring citing its BAS source range, e.g. `Port of FH80MAIN.BAS:805-879`. Search by line number when verifying fidelity.
-- Use byte-for-byte tables (M[16]/MS[18], armor parameters, projectile parameters). When in doubt, the BAS file in `Docs/facehard/` or `Docs/M79APCLC/` is the authoritative reference, not the navweaps page.
-- **No fabricated values**. The historian end-user verifies every number against primary sources; we'd rather refuse than guess.
+- Every ported function has a docstring citing its BAS source range, e.g. `Port of FH80MAIN.BAS:805-879` (Okun FACEHARD), `Port of M79apclc.bas:412-440` (Okun M79APCLC), or `Port of Ballistics_Jurens_1984_Original.BAS:880-895` (Jurens KD-table). Search by line number when verifying fidelity.
+- Use byte-for-byte tables (M[16]/MS[18] obliquity multipliers, KD-table M[40] drag arrays, armor parameters, projectile parameters). When in doubt, the BAS file in `Docs/facehard/`, `Docs/M79APCLC/`, or `Docs/Jurens_Ballistics/` is the authoritative reference — not the navweaps page, not the published article, not "what physics says it should be."
+- **Reproduce BAS bugs faithfully.** When the original BAS has a latent bug (e.g., Jurens KD8 array slots M(37..40) uninitialized at Mach 2.55-2.70), the port matches the BAS behavior and documents the divergence from the published article values. We are porting source code, not idealised physics.
+- **No fabricated values.** The historian end-user verifies every number against primary sources; we'd rather refuse than guess.
 
 ### Sign convention
 All angles stored **from-normal** (0° = right-angles, 90° = grazing). Conversions from "from-face" / "angle of incidence below horizontal" / national conventions happen at the `compound_angle.reduce_to_net_obliquity` boundary and are recorded in `audit_notes`. Never expose from-face or from-horizontal angles past that boundary — the kernels assume from-normal.
