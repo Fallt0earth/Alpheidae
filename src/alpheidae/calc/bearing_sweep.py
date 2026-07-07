@@ -33,10 +33,11 @@ expanded by lookup to 360/step rows.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 
 from alpheidae.calc.kernels import PenetrationKernel, ShotInputs
-from alpheidae.calc.result import BoundedResult, Result
+from alpheidae.calc.result import Applicability, BoundedResult, Result
 from alpheidae.geometry.compound_angle import (
     DetailedAngleInputs,
     ObliquityBreakdown,
@@ -92,18 +93,21 @@ def sweep_full_circle(
 
     Raises:
         ValueError: if step_deg ∉ (0, 90].
-        ValueError: if 360 / step_deg is not an integer (within 1e-9 fp
-            tolerance) — the bearing axis must close cleanly.
+        ValueError: if 90 / step_deg is not an integer (within 1e-9 fp
+            tolerance) — the quadrant symmetry cache holds target angles at
+            multiples of step_deg, so a step that divides 360 but not 90
+            (e.g. 8°) would silently snap bearings to wrong cached angles
+            (bearing 96° → true target angle 84° → snapped to 80°).
     """
     if step_deg <= 0.0 or step_deg > 90.0:
         raise ValueError(f"step_deg must be in (0, 90]; got {step_deg}")
-    n_bearings_f = 360.0 / step_deg
-    if abs(n_bearings_f - round(n_bearings_f)) > 1e-9:
+    n_quadrant_f = 90.0 / step_deg
+    if abs(n_quadrant_f - round(n_quadrant_f)) > 1e-9:
         raise ValueError(
-            f"step_deg={step_deg} does not divide 360° evenly; "
-            "use 0.5, 1.0, 2.0, etc."
+            f"step_deg={step_deg} does not divide 90° evenly; "
+            "use 0.5, 1.0, 2.0, 5.0, etc."
         )
-    n_bearings = int(round(n_bearings_f))
+    n_bearings = int(round(360.0 / step_deg))
 
     # 1. Unique-target_angle cache, quantized to step_deg precision.
     cache: dict[float, BearingSweepRow] = {}
@@ -120,6 +124,19 @@ def sweep_full_circle(
         try:
             result = kernel.compute(inputs)
             refusal_reason: str | None = None
+            # Kernels also refuse without raising: a NaN Result frame
+            # (FACEHARD/Krupp/M79) or a computed-anyway Result carrying
+            # Applicability.REFUSE (De Marre outside its envelope). Treat
+            # both as refusal rows so the wind rose doesn't render nan/
+            # out-of-envelope values as Y/N verdicts.
+            if isinstance(result, Result) and (
+                math.isnan(result.naval_limit_fps)
+                or result.applicability.level is Applicability.REFUSE
+            ):
+                refusal_reason = (
+                    result.applicability.message or "kernel refused"
+                )
+                result = None
         except (ValueError, NotImplementedError) as e:
             result = None
             refusal_reason = str(e)

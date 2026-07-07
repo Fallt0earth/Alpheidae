@@ -87,6 +87,8 @@ def test_facehard_parity_vs_exe(fixture: dict, request) -> None:
         obliquity_deg=inp["obliquity_deg"],
         body_weight_lb=inp.get("body_weight_lb"),
         striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
+        caphd_removed=inp.get("caphd_removed", False),
+        curved_plate=inp.get("curved_plate", False),
     ))
 
     # Parity compares against the *printed* N1/H1 rows in FH80's output,
@@ -158,6 +160,8 @@ def test_facehard_dispatch_picks_same_row_as_exe(fixture: dict) -> None:
         obliquity_deg=inp["obliquity_deg"],
         body_weight_lb=inp.get("body_weight_lb"),
         striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
+        caphd_removed=inp.get("caphd_removed", False),
+        curved_plate=inp.get("curved_plate", False),
     ))
 
     rows = _MARKER_RE.findall(fixture["raw_output_tail"])
@@ -230,6 +234,8 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
         obliquity_deg=inp["obliquity_deg"],
         body_weight_lb=inp.get("body_weight_lb"),
         striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
+        caphd_removed=inp.get("caphd_removed", False),
+        curved_plate=inp.get("curved_plate", False),
     ))
 
     # Use bl.projectile (post-Mk-8-override clone) rather than re-fetching
@@ -317,3 +323,65 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
         f"FACEHARD damage parity FAIL [{fixture['name']}]:\n  "
         + "\n  ".join(failures)
     )
+
+
+@pytest.mark.regression
+@pytest.mark.facehard_parity
+@pytest.mark.parametrize(
+    "fixture",
+    _FH_FIXTURES,
+    ids=[f["name"] for f in _FH_FIXTURES] if _FH_FIXTURES else ["no_fixtures"],
+)
+def test_facehard_effective_bl_parity_vs_exe(fixture: dict) -> None:
+    """The rendered Effective-Ballistic-Limit line (SETUPSECPG MINEV chain +
+    DAMAGESETUP + SCPGPRNT, ported in effective_velocity.py) must appear
+    VERBATIM in the captured FACEHD80.EXE page-2 output, including
+    QuickBASIC's STR$ leading-space formatting. The NOTE lines that FH80
+    prints after it must appear too."""
+    if "_xfail_reason" in fixture:
+        pytest.skip(f"Numeric parity blocked: {fixture['_xfail_reason']}")
+    if not _FH_FIXTURES:
+        pytest.skip("No FACEHARD fixtures captured")
+    raw = fixture.get("raw_output_tail", "")
+    if "'Effective' Ballistic Limit =" not in raw:
+        pytest.skip("Fixture raw tail lacks the EBL line; re-capture needed")
+
+    inp = fixture["inputs"]
+    bl = compute_facehard_nbl_hbl(FacehardInputs(
+        armor=inp["armor_index"],
+        nation=inp["nation_index"],
+        projectile_index=inp["projectile_index"],
+        plate_thickness_in=inp["plate_thickness_in"],
+        diameter_in=inp["diameter_in"],
+        weight_lb=inp["weight_lb"],
+        obliquity_deg=inp["obliquity_deg"],
+        body_weight_lb=inp.get("body_weight_lb"),
+        striking_velocity_fps=inp.get("striking_velocity_fps", 0.0),
+        caphd_removed=inp.get("caphd_removed", False),
+        curved_plate=inp.get("curved_plate", False),
+    ))
+    armor_idx = FH80ArmorIndex(inp["armor_index"])
+    out = compute_facehard_damage(bl.intermediates, DamageInputs(
+        vs_fps=inp.get("striking_velocity_fps", 0.0),
+        ob_deg=inp["obliquity_deg"],
+        plate_thickness_in=inp["plate_thickness_in"],
+        diameter_in=inp["diameter_in"],
+        body_weight_lb=inp.get("body_weight_lb", inp["weight_lb"]),
+        armor=ARMOR_TABLE[armor_idx],
+        armor_idx=int(armor_idx),
+        proj=bl.projectile,
+    ))
+
+    # Whitespace-normalized comparison: QuickBASIC's 80-column console
+    # wraps a PRINT item that won't fit on the current line (e.g. the long
+    # "RARELY EFFECTIVE..." EFFPRINT1$ wraps after "... Limit ="), and DOS
+    # output uses CRLF. Collapsing whitespace runs keeps the comparison
+    # content-exact while tolerating console geometry.
+    norm_raw = " ".join(raw.split())
+    for expected in [out.ebl_line, *out.ebl_notes]:
+        norm_expected = " ".join(expected.split())
+        assert norm_expected in norm_raw, (
+            f"EBL text not found in FH80 page-2 output:\n"
+            f"  expected: {norm_expected!r}\n"
+            f"  tail: ...{norm_raw[-800:]!r}"
+        )

@@ -101,7 +101,7 @@ src/alpheidae/
     obliquity/fh80_table.py M[16]/MS[18] tables + 3-point quadratic interpolation
     uncertainty.py          ±2.5% V / ±2.5° Ob bracketing; PQF-gap range builder
   gui/                      PySide6 — formatting only, no math
-  reports/audit.py          Plain-text/markdown audit dump
+  reports/                  (placeholder — audit text is currently assembled in gui/calc_view.py)
 tests/
   fixtures/facehard/        Captured FACEHD80.EXE outputs (44 cases, JSON)
   fixtures/m79apclc/        Captured M79APCLC.EXE outputs (12 cases, JSON)

@@ -74,7 +74,9 @@ def de_marre_v_nbl(
     if diameter_in <= 0 or weight_lb <= 0 or C <= 0 or plate_thickness_in <= 0:
         raise ValueError("De Marre inputs must all be positive")
     cos_ob = math.cos(math.radians(obliquity_deg))
-    if cos_ob <= 0:
+    # 1e-9 threshold: math.cos(radians(90)) is ~6e-17, not 0 — a bare <= 0
+    # test admits exactly-90° grazing and returns absurd ~1e27 fps limits.
+    if cos_ob <= 1e-9:
         raise ValueError("De Marre: obliquity must yield cos(Ob) > 0 (Ob < 90°)")
     t_over_d = plate_thickness_in / diameter_in
     inner = (t_over_d / (_DE_MARRE_C0 * diameter_in ** _DE_MARRE_D_EXP)) ** (
@@ -170,7 +172,10 @@ def _bracket(inputs: ShotInputs, C: float) -> ResultBracket:
         weight_lb=inputs.projectile_weight_lb,
         C=C,
     )
-    nbl_low = de_marre_v_nbl(obliquity_deg=inputs.obliquity_deg + 2.5, **base_args)
+    # Clamp the +2.5° perturbation below 90° — cos(Ob) ≤ 0 raises in the solver
+    # (reachable via deck scenarios where Ob ≥ 87.5°).
+    nbl_low = de_marre_v_nbl(
+        obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base_args)
     nbl_high = de_marre_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base_args)
     if nbl_low > nbl_high:
         nbl_low, nbl_high = nbl_high, nbl_low

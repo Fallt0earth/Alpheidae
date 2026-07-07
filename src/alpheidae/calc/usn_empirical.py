@@ -52,7 +52,8 @@ def usn_empirical_v_nbl(
     if min(plate_thickness_in, diameter_in, weight_lb, s) <= 0:
         raise ValueError("USN Empirical inputs must be positive")
     cos_ob = math.cos(math.radians(obliquity_deg))
-    if cos_ob <= 0:
+    # 1e-9 threshold: cos(radians(90)) is ~6e-17, not 0 (fp) — catch grazing.
+    if cos_ob <= 1e-9:
         raise ValueError("USN Empirical: cos(Ob) must be > 0")
     w_over_d_sq = weight_lb / (diameter_in ** 2)
     return math.sqrt(plate_thickness_in / (s * w_over_d_sq * cos_ob))
@@ -120,7 +121,9 @@ def _bracket(inputs: ShotInputs, s: float) -> ResultBracket:
         weight_lb=inputs.projectile_weight_lb,
         s=s,
     )
-    nbl_low = usn_empirical_v_nbl(obliquity_deg=inputs.obliquity_deg + 2.5, **base)
+    # Clamp below 90° — cos(Ob) ≤ 0 raises in the solver (deck scenarios).
+    nbl_low = usn_empirical_v_nbl(
+        obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base)
     nbl_high = usn_empirical_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base)
     if nbl_low > nbl_high:
         nbl_low, nbl_high = nbl_high, nbl_low

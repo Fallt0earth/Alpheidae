@@ -271,7 +271,10 @@ def normalize_yaml_dict(d: dict[str, Any]) -> dict[str, Any]:
     pre-normalize before validation; current models accept the YAML form directly.
     """
     if isinstance(d, dict):
-        return {k: normalize_yaml_dict(v) for k, v in d.items()}
+        return {
+            ("sources" if k == "_sources" else k): normalize_yaml_dict(v)
+            for k, v in d.items()
+        }
     if isinstance(d, list):
         return [normalize_yaml_dict(x) for x in d]  # type: ignore[return-value]
     return d

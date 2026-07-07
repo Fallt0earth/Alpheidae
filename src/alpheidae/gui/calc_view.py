@@ -71,7 +71,7 @@ from alpheidae.ballistics.kd import (
 from alpheidae.ballistics.kd.form_factor import FormFactorOutOfRange as KdOutOfRange
 from alpheidae.ballistics.range_table import BallisticLookup, RangeTableMiss, lookup
 from alpheidae.calc.de_marre import DeMarreKernel
-from alpheidae.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
+from alpheidae.calc.facehard.armor_info import FH80ArmorIndex
 from alpheidae.calc.facehard.damage import (
     DamageInputs,
     DamageOutputs,
@@ -118,7 +118,7 @@ def _audit_header_lines() -> list[str]:
 
 
 class CalcView(QWidget):
-    plot_requested = Signal(str, str, str, float, str, object, bool)
+    plot_requested = Signal(str, str, str, float, str, object, bool, object)
     """Args: gun_id, shell_id, armor_id, plate_thickness_in, kernel_name,
     mv_fps (float | None), use_kd_estimator (bool).
 
@@ -223,8 +223,13 @@ class CalcView(QWidget):
         gun_box = QGroupBox("Gun and Projectile")
         gun_form = QFormLayout(gun_box)
         self.gun_combo = QComboBox()
+        # Same label format as replace_registry() — including the "(user)"
+        # suffix, so entries don't get relabeled by the first F5 reload.
         for gun_id, gun in sorted(self.registry.guns.items()):
-            self.gun_combo.addItem(f"{gun.nation} — {gun.name} ({gun.year_introduced or '?'})", gun_id)
+            label = f"{gun.nation} — {gun.name} ({gun.year_introduced or '?'})"
+            if self.registry.is_user_gun(gun_id):
+                label += "  (user)"
+            self.gun_combo.addItem(label, gun_id)
         self.gun_combo.currentIndexChanged.connect(self._refresh_shell_choices)
         gun_form.addRow("Gun:", self.gun_combo)
 
@@ -319,6 +324,8 @@ class CalcView(QWidget):
                 label = "⚠ " + label + " (PQF unsourced)"
             elif armor.pqf_m79apclc and not armor.pqf_m79apclc.is_sourced:
                 label = "⚠ " + label + " (PQF unsourced)"
+            if self.registry.is_user_armor(armor_id):
+                label += "  (user)"
             self.armor_combo.addItem(label, armor_id)
         armor_form.addRow("Armor:", self.armor_combo)
 
@@ -479,7 +486,12 @@ class CalcView(QWidget):
         self.aof_detailed.setToolTip("Angle of fall (auto-filled from range table; can be overridden above)")
         form.addRow("Angle of fall:", self.aof_detailed)
         self.belt_inc = _spin(-30.0, 30.0, 0.0, 1.0)
-        self.belt_inc.setToolTip("Belt inclination from vertical: + = top tilted INBOARD (Iowa = +19, Yamato = +20)")
+        self.belt_inc.setToolTip(
+            "Belt inclination from vertical: + = top edge tilted TOWARD the "
+            "firer, adds to angle of fall (Iowa = +19, Yamato = +20). "
+            "Use negative for a plate whose top leans away (e.g. sloped-back "
+            "turret face)."
+        )
         form.addRow("Belt inclination:", self.belt_inc)
         self.deck_inc = _spin(-30.0, 30.0, 0.0, 1.0)
         self.deck_inc.setToolTip("Deck inclination: + = sloped down toward outboard")
@@ -608,12 +620,19 @@ class CalcView(QWidget):
 
     def _refresh_shell_choices(self) -> None:
         gun = self._current_gun()
+        prev_shell = self.shell_combo.currentData()
         self.shell_combo.clear()
         if gun is None:
             return
         for s in gun.shells:
             label = f"{s.id} — {s.type.value} {s.weight_lb:.0f} lb"
             self.shell_combo.addItem(label, s.id)
+        # Preserve the selected shell across registry reloads (F5) — without
+        # this the combo silently resets to the gun's first shell.
+        if prev_shell:
+            idx = self.shell_combo.findData(prev_shell)
+            if idx >= 0:
+                self.shell_combo.setCurrentIndex(idx)
         self._refresh_range_table_lookup()
 
     def _on_override_toggled(self, on: bool) -> None:
@@ -642,6 +661,9 @@ class CalcView(QWidget):
         if self.override_check.isChecked():
             self.vstrike_label.setText("(manual override)")
             self.aof_label.setText("(manual override)")
+            # Mirror the manual AoF into the detailed-angle spinbox so the
+            # two panes agree (calculate() uses the manual value directly).
+            self.aof_detailed.setValue(float(self.aof_manual.value()))
             return
         gun = self._current_gun()
         shell = self._current_shell()
@@ -649,6 +671,7 @@ class CalcView(QWidget):
             self.vstrike_label.setText("—")
             self.aof_label.setText("—")
             return
+        last_miss: RangeTableMiss | None = None
         for rt in self.registry.range_tables_for(gun.id, shell.id):
             res = lookup(rt, float(self.range_spin.value()))
             if isinstance(res, BallisticLookup):
@@ -658,12 +681,16 @@ class CalcView(QWidget):
                 self.aof_detailed.setValue(res.aof_deg)
                 return
             if isinstance(res, RangeTableMiss):
-                if self.kd_estimate_check.isChecked():
-                    self._try_kd_estimator_into_labels(gun, shell)
-                else:
-                    self.vstrike_label.setText(f"(out of range table: {res.reason})")
-                    self.aof_label.setText("—")
-                return
+                # Another table for the same gun/shell may still cover this
+                # range (user-added tables) — keep trying.
+                last_miss = res
+        if last_miss is not None:
+            if self.kd_estimate_check.isChecked():
+                self._try_kd_estimator_into_labels(gun, shell)
+            else:
+                self.vstrike_label.setText(f"(out of range table: {last_miss.reason})")
+                self.aof_label.setText("—")
+            return
         # No range table at all
         if self.kd_estimate_check.isChecked():
             self._try_kd_estimator_into_labels(gun, shell)
@@ -673,14 +700,19 @@ class CalcView(QWidget):
 
     def _try_kd_estimator_into_labels(self, gun: Gun, shell: Shell) -> None:
         """Try the KD estimator and write into the auto-fill labels."""
-        est = self._estimate_v_aof_via_kd(gun, shell)
+        est, est_audit = self._estimate_v_aof_via_kd(gun, shell)
         if est is None:
-            self.vstrike_label.setText("(KD estimator refused — see audit)")
+            reason = est_audit[-1] if est_audit else "KD estimator refused"
+            self.vstrike_label.setText("(KD estimator refused)")
+            self.vstrike_label.setToolTip(reason)
             self.aof_label.setText("—")
+            self.aof_label.setToolTip(reason)
             return
-        v_fps, aof_deg, _audit = est
+        v_fps, aof_deg = est
         self.vstrike_label.setText(f"{v_fps:.0f} fps  (KD8 estimate)")
+        self.vstrike_label.setToolTip("")
         self.aof_label.setText(f"{aof_deg:.2f}°  (KD8 estimate)")
+        self.aof_label.setToolTip("")
         self.aof_detailed.setValue(aof_deg)
 
     # --- Calculate ----------------------------------------------------------
@@ -703,8 +735,18 @@ class CalcView(QWidget):
 
         # 2) Reduce compound angle
         if self.detailed_radio.isChecked():
+            # With manual override on, the override AoF is authoritative —
+            # never the detailed spinbox (which may hold a stale auto-filled
+            # value). Without override, the detailed spinbox is the visible,
+            # user-tunable AoF, kept mirrored by the resolution paths. (A
+            # truthiness test here would also silently discard a deliberate
+            # 0° flat-trajectory entry.)
+            if self.override_check.isChecked():
+                aof_for_reduction = aof
+            else:
+                aof_for_reduction = float(self.aof_detailed.value())
             angle_inputs = DetailedAngleInputs(
-                angle_of_fall_deg=float(self.aof_detailed.value()) if self.aof_detailed.value() else aof,
+                angle_of_fall_deg=aof_for_reduction,
                 belt_inclination_deg=float(self.belt_inc.value()),
                 deck_inclination_deg=float(self.deck_inc.value()),
                 target_pitch_deg=float(self.target_pitch.value()),
@@ -769,6 +811,7 @@ class CalcView(QWidget):
                          f"AoF={self.aof_manual.value():.2f}°")
             return float(self.vstrike_manual.value()), float(self.aof_manual.value()), audit
 
+        any_miss = False
         for rt in self.registry.range_tables_for(gun.id, shell.id):
             res = lookup(rt, float(self.range_spin.value()))
             if isinstance(res, BallisticLookup):
@@ -778,25 +821,18 @@ class CalcView(QWidget):
                 audit.extend(res.audit)
                 return res.vstrike_fps, res.aof_deg, audit
             if isinstance(res, RangeTableMiss):
-                audit.append(f"Range table miss ({res.reason}).")
-                if self.kd_estimate_check.isChecked():
-                    est = self._estimate_v_aof_via_kd(gun, shell)
-                    if est is not None:
-                        v_fps, aof_deg, est_audit = est
-                        audit.extend(est_audit)
-                        return v_fps, aof_deg, audit
-                    audit.append("KD estimator refused; enable manual override.")
-                else:
-                    audit.append("Tick the KD-estimator box, or enable manual override.")
-                return None, 0.0, audit
+                # Try remaining tables for the same gun/shell before falling
+                # back — a user-added table may cover this range.
+                any_miss = True
+                audit.append(f"Range table {rt.id!r} miss ({res.reason}).")
 
-        # No range table at all
-        audit.append(f"No range table for {gun.id} / {shell.id}.")
+        if not any_miss:
+            audit.append(f"No range table for {gun.id} / {shell.id}.")
         if self.kd_estimate_check.isChecked():
-            est = self._estimate_v_aof_via_kd(gun, shell)
+            est, est_audit = self._estimate_v_aof_via_kd(gun, shell)
+            audit.extend(est_audit)
             if est is not None:
-                v_fps, aof_deg, est_audit = est
-                audit.extend(est_audit)
+                v_fps, aof_deg = est
                 return v_fps, aof_deg, audit
             audit.append("KD estimator refused; enable manual override.")
         else:
@@ -822,22 +858,23 @@ class CalcView(QWidget):
 
     def _estimate_v_aof_via_kd(
         self, gun: Gun, shell: Shell
-    ) -> tuple[float, float, list[str]] | None:
+    ) -> tuple[tuple[float, float] | None, list[str]]:
         """Run the KD8 trajectory solver to estimate V_strike + AoF.
 
-        Returns (v_strike_fps, aof_deg, audit_lines), or None if any input is
-        missing (caller appends a refusal note).
+        Returns ((v_strike_fps, aof_deg), audit_lines) on success, or
+        (None, audit_lines) on refusal — the audit lines always carry the
+        reason so callers can surface it instead of discarding it.
         """
         audit: list[str] = []
         mv_fps = self._selected_mv_fps()
         if mv_fps is None or mv_fps <= 0:
             audit.append("KD estimator: muzzle velocity unset for this MV mode.")
-            return None
+            return None, audit
         if shell.weight_kg <= 0 or gun.caliber_mm <= 0:
             audit.append(
                 "KD estimator: shell weight or gun caliber missing in registry."
             )
-            return None
+            return None, audit
 
         target_yd = float(self.range_spin.value())
         target_m = target_yd * 0.9144
@@ -863,7 +900,7 @@ class CalcView(QWidget):
             qe_deg = kd_solve_qe(proj, fire_template, drag, target_m)
         except KdOutOfRange as exc:
             audit.append(f"KD estimator: {exc}")
-            return None
+            return None, audit
 
         fire = KdFiringConditions(
             muzzle_velocity_mps=fire_template.muzzle_velocity_mps,
@@ -891,7 +928,7 @@ class CalcView(QWidget):
             "median ~2% V_strike / ~0.30° AoF if a per-shell FF is fitted. "
             "Use tools/fit_form_factor.py to fit FF when a primary range table exists."
         )
-        return traj.vstrike_fps, traj.angle_of_fall_deg, audit
+        return (traj.vstrike_fps, traj.angle_of_fall_deg), audit
 
     def _build_kernel(self, armor: Armor, shell: Shell) -> PenetrationKernel:
         name = self.kernel_combo.currentText()
@@ -942,6 +979,31 @@ class CalcView(QWidget):
             self.result_pct.setText("n/a (bounded)")
             self.result_verdict.setText("INDETERMINATE — see banner above")
             audit_lines = _audit_header_lines() + prefix_audit + result.notes + [result.reason]
+        elif (result.applicability.level is Applicability.REFUSE
+              or math.isnan(result.naval_limit_fps)):
+            # Kernels refuse by returning a NaN Result frame — without this
+            # branch the pane would show "nan fps" and an affirmative
+            # "Penetration: NO" for a shot the kernel declined to evaluate.
+            self.banner.setText(
+                f"⚠ Kernel refused this calculation: {result.applicability.message}"
+            )
+            self.banner.setVisible(True)
+            self.result_nbl.setText("—")
+            self.result_nbl_bracket.setText("—")
+            self.result_hbl.setText("—")
+            self.result_hbl_bracket.setText("—")
+            self.result_vstrike.setText(f"{result.striking_velocity_fps:.0f} fps")
+            self.result_pct.setText("—")
+            self.result_verdict.setText(
+                f"REFUSED — {result.applicability.message}"
+            )
+            audit_lines = (
+                _audit_header_lines()
+                + prefix_audit
+                + [f"Kernel: {result.kernel}"]
+                + [f"Applicability (refuse): {result.applicability.message}"]
+                + result.notes
+            )
         else:
             self.banner.setVisible(False)
             self.result_nbl.setText(f"{result.naval_limit_fps:.0f} fps")
@@ -1082,7 +1144,10 @@ class CalcView(QWidget):
                     body_weight_lb=(
                         inp.projectile_body_weight_lb or inp.projectile_weight_lb
                     ),
-                    armor=ARMOR_TABLE[armor_idx_enum],
+                    # bl.armor_params carries the runtime ARMORINFO output
+                    # (e.g. Harvey THNCHL=1 for UB>75 plates) — the raw
+                    # ARMOR_TABLE entry would lose those adjustments.
+                    armor=bl.armor_params,
                     armor_idx=int(armor_idx_enum),
                     proj=bl.projectile,
                 ),
@@ -1140,12 +1205,37 @@ class CalcView(QWidget):
         armor = self._current_armor()
         if not (gun and shell and armor):
             return
+        # Compound-angle inputs for the sweep: the per-range AoF replaces
+        # angle_of_fall_deg at each point; everything else (target angle,
+        # belt inclination, heel, class) is carried from the detailed panel.
+        # Expert mode passes None — raw θ_v/θ_h don't generalize across a
+        # range sweep, so the chart falls back to obliquity = AoF (vertical
+        # belt at broadside) and says so in the title.
+        if self.detailed_radio.isChecked():
+            tc_raw = self.target_class_combo.currentData()
+            target_class = (
+                tc_raw if isinstance(tc_raw, TargetClass) else TargetClass(tc_raw)
+            )
+            angle_inputs = DetailedAngleInputs(
+                angle_of_fall_deg=0.0,  # placeholder; per-point AoF substituted
+                belt_inclination_deg=float(self.belt_inc.value()),
+                deck_inclination_deg=float(self.deck_inc.value()),
+                target_pitch_deg=float(self.target_pitch.value()),
+                target_heel_deg=float(self.target_heel.value()),
+                target_angle_deg=float(self.target_angle.value()),
+                yaw_deg=float(self.yaw_spin.value()),
+                hull_flare_deg=float(self.flare_spin.value()),
+                target_class=target_class,
+            )
+        else:
+            angle_inputs = None
         self.plot_requested.emit(
             gun.id, shell.id, armor.id,
             float(self.thickness_spin.value()),
             self.kernel_combo.currentText(),
             self._selected_mv_fps(),
             self.kd_estimate_check.isChecked(),
+            angle_inputs,
         )
 
     def _on_sweep_clicked(self) -> None:
@@ -1188,7 +1278,14 @@ class CalcView(QWidget):
                 tc_raw if isinstance(tc_raw, TargetClass) else TargetClass(tc_raw)
             )
             base_angles = DetailedAngleInputs(
-                angle_of_fall_deg=float(self.aof_detailed.value()) or aof,
+                # Manual override is authoritative; otherwise the detailed
+                # spinbox (mirrored + user-tunable). A truthiness test here
+                # would discard a deliberate 0° entry and prefer stale
+                # spinbox values over the override.
+                angle_of_fall_deg=(
+                    aof if self.override_check.isChecked()
+                    else float(self.aof_detailed.value())
+                ),
                 belt_inclination_deg=float(self.belt_inc.value()),
                 deck_inclination_deg=float(self.deck_inc.value()),
                 target_pitch_deg=float(self.target_pitch.value()),

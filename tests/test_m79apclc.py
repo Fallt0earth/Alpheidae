@@ -525,3 +525,33 @@ def test_kernel_intermediates_expose_post_impact_outputs(
     # OB=30 + VS=2000 + thick plate → BFPEN=0, VR > 0
     assert inter["BFPEN"] == 0.0
     assert inter["VR"] >= 0  # could be 0 if VS < NBL for this shot
+
+
+def test_energy_nf_uses_m79lprnt_constants() -> None:
+    """ENDENNF (M79lprnt.bas:102-104) uses that program's OWN constants
+    (g = 32.185, pi = 3.141592654), which differ from M79apclc.bas:80's
+    (g = 32.186, pi = 3.1415927) - a faithfully-reproduced BAS-internal
+    inconsistency. Inside the base-first region (NBL_NF > NBL) the NF
+    energy must exceed the regular energy density; the formula is pinned
+    exactly."""
+    # T/D = 0.2, OB = 70 deg: inside the 0.1 < T/D < 0.25 & OB > 65 nose-first
+    # region, so NBL_NF != NBL.
+    nbl = m79apclc_navy_ballistic_limit(
+        plate_thickness_in=2.4, diameter_in=12.0, weight_lb=850.0,
+        obliquity_deg=70.0, plate_quality_factor=1.0, pct_elongation=25.0,
+    )
+    post = compute_m79_post_impact(
+        nbl_fps=nbl, plate_thickness_in=2.4, diameter_in=12.0,
+        weight_lb=850.0, obliquity_deg=70.0, striking_velocity_fps=2000.0,
+    )
+    assert post.nbl_nf_fps > post.nbl_fps  # in the base-first region
+    expected = (
+        0.5 * (850.0 / 32.185) * post.nbl_nf_fps ** 2
+        / (3.141592654 * 2.4 * 6.0 ** 2)
+    )
+    assert post.energy_nf_ft_lbs_in3 == pytest.approx(expected, rel=1e-12)
+    cos_sq = math.cos(math.radians(70.0)) ** 2
+    assert post.energy_nf_normal_ft_lbs_in3 == pytest.approx(
+        expected * cos_sq, rel=1e-12
+    )
+    assert post.energy_nf_ft_lbs_in3 > post.energy_density_ft_lbs_in3

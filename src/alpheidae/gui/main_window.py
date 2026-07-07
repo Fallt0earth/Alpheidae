@@ -192,7 +192,8 @@ class MainWindow(QMainWindow):
                               armor_id: str, plate_thickness_in: float,
                               kernel_name: str,
                               mv_fps: float | None,
-                              use_kd_estimator: bool) -> None:
+                              use_kd_estimator: bool,
+                              angle_inputs) -> None:
         """User clicked 'Plot vs Range' — switch to chart tab and refresh it."""
         self.chart_view.plot(
             gun_id=gun_id, shell_id=shell_id,
@@ -200,6 +201,7 @@ class MainWindow(QMainWindow):
             kernel_name=kernel_name,
             mv_fps=mv_fps,
             use_kd_estimator=use_kd_estimator,
+            angle_inputs=angle_inputs,
         )
         self._tabs.setCurrentWidget(self.chart_view)
 

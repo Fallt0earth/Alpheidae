@@ -48,6 +48,14 @@ def compute_with_full_bracket(
 
     Per Okun M79apdoc.php this represents the minimum reasonable epistemic
     uncertainty for any historical scenario.
+
+    The V band applies to the STRIKING velocity, which no kernel's limit
+    velocity depends on directly (FACEHARD's dispatch lids are the one
+    indirect dependency). To surface it in the limit-velocity bracket we
+    convert it to limit space: VS·(1+ε) ≥ NBL ⟺ VS ≥ NBL/(1+ε), so each
+    perturbed limit is divided by the V multiplier before folding into the
+    envelope. Without this, the V±2.5% half of the label would be a no-op
+    for every kernel.
     """
     central = kernel.compute(inputs)
     if isinstance(central, BoundedResult):
@@ -76,10 +84,12 @@ def compute_with_full_bracket(
             continue
         if not isinstance(r, Result):
             continue
-        nbl_lo = min(nbl_lo, r.naval_limit_fps)
-        nbl_hi = max(nbl_hi, r.naval_limit_fps)
-        hbl_lo = min(hbl_lo, r.holing_limit_fps)
-        hbl_hi = max(hbl_hi, r.holing_limit_fps)
+        # Fold V uncertainty into limit space (see docstring): a +2.5% VS
+        # corner lowers the effective limit, a -2.5% corner raises it.
+        nbl_lo = min(nbl_lo, r.naval_limit_fps / v_mult)
+        nbl_hi = max(nbl_hi, r.naval_limit_fps / v_mult)
+        hbl_lo = min(hbl_lo, r.holing_limit_fps / v_mult)
+        hbl_hi = max(hbl_hi, r.holing_limit_fps / v_mult)
 
     bracket = ResultBracket(
         nbl_low_fps=nbl_lo, nbl_high_fps=nbl_hi,

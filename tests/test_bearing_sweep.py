@@ -159,14 +159,23 @@ def test_sweep_row_count_at_half_degree(armor_us_class_a_wwii, shell_us_ap_mk8) 
     assert rows[-1].bearing_deg == 359.5
 
 
-def test_sweep_step_deg_must_divide_360(armor_us_class_a_wwii, shell_us_ap_mk8) -> None:
-    """Non-divisor step raises ValueError so the bearing axis closes cleanly."""
-    with pytest.raises(ValueError, match="does not divide 360"):
+def test_sweep_step_deg_must_divide_90(armor_us_class_a_wwii, shell_us_ap_mk8) -> None:
+    """Non-divisor step raises ValueError. The requirement is 90 % step == 0
+    (not just 360): a step like 8° divides 360 but not 90, and would silently
+    snap bearings to wrong cached target angles (96° → 84° → snapped to 80°)."""
+    with pytest.raises(ValueError, match="does not divide 90"):
         sweep_full_circle(
             _RecordingKernel(),
             _base_inputs(armor_us_class_a_wwii, shell_us_ap_mk8),
             _base_angles(),
             step_deg=7.0,
+        )
+    with pytest.raises(ValueError, match="does not divide 90"):
+        sweep_full_circle(
+            _RecordingKernel(),
+            _base_inputs(armor_us_class_a_wwii, shell_us_ap_mk8),
+            _base_angles(),
+            step_deg=8.0,  # divides 360 but not 90
         )
 
 

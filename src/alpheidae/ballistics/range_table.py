@@ -8,9 +8,11 @@ Two responsibilities:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
+from alpheidae.calc.result import Applicability
 from alpheidae.data.models import RangeTable, RangeTableRow
 
 
@@ -66,7 +68,14 @@ def lookup(
                               table_min=rmin, table_max=rmax)
 
     near_max = range_yd > rmin + 0.9 * (rmax - rmin)
+    extrapolating = range_yd < rmin or range_yd > rmax
     audit: list[str] = []
+    if extrapolating:
+        audit.append(
+            f"WARNING: range {range_yd:.0f} yd is outside the table "
+            f"[{rmin:.0f}, {rmax:.0f}]; value linearly extrapolated from the "
+            "two end rows"
+        )
 
     # Exact-match fast path
     for row in rows:
@@ -87,6 +96,11 @@ def lookup(
             i_below = i
         else:
             break
+    if range_yd > rmax and len(rows) >= 2:
+        # Above table max the scan runs off the end (i_below = len-1, span 0,
+        # silently clamping to the last row). Extrapolate from the last two
+        # rows instead, symmetric with the below-min leg.
+        i_below = len(rows) - 2
     i_above = min(i_below + 1, len(rows) - 1)
     r_below = rows[i_below]
     r_above = rows[i_above]
@@ -106,13 +120,24 @@ def lookup(
                 f"NOTE: range {range_yd:.0f} yd is in upper 10% of table "
                 f"({rmax:.0f} yd max); AoF curves steeply here, consider cubic interp"
             )
+        if extrapolating:
+            interp_label = "extrapolated"
+        elif method == "linear":
+            interp_label = "linear"
+        else:
+            interp_label = "linear (cubic fallback)"
         return BallisticLookup(
             range_yd=range_yd, vstrike_fps=v_strike, aof_deg=aof,
-            interpolation="linear" if method == "linear" else "linear (cubic fallback)",
+            interpolation=interp_label,
             near_max_range=near_max, audit=audit,
         )
 
-    # Cubic Catmull-Rom across 4 rows (i-1, i, i+1, i+2)
+    # Cubic Hermite across 4 rows (i-1, i, i+1, i+2) with finite-difference
+    # tangents scaled by the ACTUAL range spacing. The uniform-knot
+    # Catmull-Rom form ((-y0+y2)/2 tangents) assumes equally spaced rows;
+    # published range tables end with an irregular max-range row (e.g. Iowa
+    # ..., 40000, 42345), which would bias the tangents exactly where the
+    # AoF curve is steepest.
     p0 = rows[i_below - 1]
     p1 = rows[i_below]
     p2 = rows[i_below + 1]
@@ -120,19 +145,27 @@ def lookup(
     span = p2.range_yd - p1.range_yd
     t = 0.0 if span == 0 else (range_yd - p1.range_yd) / span
 
-    def _catmull(y0: float, y1: float, y2: float, y3: float, t: float) -> float:
-        # Standard Catmull-Rom interpolation in [p1, p2]
+    def _hermite(y0: float, y1: float, y2: float, y3: float, t: float) -> float:
+        # Non-uniform finite-difference tangents at p1 and p2, expressed in
+        # units of the [p1, p2] span (t-space).
+        h01 = p1.range_yd - p0.range_yd
+        h12 = p2.range_yd - p1.range_yd
+        h23 = p3.range_yd - p2.range_yd
+        if h12 == 0:
+            return y1
+        m1 = 0.5 * ((y1 - y0) / h01 + (y2 - y1) / h12) * h12 if h01 > 0 else (y2 - y1)
+        m2 = 0.5 * ((y2 - y1) / h12 + (y3 - y2) / h23) * h12 if h23 > 0 else (y2 - y1)
         t2 = t * t
         t3 = t2 * t
-        return 0.5 * (
-            (2 * y1)
-            + (-y0 + y2) * t
-            + (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2
-            + (-y0 + 3 * y1 - 3 * y2 + y3) * t3
+        return (
+            (2 * t3 - 3 * t2 + 1) * y1
+            + (t3 - 2 * t2 + t) * m1
+            + (-2 * t3 + 3 * t2) * y2
+            + (t3 - t2) * m2
         )
 
-    v_strike = _catmull(p0.vstrike_fps, p1.vstrike_fps, p2.vstrike_fps, p3.vstrike_fps, t)
-    aof = _catmull(p0.aof_deg, p1.aof_deg, p2.aof_deg, p3.aof_deg, t)
+    v_strike = _hermite(p0.vstrike_fps, p1.vstrike_fps, p2.vstrike_fps, p3.vstrike_fps, t)
+    aof = _hermite(p0.aof_deg, p1.aof_deg, p2.aof_deg, p3.aof_deg, t)
     return BallisticLookup(
         range_yd=range_yd, vstrike_fps=v_strike, aof_deg=aof,
         interpolation="cubic",
@@ -188,6 +221,22 @@ def sweep_range(
                 hbl = float(kresult.holing_limit_fps)
                 refused = False
                 reason = None
+                # Kernels signal refusal two ways that never raise: a Result
+                # frame full of NaN (FACEHARD/Krupp/M79) or a computed-anyway
+                # Result carrying Applicability.REFUSE (De Marre outside its
+                # validity envelope). Both must gap the chart with a reason,
+                # not plot as valid points.
+                level = getattr(
+                    getattr(kresult, "applicability", None), "level", None,
+                )
+                if math.isnan(nbl) or level is Applicability.REFUSE:
+                    msg = getattr(
+                        getattr(kresult, "applicability", None), "message", "",
+                    )
+                    nbl = None
+                    hbl = None
+                    refused = True
+                    reason = msg or "kernel refused"
             else:
                 nbl = None  # bounded result — skip on chart
                 hbl = None

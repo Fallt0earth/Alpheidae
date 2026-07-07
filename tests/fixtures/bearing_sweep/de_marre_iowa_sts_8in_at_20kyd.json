@@ -8,86 +8,74 @@
   {
     "bearing": 5.0,
     "target_angle": 5.0,
-    "theta_net_deg": 85.169,
-    "nbl_fps": 33394.47,
-    "hbl_fps": 30722.91
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 85.2\u00b0"
   },
   {
     "bearing": 10.0,
     "target_angle": 10.0,
-    "theta_net_deg": 80.3404,
-    "nbl_fps": 11874.44,
-    "hbl_fps": 10924.49
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 80.3\u00b0"
   },
   {
     "bearing": 15.0,
     "target_angle": 15.0,
-    "theta_net_deg": 75.517,
-    "nbl_fps": 6525.66,
-    "hbl_fps": 6003.6
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 75.5\u00b0"
   },
   {
     "bearing": 20.0,
     "target_angle": 20.0,
-    "theta_net_deg": 70.7015,
-    "nbl_fps": 4295.77,
-    "hbl_fps": 3952.11
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 70.7\u00b0"
   },
   {
     "bearing": 25.0,
     "target_angle": 25.0,
-    "theta_net_deg": 65.8975,
-    "nbl_fps": 3127.49,
-    "hbl_fps": 2877.29
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 65.9\u00b0"
   },
   {
     "bearing": 30.0,
     "target_angle": 30.0,
-    "theta_net_deg": 61.1091,
-    "nbl_fps": 2430.32,
-    "hbl_fps": 2235.89
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 61.1\u00b0"
   },
   {
     "bearing": 35.0,
     "target_angle": 35.0,
-    "theta_net_deg": 56.3417,
-    "nbl_fps": 1978.02,
-    "hbl_fps": 1819.78
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 56.3\u00b0"
   },
   {
     "bearing": 40.0,
     "target_angle": 40.0,
-    "theta_net_deg": 51.6023,
-    "nbl_fps": 1667.31,
-    "hbl_fps": 1533.93
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 51.6\u00b0"
   },
   {
     "bearing": 45.0,
     "target_angle": 45.0,
-    "theta_net_deg": 46.9005,
-    "nbl_fps": 1445.08,
-    "hbl_fps": 1329.47
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 46.9\u00b0"
   },
   {
     "bearing": 50.0,
     "target_angle": 50.0,
-    "theta_net_deg": 42.25,
-    "nbl_fps": 1281.56,
-    "hbl_fps": 1179.03
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 42.2\u00b0"
   },
   {
     "bearing": 55.0,
     "target_angle": 55.0,
-    "theta_net_deg": 37.6708,
-    "nbl_fps": 1158.97,
-    "hbl_fps": 1066.25
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 37.7\u00b0"
   },
   {
     "bearing": 60.0,
     "target_angle": 60.0,
-    "theta_net_deg": 33.1933,
-    "nbl_fps": 1066.16,
-    "hbl_fps": 980.87
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 33.2\u00b0"
   },
   {
     "bearing": 65.0,
@@ -169,86 +157,74 @@
   {
     "bearing": 120.0,
     "target_angle": 60.0,
-    "theta_net_deg": 33.1933,
-    "nbl_fps": 1066.16,
-    "hbl_fps": 980.87
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 33.2\u00b0"
   },
   {
     "bearing": 125.0,
     "target_angle": 55.0,
-    "theta_net_deg": 37.6708,
-    "nbl_fps": 1158.97,
-    "hbl_fps": 1066.25
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 37.7\u00b0"
   },
   {
     "bearing": 130.0,
     "target_angle": 50.0,
-    "theta_net_deg": 42.25,
-    "nbl_fps": 1281.56,
-    "hbl_fps": 1179.03
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 42.2\u00b0"
   },
   {
     "bearing": 135.0,
     "target_angle": 45.0,
-    "theta_net_deg": 46.9005,
-    "nbl_fps": 1445.08,
-    "hbl_fps": 1329.47
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 46.9\u00b0"
   },
   {
     "bearing": 140.0,
     "target_angle": 40.0,
-    "theta_net_deg": 51.6023,
-    "nbl_fps": 1667.31,
-    "hbl_fps": 1533.93
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 51.6\u00b0"
   },
   {
     "bearing": 145.0,
     "target_angle": 35.0,
-    "theta_net_deg": 56.3417,
-    "nbl_fps": 1978.02,
-    "hbl_fps": 1819.78
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 56.3\u00b0"
   },
   {
     "bearing": 150.0,
     "target_angle": 30.0,
-    "theta_net_deg": 61.1091,
-    "nbl_fps": 2430.32,
-    "hbl_fps": 2235.89
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 61.1\u00b0"
   },
   {
     "bearing": 155.0,
     "target_angle": 25.0,
-    "theta_net_deg": 65.8975,
-    "nbl_fps": 3127.49,
-    "hbl_fps": 2877.29
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 65.9\u00b0"
   },
   {
     "bearing": 160.0,
     "target_angle": 20.0,
-    "theta_net_deg": 70.7015,
-    "nbl_fps": 4295.77,
-    "hbl_fps": 3952.11
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 70.7\u00b0"
   },
   {
     "bearing": 165.0,
     "target_angle": 15.0,
-    "theta_net_deg": 75.517,
-    "nbl_fps": 6525.66,
-    "hbl_fps": 6003.6
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 75.5\u00b0"
   },
   {
     "bearing": 170.0,
     "target_angle": 10.0,
-    "theta_net_deg": 80.3404,
-    "nbl_fps": 11874.44,
-    "hbl_fps": 10924.49
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 80.3\u00b0"
   },
   {
     "bearing": 175.0,
     "target_angle": 5.0,
-    "theta_net_deg": 85.169,
-    "nbl_fps": 33394.47,
-    "hbl_fps": 30722.91
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 85.2\u00b0"
   },
   {
     "bearing": 180.0,
@@ -259,86 +235,74 @@
   {
     "bearing": 185.0,
     "target_angle": 5.0,
-    "theta_net_deg": 85.169,
-    "nbl_fps": 33394.47,
-    "hbl_fps": 30722.91
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 85.2\u00b0"
   },
   {
     "bearing": 190.0,
     "target_angle": 10.0,
-    "theta_net_deg": 80.3404,
-    "nbl_fps": 11874.44,
-    "hbl_fps": 10924.49
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 80.3\u00b0"
   },
   {
     "bearing": 195.0,
     "target_angle": 15.0,
-    "theta_net_deg": 75.517,
-    "nbl_fps": 6525.66,
-    "hbl_fps": 6003.6
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 75.5\u00b0"
   },
   {
     "bearing": 200.0,
     "target_angle": 20.0,
-    "theta_net_deg": 70.7015,
-    "nbl_fps": 4295.77,
-    "hbl_fps": 3952.11
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 70.7\u00b0"
   },
   {
     "bearing": 205.0,
     "target_angle": 25.0,
-    "theta_net_deg": 65.8975,
-    "nbl_fps": 3127.49,
-    "hbl_fps": 2877.29
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 65.9\u00b0"
   },
   {
     "bearing": 210.0,
     "target_angle": 30.0,
-    "theta_net_deg": 61.1091,
-    "nbl_fps": 2430.32,
-    "hbl_fps": 2235.89
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 61.1\u00b0"
   },
   {
     "bearing": 215.0,
     "target_angle": 35.0,
-    "theta_net_deg": 56.3417,
-    "nbl_fps": 1978.02,
-    "hbl_fps": 1819.78
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 56.3\u00b0"
   },
   {
     "bearing": 220.0,
     "target_angle": 40.0,
-    "theta_net_deg": 51.6023,
-    "nbl_fps": 1667.31,
-    "hbl_fps": 1533.93
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 51.6\u00b0"
   },
   {
     "bearing": 225.0,
     "target_angle": 45.0,
-    "theta_net_deg": 46.9005,
-    "nbl_fps": 1445.08,
-    "hbl_fps": 1329.47
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 46.9\u00b0"
   },
   {
     "bearing": 230.0,
     "target_angle": 50.0,
-    "theta_net_deg": 42.25,
-    "nbl_fps": 1281.56,
-    "hbl_fps": 1179.03
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 42.2\u00b0"
   },
   {
     "bearing": 235.0,
     "target_angle": 55.0,
-    "theta_net_deg": 37.6708,
-    "nbl_fps": 1158.97,
-    "hbl_fps": 1066.25
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 37.7\u00b0"
   },
   {
     "bearing": 240.0,
     "target_angle": 60.0,
-    "theta_net_deg": 33.1933,
-    "nbl_fps": 1066.16,
-    "hbl_fps": 980.87
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 33.2\u00b0"
   },
   {
     "bearing": 245.0,
@@ -420,85 +384,73 @@
   {
     "bearing": 300.0,
     "target_angle": 60.0,
-    "theta_net_deg": 33.1933,
-    "nbl_fps": 1066.16,
-    "hbl_fps": 980.87
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 33.2\u00b0"
   },
   {
     "bearing": 305.0,
     "target_angle": 55.0,
-    "theta_net_deg": 37.6708,
-    "nbl_fps": 1158.97,
-    "hbl_fps": 1066.25
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 37.7\u00b0"
   },
   {
     "bearing": 310.0,
     "target_angle": 50.0,
-    "theta_net_deg": 42.25,
-    "nbl_fps": 1281.56,
-    "hbl_fps": 1179.03
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 42.2\u00b0"
   },
   {
     "bearing": 315.0,
     "target_angle": 45.0,
-    "theta_net_deg": 46.9005,
-    "nbl_fps": 1445.08,
-    "hbl_fps": 1329.47
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 46.9\u00b0"
   },
   {
     "bearing": 320.0,
     "target_angle": 40.0,
-    "theta_net_deg": 51.6023,
-    "nbl_fps": 1667.31,
-    "hbl_fps": 1533.93
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 51.6\u00b0"
   },
   {
     "bearing": 325.0,
     "target_angle": 35.0,
-    "theta_net_deg": 56.3417,
-    "nbl_fps": 1978.02,
-    "hbl_fps": 1819.78
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 56.3\u00b0"
   },
   {
     "bearing": 330.0,
     "target_angle": 30.0,
-    "theta_net_deg": 61.1091,
-    "nbl_fps": 2430.32,
-    "hbl_fps": 2235.89
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 61.1\u00b0"
   },
   {
     "bearing": 335.0,
     "target_angle": 25.0,
-    "theta_net_deg": 65.8975,
-    "nbl_fps": 3127.49,
-    "hbl_fps": 2877.29
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 65.9\u00b0"
   },
   {
     "bearing": 340.0,
     "target_angle": 20.0,
-    "theta_net_deg": 70.7015,
-    "nbl_fps": 4295.77,
-    "hbl_fps": 3952.11
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 70.7\u00b0"
   },
   {
     "bearing": 345.0,
     "target_angle": 15.0,
-    "theta_net_deg": 75.517,
-    "nbl_fps": 6525.66,
-    "hbl_fps": 6003.6
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 75.5\u00b0"
   },
   {
     "bearing": 350.0,
     "target_angle": 10.0,
-    "theta_net_deg": 80.3404,
-    "nbl_fps": 11874.44,
-    "hbl_fps": 10924.49
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 80.3\u00b0"
   },
   {
     "bearing": 355.0,
     "target_angle": 5.0,
-    "theta_net_deg": 85.169,
-    "nbl_fps": 33394.47,
-    "hbl_fps": 30722.91
+    "refused": true,
+    "reason": "De Marre validity envelope is Ob \u2264 30\u00b0; got 85.2\u00b0"
   }
 ]

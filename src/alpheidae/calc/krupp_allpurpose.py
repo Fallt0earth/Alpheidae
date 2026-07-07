@@ -6,8 +6,10 @@ Reference: naval_penetration_data.md §1.3 second sub-section.
 
 Normal obliquity only; obliquity for Krupp formulae was tabulated separately per
 projectile (G.Kdos. 100 curves). For v1 we tabulate the C-values from the
-reference doc Table for documented shell-armor pairs and route obliquity
-through a simple cos^k correction with k=2/0.625=3.2 (back-fit from the formula).
+reference doc Table for documented shell-armor pairs and apply a simple secant
+correction `V = V_normal / cos(Ob)` (see `krupp_v_nbl` docstring) with a
+runtime note that the per-projectile G.Kdos. 100 obliquity curves were not
+consulted.
 
 Solved for V_NBL at normal obliquity:
 
@@ -112,8 +114,15 @@ def lookup_krupp_C(
     armor_id: str,
     plate_state: PlateState,
 ) -> float | None:
-    """Return the documented C-value for a (shell, armor, state) triple, or None."""
-    return KRUPP_C_TABLE.get(KruppCKey(shell_id, armor_id, plate_state))
+    """Return the documented C-value for a (shell, armor, state) triple, or None.
+
+    Falls back to the `*_any_apc` wildcard row for armors whose documented C
+    applies to any APC shell (G.Kdos. 100 gives Ste. 42 a single C ≈ 525).
+    """
+    exact = KRUPP_C_TABLE.get(KruppCKey(shell_id, armor_id, plate_state))
+    if exact is not None:
+        return exact
+    return KRUPP_C_TABLE.get(KruppCKey("*_any_apc", armor_id, plate_state))
 
 
 def krupp_v_nbl(
@@ -125,19 +134,18 @@ def krupp_v_nbl(
 ) -> float:
     """Solve the Krupp All-Purpose formula for V_NBL.
 
-    Obliquity is folded in via cos^k where k = 2/0.625 = 3.2 — i.e., the
-    formula's exponent structure makes V scale as cos^(1/0.625) = cos^1.6 in
-    striking velocity, but since (V/C)² appears under a 0.625 power, the
-    obliquity correction in V is `1/cos(Ob)^(1/2 · 1)` ≈ 1/cos(Ob). For
-    obliquity tabulation per G.Kdos. 100 (which is per-projectile and not
-    transcribable to a single formula), this kernel applies a simple secant
-    correction `V = V_normal / cos(Ob)` and emits a note that the per-projectile
-    obliquity table was not consulted.
+    The historical formula is normal-obliquity only; G.Kdos. 100 handled
+    obliquity with per-projectile curves that cannot be transcribed to a
+    single formula. This kernel applies a simple secant correction
+    `V = V_normal / cos(Ob)` as a stated approximation, and the Result
+    carries a note that the per-projectile obliquity table was not
+    consulted.
     """
     if min(plate_thickness_in, diameter_in, weight_lb, C) <= 0:
         raise ValueError("Krupp inputs must be positive")
     cos_ob = math.cos(math.radians(obliquity_deg))
-    if cos_ob <= 0:
+    # 1e-9 threshold: cos(radians(90)) is ~6e-17, not 0 (fp) — catch grazing.
+    if cos_ob <= 1e-9:
         raise ValueError("Krupp: cos(Ob) must be > 0")
     t_over_d = plate_thickness_in / diameter_in
     inner = (t_over_d / (_KRUPP_C0 * diameter_in ** _KRUPP_D_EXP)) ** (
@@ -242,7 +250,8 @@ def _bracket(inputs: ShotInputs, C: float) -> ResultBracket:
         weight_lb=inputs.projectile_weight_lb,
         C=C,
     )
-    nbl_low = krupp_v_nbl(obliquity_deg=inputs.obliquity_deg + 2.5, **base)
+    # Clamp below 90° — cos(Ob) ≤ 0 raises in the solver (deck scenarios).
+    nbl_low = krupp_v_nbl(obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base)
     nbl_high = krupp_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base)
     if nbl_low > nbl_high:
         nbl_low, nbl_high = nbl_high, nbl_low

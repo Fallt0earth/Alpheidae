@@ -133,7 +133,15 @@ through that band.
 ### 4.2 `data/drag_tables/kd1.csv` — Gavre Law (Russian/Imperial era)
 
 Source: article p. 68 column "MACH NO VS KD1 (GAVRE) LAW". Not
-present in either BAS file. 47 anchor points spanning Mach 0.5–3.2.
+present in either BAS file. 48 anchor points spanning Mach 0.5–3.2
+(5 subsonic anchors at 0.5/0.7/0.8/0.9/0.95, then 0.05 steps from
+1.00 to 3.00, then 3.1 and 3.2). VERIFIED (v1.7 review, July 2026):
+the shipped CSV was checked value-by-value against the article p. 68
+scan (PDF page 20 of `Docs/Jurens_Ballistics/
+Exterior_Ballistics_Jurens_1984.pdf`) — all 48 Mach anchors and all
+48 KD values are byte-identical. An earlier revision of this
+paragraph said "47 anchor points"; that was a miscount of the
+two-sub-column layout (28 rows Mach 0.5-2.10 + 20 rows 2.15-3.2).
 
 Use envelope: pre-WWI long-pointed naval projectiles, Tsarist-era
 Russian guns, French 1880s-1900s school of design. Out-of-scope for

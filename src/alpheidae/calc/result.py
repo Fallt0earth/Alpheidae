@@ -36,7 +36,7 @@ class ResultBracket:
     bracket reflects ONLY ±2.5° obliquity perturbation — NOT the full ±2.5%V
     envelope. To get the full ±V±Ob envelope (Okun's recommended minimum
     epistemic uncertainty for any historical scenario), call
-    `navpen.calc.uncertainty.compute_with_full_bracket(kernel, inputs)`
+    `alpheidae.calc.uncertainty.compute_with_full_bracket(kernel, inputs)`
     instead of kernel.compute() directly.
 
     The `perturbations` tuple is set to the ACTUAL perturbations applied:

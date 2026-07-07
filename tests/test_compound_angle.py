@@ -70,7 +70,9 @@ def test_pure_vertical_aof_only() -> None:
 
 
 def test_iowa_belt_example() -> None:
-    """Iowa belt: AoF=28.25°, belt_incl=+19° inboard, broadside → θ_v ≈ 9.25°."""
+    """Iowa belt: AoF=28.25°, belt_incl=+19° (top edge toward firer),
+    broadside → θ_v = 28.25 + 19 = 47.25° (reference doc §2.2: inclination
+    ADDS to the angle-of-fall component for descending shells)."""
     out = reduce_to_net_obliquity(
         DetailedAngleInputs(
             angle_of_fall_deg=28.25,
@@ -78,9 +80,9 @@ def test_iowa_belt_example() -> None:
             target_angle_deg=90.0,
         )
     )
-    assert _approx(out.theta_v_deg, 9.25)
+    assert _approx(out.theta_v_deg, 47.25)
     assert _approx(out.theta_h_deg, 0.0)
-    assert _approx(out.theta_net_deg, 9.25)
+    assert _approx(out.theta_net_deg, 47.25)
 
 
 def test_iowa_belt_with_yaw() -> None:
@@ -93,9 +95,9 @@ def test_iowa_belt_with_yaw() -> None:
             yaw_deg=6.0,
         )
     )
-    assert _approx(out.theta_v_deg, 9.25)
+    assert _approx(out.theta_v_deg, 47.25)
     assert _approx(out.theta_h_deg, 3.0)
-    expected = math.degrees(math.acos(math.cos(math.radians(9.25)) * math.cos(math.radians(3.0))))
+    expected = math.degrees(math.acos(math.cos(math.radians(47.25)) * math.cos(math.radians(3.0))))
     assert _approx(out.theta_net_deg, expected)
     assert any("Yaw +6.00°" in n for n in out.audit_notes)
 
@@ -130,8 +132,10 @@ def test_yaw_above_validity_warns() -> None:
 # ----- Sign flips ---------------------------------------------------------------
 
 
-def test_belt_outboard_tilt_increases_obliquity() -> None:
-    """Belt with top tilted OUTBOARD (-15°) and 20° AoF: θ_v = 20-(-15) = 35°."""
+def test_belt_top_away_from_firer_reduces_obliquity() -> None:
+    """Belt with top tilted AWAY from the firer (-15°, e.g. a sloped-back
+    plate) and 20° AoF: the shell's downward path partially aligns with the
+    plate normal → θ_v = 20 - 15 = 5°."""
     out = reduce_to_net_obliquity(
         DetailedAngleInputs(
             angle_of_fall_deg=20.0,
@@ -139,11 +143,12 @@ def test_belt_outboard_tilt_increases_obliquity() -> None:
             target_angle_deg=90.0,
         )
     )
-    assert _approx(out.theta_v_deg, 35.0)
+    assert _approx(out.theta_v_deg, 5.0)
 
 
 def test_target_pitch_bow_up_reduces_belt_obliquity() -> None:
-    """Target bow-up pitch tilts plate normal upward → reduces θ_v for amidships beam."""
+    """Bow-up pitch is subtracted per Okun's additive recipe (the vector
+    path models the aspect-dependence exactly)."""
     out = reduce_to_net_obliquity(
         DetailedAngleInputs(
             angle_of_fall_deg=20.0,
@@ -152,12 +157,14 @@ def test_target_pitch_bow_up_reduces_belt_obliquity() -> None:
             target_angle_deg=90.0,
         )
     )
-    # θ_v = 20 - 10 - 5 = 5
-    assert _approx(out.theta_v_deg, 5.0)
+    # θ_v = 20 + 10 - 5 = 25
+    assert _approx(out.theta_v_deg, 25.0)
 
 
-def test_target_heel_toward_firer_reduces_belt_obliquity() -> None:
-    """Heel toward firer also tilts plate normal upward (reduces θ_v)."""
+def test_target_heel_toward_firer_increases_belt_obliquity() -> None:
+    """Heel toward firer tilts the struck plate's top toward the firer —
+    same geometry as belt inclination, the normal rotates DOWN and θ_v
+    grows."""
     out = reduce_to_net_obliquity(
         DetailedAngleInputs(
             angle_of_fall_deg=15.0,
@@ -166,8 +173,8 @@ def test_target_heel_toward_firer_reduces_belt_obliquity() -> None:
             target_angle_deg=90.0,
         )
     )
-    # θ_v = 15 - 10 = 5
-    assert _approx(out.theta_v_deg, 5.0)
+    # θ_v = 15 + 10 = 25
+    assert _approx(out.theta_v_deg, 25.0)
 
 
 def test_target_angle_from_other_side() -> None:
@@ -245,10 +252,10 @@ def test_iowa_with_30_target_angle() -> None:
             target_angle_deg=60.0,
         )
     )
-    assert _approx(out.theta_v_deg, 9.25)
+    assert _approx(out.theta_v_deg, 47.25)
     assert _approx(out.theta_h_deg, 30.0)
     expected = math.degrees(
-        math.acos(math.cos(math.radians(9.25)) * math.cos(math.radians(30.0)))
+        math.acos(math.cos(math.radians(47.25)) * math.cos(math.radians(30.0)))
     )
     assert _approx(out.theta_net_deg, expected)
 
@@ -377,11 +384,12 @@ def test_vector_path_close_to_cosine_product_on_simple_belt() -> None:
             target_class=TargetClass.TURRET_FACE,
         )
     )
-    # Both should report a small obliquity (< 15°) — within ~1° of each other
+    # Scalar: θ_v = 20+15 = 35°, θ_h = 10° → θ_net ≈ 36.3°. Vector path should
+    # land within ~1°.
     assert abs(scalar.theta_net_deg - vec.theta_net_deg) < 1.0
-    assert vec.theta_net_deg < 15.0
-    # And in particular the belt rotation must lift the normal upward (reducing
-    # the obliquity vs an unrotated belt), not push it downward (increasing it).
+    assert 30.0 < vec.theta_net_deg < 40.0
+    # The belt rotation (+15 = top edge toward firer) must push the normal
+    # DOWN, increasing θ_net vs an unrotated vertical plate.
     no_belt = reduce_via_vector(
         DetailedAngleInputs(
             angle_of_fall_deg=20.0,
@@ -390,9 +398,47 @@ def test_vector_path_close_to_cosine_product_on_simple_belt() -> None:
             target_class=TargetClass.TURRET_FACE,
         )
     )
-    assert vec.theta_net_deg < no_belt.theta_net_deg, (
-        "belt_inclination_deg=+15 (top inboard) must reduce θ_net for descending shell"
+    assert vec.theta_net_deg > no_belt.theta_net_deg, (
+        "belt_inclination_deg=+15 (top edge toward firer) must increase "
+        "θ_net for a descending shell"
     )
+
+
+def test_vector_path_negative_inclination_reduces_obliquity() -> None:
+    """A sloped-back turret face (top edge away from firer = negative
+    inclination) aligns the shell's downward path with the plate normal,
+    reducing θ_net."""
+    sloped_back = reduce_via_vector(
+        DetailedAngleInputs(
+            angle_of_fall_deg=20.0,
+            belt_inclination_deg=-15.0,
+            target_angle_deg=90.0,
+            target_class=TargetClass.TURRET_FACE,
+        )
+    )
+    assert _approx(sloped_back.theta_net_deg, 5.0, tol=1e-6)
+
+
+def test_deck_obliquity_is_azimuth_independent() -> None:
+    """A flat deck's normal is vertical — target angle (azimuth aspect) must
+    not change deck obliquity. Bow-on and broadside give the same θ_net."""
+    broadside = reduce_to_net_obliquity(
+        DetailedAngleInputs(
+            angle_of_fall_deg=30.0,
+            target_class=TargetClass.DECK,
+            target_angle_deg=90.0,
+        )
+    )
+    bow_on = reduce_to_net_obliquity(
+        DetailedAngleInputs(
+            angle_of_fall_deg=30.0,
+            target_class=TargetClass.DECK,
+            target_angle_deg=0.0,
+        )
+    )
+    assert _approx(broadside.theta_net_deg, 60.0)
+    assert _approx(bow_on.theta_net_deg, 60.0)
+    assert _approx(bow_on.theta_h_deg, 0.0)
 
 
 def test_vector_path_handles_pitch_and_heel() -> None:

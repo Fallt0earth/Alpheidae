@@ -49,7 +49,14 @@ def safe_filename_for(model_id: str) -> str:
         raise UserDataPathError(f"id {model_id!r} sanitizes to unsafe filename")
     if sanitized.startswith("."):
         raise UserDataPathError(f"id {model_id!r} would create a hidden file")
-    if sanitized in ("CON", "PRN", "AUX", "NUL"):  # Windows reserved
+    # Windows reserved device names: match case-insensitively against the
+    # stem before the first dot (e.g. "con", "Com1.backup" both target
+    # device names when a suffix is appended).
+    stem = sanitized.split(".", 1)[0].upper()
+    reserved = {"CON", "PRN", "AUX", "NUL"} | {
+        f"{base}{n}" for base in ("COM", "LPT") for n in range(1, 10)
+    }
+    if stem in reserved:
         raise UserDataPathError(f"id {model_id!r} is a Windows reserved name")
     return sanitized
 

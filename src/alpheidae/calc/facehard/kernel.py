@@ -1,31 +1,29 @@
 """FacehardKernel — adapter exposing the FACEHARD pipeline as a PenetrationKernel.
 
-Wraps `nbl_pipeline.compute_facehard_nbl_hbl` with the navpen ShotInputs/Result
-contract so it sits alongside the classical kernels and M79APCLC in the GUI's
-kernel selector.
+Wraps `nbl_pipeline.compute_facehard_nbl_hbl` with the alpheidae
+ShotInputs/Result contract so it sits alongside the classical kernels and
+M79APCLC in the GUI's kernel selector.
 
 With gratitude to Nathan Okun for sharing his work.
 
-PORT STATUS (as of v1):
-  - 18 of 22 captured FACEHD80.EXE fixtures pass ±1 ft/s parity (82%).
-  - Failing scenarios are bounded and documented:
-    * High-OB damage-state dispatch (FH80MAIN.BAS:976-1190): Iowa AP Mk 8 at
-      OB ≥ 45° vs face-hardened plate. N1 = VLDAM gets lifted by the
-      VLSHATMAX dispatch when VLMT >= VLSHAT (~80 fps overshoot vs port).
-    * BEND=1 projectile MODIFYVDF branch (FH80SBM2.BAS:514-526): British
-      post-1930 14-16" APC (BPR16-17 etc.) need the (1 - VDFBND/VDFSTD avg)
-      VHTRU formula path that this port simplifies.
+PORT STATUS: all captured FACEHD80.EXE fixtures pass ±1 ft/s numeric parity,
+dispatch parity, damage parity, and verbatim Effective-BL text parity
+(`tests/test_facehard_parity.py`; `_KNOWN_PORT_GAPS` is empty). Documented
+limitation: OB > 70° shatter regime not ported (kernel refuses).
+
+Armor quality note: FH80 carries its own per-armor Q/QDAM values inside
+SUB ARMORINFO — the YAML `pqf_facehard` block is used only for
+applicability gating (present? sourced?) and FH80 armor-index mapping,
+never multiplied onto the FACEHARD output (that would double-count).
 """
 
 from __future__ import annotations
-
-import math
 
 from alpheidae.calc.facehard.nbl_pipeline import (
     FacehardInputs,
     compute_facehard_nbl_hbl,
 )
-from alpheidae.calc.kernels import PenetrationKernel, ShotInputs, pqf_apply
+from alpheidae.calc.kernels import PenetrationKernel, ShotInputs
 from alpheidae.calc.result import (
     Applicability,
     ApplicabilityNote,
@@ -75,6 +73,18 @@ class FacehardKernel(PenetrationKernel):
             return ApplicabilityNote(
                 Applicability.REFUSE,
                 f"armor {inputs.armor.id!r} has no pqf_facehard block",
+            )
+        if not inputs.armor.pqf_facehard.is_sourced:
+            # Per Okun §7.5: no central single-value estimate for unsourced
+            # PQFs. The GUI routes these through
+            # uncertainty.compute_bounded_via_neighbors (which substitutes
+            # sourced neighbor armors before calling compute); direct
+            # compute() consumers (range chart, bearing sweep) must not
+            # receive a central value.
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"armor {inputs.armor.id!r} has unsourced PQF — central value "
+                "refused; use compute_bounded_via_neighbors for bounds",
             )
         if inputs.obliquity_deg < 0 or inputs.obliquity_deg > 70.0:
             return ApplicabilityNote(
@@ -130,13 +140,7 @@ class FacehardKernel(PenetrationKernel):
         bracket = _bracket(inputs, nation_idx, proj_idx, armor_idx)
 
         intermediates: dict[str, float] = dict(out.intermediates)
-        # Add documentation of port limitations relative to FACEHD80.EXE
         notes = list(out.audit)
-        notes.append(
-            "Port status: 18/22 FACEHD80.EXE fixtures pass ±1 ft/s parity. "
-            "High-OB damage-state dispatch (>45°) and BEND=1 projectiles may "
-            "show small (~5-10%) divergence vs FACEHD80.EXE."
-        )
 
         return Result(
             kernel=self.name,
@@ -177,12 +181,27 @@ def _refused_result(inputs: ShotInputs, applicability: ApplicabilityNote) -> Res
 
 
 def _bracket(inputs: ShotInputs, nation_idx, proj_idx, armor_idx) -> ResultBracket:
-    """±2.5° Ob bracket on NBL/HBL by perturbing obliquity."""
+    """±2.5° Ob bracket on NBL/HBL by perturbing obliquity.
+
+    All non-obliquity inputs must match the central run exactly — VS drives
+    the dispatch's VSCHKFLG lid selection and backing/curved-plate/cap
+    fields change TEFF and the damage chain, so dropping any of them would
+    bracket a different shot than the central value.
+    """
     base = dict(
         armor=armor_idx, nation=nation_idx, projectile_index=proj_idx,
         plate_thickness_in=inputs.plate_thickness_in,
         diameter_in=inputs.projectile_diameter_in,
         weight_lb=inputs.projectile_weight_lb,
+        body_weight_lb=inputs.projectile_body_weight_lb,
+        striking_velocity_fps=inputs.striking_velocity_fps,
+        caphd_removed=inputs.caphd_removed,
+        curved_plate=inputs.curved_plate,
+        backing_wood_in=inputs.backing_wood_in,
+        backing_cement_in=inputs.backing_cement_in,
+        backing_metal_total_in=inputs.backing_metal_total_in,
+        backing_metal_type=inputs.backing_metal_type,
+        backing_num_plates=inputs.backing_num_plates,
     )
     try:
         ob_low = max(0.0, inputs.obliquity_deg - 2.5)

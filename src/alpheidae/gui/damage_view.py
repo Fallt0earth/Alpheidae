@@ -254,11 +254,13 @@ class DamageView(QWidget):
         self.m79_vr_value.setFont(vrf)
         self.m79_energy_value = QLabel("—")
         self.m79_energy_normal_value = QLabel("—")
+        self.m79_energy_nf_value = QLabel("—")
         out_form.addRow("EX (exit angle):", self.m79_ex_value)
         out_form.addRow("DF (deflection):", self.m79_df_value)
         out_form.addRow("VR (residual):", self.m79_vr_value)
         out_form.addRow("Energy density:", self.m79_energy_value)
         out_form.addRow("Energy (cos²OB norm):", self.m79_energy_normal_value)
+        out_form.addRow("Energy @ NBL_NF:", self.m79_energy_nf_value)
         details_row.addWidget(out_box, 1)
 
         details_container = QWidget()
@@ -456,6 +458,20 @@ class DamageView(QWidget):
         en = intermediates.get("EnergyNormal_ft_lbs_in3", float("nan"))
         self.m79_energy_value.setText(f"{ed:,.0f} ft·lbs/in³" if ed == ed else "—")
         self.m79_energy_normal_value.setText(f"{en:,.0f} ft·lbs/in³" if en == en else "—")
+        # ENRGNF (M79lprnt.bas table columns): shown as "value (cos²OB value)";
+        # collapses to "= NBL columns" when NBL_NF == NBL (outside the
+        # base-first region), mirroring the BAS printout's "=ENRGY" behavior.
+        enf = intermediates.get("EnergyNF_ft_lbs_in3", float("nan"))
+        enfn = intermediates.get("EnergyNFNormal_ft_lbs_in3", float("nan"))
+        nbl_nf = intermediates.get("NBL_NF", -1.0)
+        if enf != enf:
+            self.m79_energy_nf_value.setText("—")
+        elif abs(nbl_nf - nbl) <= 0.1:
+            self.m79_energy_nf_value.setText("= NBL columns (no base-first region)")
+        else:
+            self.m79_energy_nf_value.setText(
+                f"{enf:,.0f} ft·lbs/in³  (cos²OB: {enfn:,.0f})"
+            )
 
         # Notes block
         notes = context.get("kernel_notes", [])

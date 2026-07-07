@@ -116,10 +116,20 @@ def load_guns(gun_dir: Path, issues: list[LoadIssue]) -> dict[str, Gun]:
 
 def _load_range_table_csv(csv_path: Path) -> list[RangeTableRow]:
     rows: list[RangeTableRow] = []
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
+    # utf-8-sig: Excel-saved CSVs carry a BOM that would otherwise stick to
+    # the first header name ("﻿range_yd") and fail every lookup.
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         for raw_row in reader:
-            cleaned = {k.strip(): v.strip() for k, v in raw_row.items() if k}
+            # A short row makes DictReader fill missing keys with None —
+            # normalize to "" so the error surfaces as a LoadIssue (via the
+            # KeyError/ValueError below) instead of an AttributeError that
+            # would escape load_all() and abort startup.
+            cleaned = {
+                k.strip(): (v.strip() if v is not None else "")
+                for k, v in raw_row.items()
+                if k
+            }
             try:
                 row = RangeTableRow(
                     range_yd=float(cleaned["range_yd"]),

@@ -69,7 +69,6 @@ VDFSTDWW1 = 0.1256839
 VDFSTDWW2 = 0.09
 VDFBRK = 0.02
 PENCONST_C = 1.9822e-6         # FH80MAIN.BAS:741
-SOFTQPMAX = 1.0                # Simplified — see _apply_proj_quality docstring
 
 
 # --- Inputs and outputs --------------------------------------------------
@@ -431,9 +430,19 @@ def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
     The NSSHAT condition (FH80SBM2.BAS:1184, 1186) is now active —
     closes cut corner #2. NSSHAT is the nose-only-shatter flag from
     detect_shat_state (FH80MAIN.BAS:455-567):
-      - NSSHAT=1: complete shatter (BAS:1184 1.2 case fires only here)
-      - NSSHAT=0/2: regular or low-velocity shatter (BAS:1186 1.4 case
-        fires here — or anytime OB > 20°)
+      - NSSHAT=1: nose-only shatter, soft-cap/SOFTSHAT rule
+        (BAS:1184 1.2 case fires only here)
+      - NSSHAT=0: complete shatter; NSSHAT=2: nose-only shatter via the
+        low-velocity MINSHVEL rule (BAS:1186 1.4 case fires for 0/2 —
+        or anytime OB > 20°)
+
+    BAS scoping quirk, faithfully reproduced: the two worst-case clamps
+    at FH80SBM2.BAS:1192-1193 sit between ELSE and END IF, so in
+    QuickBASIC they execute ONLY in the ELSE (SHATMULT=1.3) branch —
+    never after the Harvey / 1.2 / 1.4 assignments. Okun's comment at
+    :1191 ("WORST CASE ... IS PLIM = .85 & SHATMULT = 1.4") suggests he
+    intended them globally, but the code as written scopes them, and the
+    BAS code is ground truth.
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
     if is_harvey:
@@ -458,12 +467,12 @@ def shtrmult_select(armor: FH80ArmorParams, proj: FH80Projectile,
         shatmult = 1.4
     else:
         shatmult = 1.3
-
-    # Worst-case clamp (BAS:1192-1193)
-    if (proj.plim / shatmult) < 0.607:
-        shatmult = proj.plim / 0.607
-    if shatmult < 1.0:
-        shatmult = 1.0
+        # Worst-case clamp (BAS:1192-1193) — inside the ELSE arm only;
+        # see the scoping-quirk note in the docstring.
+        if (proj.plim / shatmult) < 0.607:
+            shatmult = proj.plim / 0.607
+        if shatmult < 1.0:
+            shatmult = 1.0
     return shatmult
 
 
@@ -552,54 +561,61 @@ def detect_shat_state(
             skipshtr = 1
             shatprt = 3
 
-    # Regular shatter logic (BAS:508-533) — only if not skipped
-    if skipshtr == 0:
-        toothick = 1 if td_over_d >= 0.67 else 0
-
-        if hard == 0 or hard == -1:
-            # No cap or hood vs most FH armor → shatter
-            shat = 1
-        elif hard == 1:
-            # Soft cap: works only at OB ≤ 20° AND not vs SOFTSHAT=1 armor
-            if ob_deg > 20.0 or armor.softshat == 1:
-                shat = 1
-        elif hard == 3:
-            # Tough cap: shatters only on softshat=1 + thick + high-OB
-            if armor.softshat == 1 and toothick == 1 and ob_deg > 30.0:
-                shat = 1
-        elif caphd == 1 and hard == 2:
-            # JAP Type 91 with cap head still attached
-            shat = 1
-
-        # NSSHAT detection (BAS:526-532)
-        if shat == 1:
-            if hard == 1 and (
-                (armor.softshat == 2 and proj.cardonald < 2)
-                or armor.softshat == 1
-            ) and ob_deg <= 20.0:
-                nsshat = 1
-            elif (
-                hard == -1 and armor.softshat == 0
-                and proj.shatres < 2 and ob_deg <= 20.0
-            ):
-                nsshat = 4
-
-    # CASTIRONCMPND label — Z-O-M-R prompt at OB ∈ (15°, 20°] with soft cap
-    # (BAS:536-545). User chooses; default = soft cap works (no override).
-    if 15.0 < ob_deg <= 20.0 and abs(hard) == 1 and not softcap_works_in_zomr:
-        shat = 1
-        cart = 0
-        nsshat = 0
-
-    # MINSHVEL — nose-only-shatter velocity cutoff (BAS:562-567).
+    # SKIPSHTR dispatch (BAS:499-500):
+    #   SKIPSHTR=1 → GOTO IRONPROJ — skips the regular shatter logic,
+    #     the NSSHAT rules, the CASTIRONCMPND ZOMR prompt AND the
+    #     MINSHVEL block (IRONPROJ label is at BAS:569, past all of them).
+    #   SKIPSHTR=2 → GOTO CASTIRONCMPND — skips only the regular shatter
+    #     + NSSHAT logic; ZOMR and MINSHVEL still run.
     minshvel = 1.0
-    if shat == 1 and nsshat == 0:
-        if proj.nsdamagl > 0 and ob_deg <= 15.0:
-            vnoshatmax = 1170.0
-            nsvalue = proj.nsdamagl / 20.0
-            minshvel = 1.0 + math.sqrt(nsvalue) * vnoshatmax * cos_ob
-            if vs_fps < minshvel:
-                nsshat = 2
+    if skipshtr != 1:
+        # Regular shatter logic (BAS:508-533) — only when not skipped
+        if skipshtr == 0:
+            toothick = 1 if td_over_d >= 0.67 else 0
+
+            if hard == 0 or hard == -1:
+                # No cap or hood vs most FH armor → shatter
+                shat = 1
+            elif hard == 1:
+                # Soft cap: works only at OB ≤ 20° AND not vs SOFTSHAT=1 armor
+                if ob_deg > 20.0 or armor.softshat == 1:
+                    shat = 1
+            elif hard == 3:
+                # Tough cap: shatters only on softshat=1 + thick + high-OB
+                if armor.softshat == 1 and toothick == 1 and ob_deg > 30.0:
+                    shat = 1
+            elif caphd == 1 and hard == 2:
+                # JAP Type 91 with cap head still attached
+                shat = 1
+
+            # NSSHAT detection (BAS:526-532)
+            if shat == 1:
+                if hard == 1 and (
+                    (armor.softshat == 2 and proj.cardonald < 2)
+                    or armor.softshat == 1
+                ) and ob_deg <= 20.0:
+                    nsshat = 1
+                elif (
+                    hard == -1 and armor.softshat == 0
+                    and proj.shatres < 2 and ob_deg <= 20.0
+                ):
+                    nsshat = 4
+
+        # CASTIRONCMPND label — Z-O-M-R prompt at OB ∈ (15°, 20°] with soft
+        # cap (BAS:536-545). User chooses; default = soft cap works.
+        if 15.0 < ob_deg <= 20.0 and abs(hard) == 1 and not softcap_works_in_zomr:
+            shat = 1
+            cart = 0
+            nsshat = 0
+
+        # MINSHVEL — nose-only-shatter velocity cutoff (BAS:562-567).
+        if shat == 1 and nsshat == 0:
+            if proj.nsdamagl > 0 and ob_deg <= 15.0:
+                vnoshatmax = 1170.0
+                nsvalue = proj.nsdamagl / 20.0
+                minshvel = 1.0 + math.sqrt(nsvalue) * vnoshatmax * cos_ob
+                if vs_fps < minshvel:
+                    nsshat = 2
 
     # IRONPROJ label — final adjustments (BAS:569-575)
     if shat == 1:
@@ -625,9 +641,15 @@ def modify_vdf_basic(
     shatvdf: float = 0.0,
     vltruwk: float | None = None,
     vltru_rounded_for_swap: int | None = None,
+    cart: int | None = None,
 ) -> tuple[float, float, int, int, float, float]:
     """Port of FH80SBM2.BAS:478-552 SUB MODIFYVDF (covers Harvey, BEND=1,
     standard AP, and PLIM<0.85 weak-projectile paths).
+
+    `cart` is the WORKING cartwheel flag (zeroed when SHAT=1 at
+    FH80MAIN.BAS:571) — the BEND=1 averaging condition at FH80SBM2.BAS:518
+    tests CART, not the raw armor-table CARTWL. Defaults to armor.cartwl
+    when not supplied (correct only for SHAT=0).
 
     Also reassigns VHSHAT/VHSHATMAX in the Harvey (BAS:508-509) and
     weak-bodied (BAS:533-534) branches — both apply the same VDF factor as
@@ -648,6 +670,7 @@ def modify_vdf_basic(
     damage state machine consumes them.
     """
     is_harvey = armor_idx in (FH80ArmorIndex.HARVEY_MS, FH80ArmorIndex.HARVEY_NIS)
+    cart_working = armor.cartwl if cart is None else cart
 
     # Defaults (BAS:490): VDFUSEDPR = SHATVDFPR = VDFUSED (= VDFSTD)
     vdfusedpr = vdfstd
@@ -678,7 +701,8 @@ def modify_vdf_basic(
         # BEND=1 British deformable projectile (BAS:517-526) — VHSHAT/VHSHATMAX
         # unchanged. Special averaging for medium-face SOFTSHAT=1 armors with
         # no cartwheel.
-        if 45.0 < armor.ub < 70.0 and armor.cartwl == 0 and armor.softshat == 1:
+        # BAS:518 tests the working CART flag, not raw CARTWL.
+        if 45.0 < armor.ub < 70.0 and cart_working == 0 and armor.softshat == 1:
             avg_vdf = (vdfstd + vdfbnd) / 2.0
             vhtru = (1.0 - avg_vdf) * vltru
             vhnd = (1.0 - avg_vdf) * vlnd
@@ -1068,6 +1092,31 @@ def compute_facehard_nbl_hbl(
         f"(PLIM={proj.plim:.3f}, APCAP={proj.apcap}, BEND={proj.bend})"
     )
 
+    # --- 1b. Full decap: WT = WB means no cap remains (FH80MAIN.BAS:391-399
+    # CAPGONE). Detection requires an EXPLICIT body weight equal to the total
+    # weight — body_weight_lb=None merely defaults WB to WT for the formulas
+    # and must NOT read as a decapped shell.
+    decapped = (
+        inputs.body_weight_lb is not None
+        and inputs.body_weight_lb >= inputs.weight_lb
+    )
+    if decapped and proj.caphd == 1 and inputs.projectile_index == 10:
+        # Uncapped Type 91 AP that loses its cap head reverts to modified
+        # pre-WWI uncapped AP parameters (FH80MAIN.BAS:392-397).
+        proj = dataclasses.replace(
+            proj,
+            shatres=1, apcap=0, nsdamagl=5.0, plim=0.795, pdam=0.7,
+            ald=0.000143, bld=2.249, cld=0.00267, critagl=0.0, braak=2,
+            ltcase=0, aed=0.000247, bed=2.129, ced=0.00172, bend=0,
+            cardonald=0,
+        )
+        audit.append(
+            "Decap (WT=WB) on uncapped Type 91: swapped to modified DEFAULT3 "
+            "parameters (FH80MAIN.BAS:392-397)"
+        )
+    elif decapped:
+        audit.append("Decap (WT=WB): HARD=0, no cap remaining (FH80MAIN.BAS:399)")
+
     # --- 2. Apply per-call ARMORINFO adjustments (Harvey, KCAA1911, FACECALC) ---
     q = armor_base.q
     ub = armor_base.ub
@@ -1146,18 +1195,23 @@ def compute_facehard_nbl_hbl(
     intermediates["W_over_D3"] = w_over_d3
 
     # --- 6. PPLUS bonus, PLM, PDM, SOFTQPMAX, CAPHDLOSS ---
-    hard = proj.apcap  # CAPHDRMV=0 in happy path → HARD = APCAP
+    # HARD = APCAP, except a fully decapped shell (WT=WB) has HARD=0
+    # (FH80MAIN.BAS:399: "NO CAP REMAINING ON SHELL").
+    hard = 0 if decapped else proj.apcap
+    intermediates["HARD"] = float(hard)
     ppplus = _apply_ppplus(armor, proj)
     body_weight_lb = inputs.body_weight_lb or inputs.weight_lb
     softqpmax = compute_softqpmax(inputs.weight_lb, body_weight_lb)
     # CAPHDLOSS (FH80MAIN.BAS:442-448) — JAP Type 91 cap-head removal.
     # Only fires when proj.caphd == 2 AND inputs.caphd_removed; otherwise 0.0.
-    # Exercised by the JP Type 91 projectile family (JP proj 9-10) when the
+    # Exercised by the JP Type 91 projectile family (JP proj 8-9) when the
     # historian sets the "Cap removed (diving shell)" checkbox on the
     # Calculation tab — models the Pearl Harbor / Force Z water-entry
-    # cap-loss case.
+    # cap-loss case. A fully decapped shell (WT=WB) skips the CAPHDRMV
+    # question entirely in the BAS (GOTO CAPGONE at MAIN:304), so
+    # CAPHDLOSS stays 0 in that case regardless of the checkbox.
     caphdloss = compute_caphdloss(
-        proj.caphd, inputs.caphd_removed, inputs.obliquity_deg,
+        proj.caphd, inputs.caphd_removed and not decapped, inputs.obliquity_deg,
     )
     plm = _apply_proj_quality(proj, ppplus, hard, softqpmax, caphdloss)
     pdm = _apply_pdm_quality(proj, ppplus, hard, caphdloss)
@@ -1242,7 +1296,10 @@ def compute_facehard_nbl_hbl(
     thresholds = get_thin_thresholds(armor.thkthn)
     intermediates["THIN"] = thresholds.thin
     intermediates["TRUTHIN"] = thresholds.truthin
-    tpcal = teff / inputs.diameter_in  # plate thickness in calibers (using TEFF, per BAS)
+    # TPCAL = TP / D (FH80MAIN.BAS:434) — pen-effective thickness WITHOUT
+    # backing. TEFF (with backing) is used only in the velocity formulas
+    # (BAS:844/868/873/883/919), never in the thin/thick MSHAT selection.
+    tpcal = tp / inputs.diameter_in
     intermediates["TPCAL"] = tpcal
 
     ob_mult = obliquity_model.multiplier(
@@ -1309,11 +1366,12 @@ def compute_facehard_nbl_hbl(
         vltru = vlnd
 
     # SWAPFLG=1: weak projectile uses VLTRUWK as VLTRU even in unshattered
-    # branch (FH80SBM2.BAS:545). Apply BEFORE storing VLTRU intermediate.
+    # branch (FH80SBM2.BAS:545: VLTRU = VLTRUWK: VLTRU = INT(VLTRU)).
+    # Apply BEFORE storing VLTRU intermediate. NOTE: the BAS does NOT
+    # re-apply the ±1 snap-to-VLND here — that snap exists only at
+    # MAIN:905, before the swap.
     if swapflg == 1 and vltruwk is not None:
         vltru = math.floor(vltruwk)
-        if abs(vltru - vlnd) <= 1:
-            vltru = vlnd
 
     intermediates["VLTRU"] = float(vltru)
     intermediates["VLND"] = float(vlnd)
@@ -1357,6 +1415,7 @@ def compute_facehard_nbl_hbl(
         shatvdf=shatvdf,
         vltruwk=vltruwk,
         vltru_rounded_for_swap=vltru,
+        cart=shat_state.cart,
     )
     intermediates["VHTRU"] = float(vhtru)
     intermediates["VHND"] = float(vhnd)

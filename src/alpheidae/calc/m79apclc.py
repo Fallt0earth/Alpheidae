@@ -35,13 +35,17 @@ Ported & parity-validated (12/12 fixtures within ±1 fps of M79apclc.exe):
   - 11-row TSLASHDMAX/NC/TCOEF coefficient selector (BAS:177-187).
 
 Post-impact analytics (v1.5 Item 7, closes cut corner #11):
-  - NBL_NF — nose-first NBL at OB > 65/67.5° + thin plate (BAS:1000-1015).
+  - NBL_NF — nose-first NBL at OB > 65/67.5° + thin plate (BAS:288-298,
+    SUB 1000).
   - VMIN — effective NBL for VR calc when nose-first pen at OB > 45°
-    (BAS:1100-1105).
+    (BAS:301-305, SUB 1100).
   - BFPEN — base-first vs nose-first penetration regime flag (BAS:75-77).
-  - EX/DF — exit angle and deflection angle at NBL (BAS:1200-1213).
+  - EX/DF — exit angle and deflection angle at NBL (BAS:308-328, SUB 1200).
   - VR — remaining velocity (BAS:145).
-  - Energy density and cos²(OB)·energy density outputs (BAS:130-131).
+  - Energy density and cos²(OB)·energy density outputs (BAS:80-83, label 130).
+  - Nose-first energy densities ENDENNF / ENDENNF·cos²(OB)
+    (M79lprnt.bas:102-104 ENRGNF table columns; uses that program's own
+    g=32.185 / π=3.141592654 constants — see _G_FT_S2_LPRNT).
 See `M79PostImpact` dataclass and `compute_m79_post_impact()` entry point.
 
 No analogous bugs to the FACEHARD ones closed in v1.4 (cut corners #2 / #3 /
@@ -188,6 +192,14 @@ assert len(_MPNF) == 6
 # Standard gravity used by BAS:80 for slug-mass conversion (ft/s²).
 _G_FT_S2 = 32.186
 
+# M79lprnt.bas:102-104 uses slightly DIFFERENT constants for its energy
+# densities (g = 32.185, π = 3.141592654) than M79apclc.bas:80 does
+# (g = 32.186, π = 3.1415927) — a BAS-internal inconsistency between
+# Okun's two companion programs, reproduced faithfully: the ENRGNF
+# columns below use the M79lprnt values.
+_G_FT_S2_LPRNT = 32.185
+_PI_LPRNT = 3.141592654
+
 
 # ---------------------------------------------------------------------------
 # Post-impact outputs (v1.5 Item 7)
@@ -203,7 +215,8 @@ class M79PostImpact:
 
     `bfpen` regime flag values:
       - 0  — OB ≤ 45°, nose-first penetration always
-      - 1  — base-first penetration (OB > 45°, VS > NBL_NF unreachable)
+      - 1  — base-first regime (OB > 45°, NBL_NF ≠ NBL, VS < NBL_NF;
+             base-first penetration occurs when NBL ≤ VS < NBL_NF)
       - -1 — OB > 45° but NBL_NF == NBL (always nose-first anyway)
       - -2 — OB > 45° AND VS ≥ NBL_NF, nose-first at this VS
 
@@ -219,6 +232,11 @@ class M79PostImpact:
     vr_fps: float                 # Remaining velocity; -1 if VS<NBL
     energy_density_ft_lbs_in3: float  # ENERGYDENSITY — energy per hole-volume
     energy_normal_ft_lbs_in3: float   # ENERGYDENSITY · cos²(OB)
+    # M79lprnt.bas:104 ENRGNF table columns — nose-first-NBL energy density.
+    # Equal to the regular pair scaled by (NBL_NF/NBL)² apart from the
+    # g/π constant inconsistency documented at _G_FT_S2_LPRNT.
+    energy_nf_ft_lbs_in3: float       # ENDENNF — at NBL_NF
+    energy_nf_normal_ft_lbs_in3: float  # ENDENNF · cos²(OB)
 
 
 def _nbl_nose_first(
@@ -227,7 +245,7 @@ def _nbl_nose_first(
     nbl_fps: float,
     m_prime: float,
 ) -> float:
-    """Port of M79apclc.bas:1000-1015 SUB 1000 — nose-first NBL.
+    """Port of M79apclc.bas:288-298 (SUB 1000) — nose-first NBL.
 
     Only differs from regular NBL inside the (T/D, OB) region where
     base-first penetration could occur:
@@ -265,7 +283,7 @@ def _nbl_nose_first(
 
 
 def _vmin_energy_nbl(ob_deg: float, nbl_fps: float) -> float:
-    """Port of M79apclc.bas:1100-1105 SUB 1100 — VMIN / Energy NBL.
+    """Port of M79apclc.bas:301-305 (SUB 1100) — VMIN / Energy NBL.
 
     Only meaningful for nose-first penetration at OB > 45°. The BAS
     formula:
@@ -295,7 +313,7 @@ def _vmin_energy_nbl(ob_deg: float, nbl_fps: float) -> float:
 def _exit_and_deflection(
     ob_deg: float, vs_fps: float, vmin_fps: float, bfpen: int,
 ) -> tuple[float, float]:
-    """Port of M79apclc.bas:1200-1213 SUB 1200 — EX and DF.
+    """Port of M79apclc.bas:308-328 (SUB 1200) — EX and DF.
 
     Returns (ex_deg, df_deg). Caller must ensure VS ≥ NBL — at lower VS
     these are sentinel -1 returned by `compute_m79_post_impact`.
@@ -352,7 +370,7 @@ def _bfpen_regime(
     bfpen = 1
     if ob_deg <= 45.0:
         return 0
-    # Round to int per BAS so the equality check matches FH80.EXE behavior
+    # Round to int per BAS so the equality check matches M79APCLC.EXE behavior
     nbl_int = int(nbl_fps + 0.5)
     nbl_nf_int = int(nbl_nf_fps + 0.5)
     vs_int = int(vs_fps + 0.5)
@@ -379,6 +397,10 @@ def compute_m79_post_impact(
     computed `nbl_fps` via `m79apclc_navy_ballistic_limit`.
     """
     t_over_d = plate_thickness_in / diameter_in
+    # BAS label 40 clamps TA globally, so the post-impact subroutines see
+    # the clamped value too.
+    if t_over_d >= 6.0:
+        t_over_d = 5.99999
     ob_clamped = min(obliquity_deg, 79.9999)
     m_prime, _ = _m_obliquity(ob_clamped, t_over_d)
 
@@ -418,12 +440,20 @@ def compute_m79_post_impact(
     radius_in = diameter_in / 2.0
     if plate_thickness_in <= 0 or radius_in <= 0:
         energy_density = 0.0
+        energy_nf = 0.0
     else:
         energy_density = (
             0.5 * (weight_lb / _G_FT_S2) * (nbl_fps ** 2)
             / (math.pi * plate_thickness_in * radius_in ** 2)
         )
+        # Nose-first energy density (M79lprnt.bas:104 ENDENNF) — note the
+        # deliberately different g/π constants (see _G_FT_S2_LPRNT).
+        energy_nf = (
+            0.5 * (weight_lb / _G_FT_S2_LPRNT) * (nbl_nf ** 2)
+            / (_PI_LPRNT * plate_thickness_in * radius_in ** 2)
+        )
     energy_normal = energy_density * cs_ob ** 2
+    energy_nf_normal = energy_nf * cs_ob ** 2  # M79lprnt.bas:104 ENDENNFCSQD
 
     return M79PostImpact(
         nbl_fps=nbl_fps,
@@ -435,6 +465,8 @@ def compute_m79_post_impact(
         vr_fps=vr,
         energy_density_ft_lbs_in3=energy_density,
         energy_normal_ft_lbs_in3=energy_normal,
+        energy_nf_ft_lbs_in3=energy_nf,
+        energy_nf_normal_ft_lbs_in3=energy_nf_normal,
     )
 
 
@@ -554,7 +586,8 @@ def m79apclc_navy_ballistic_limit(
 
     Inputs:
         plate_thickness_in: T (inches)
-        diameter_in: D (inches), 0.001·D ≤ T ≤ 6·D
+        diameter_in: D (inches), 0.001·D ≤ T ≤ 6·D (T/D ≥ 6 computes as
+            5.99999 per BAS label 40)
         weight_lb: W (pounds), shell total weight
         obliquity_deg: Ob (degrees from plate normal), 0 ≤ Ob ≤ 80
         plate_quality_factor: QA (dimensionless), reference STS = 1.00
@@ -568,8 +601,12 @@ def m79apclc_navy_ballistic_limit(
     if pct_elongation < 10.0:
         raise ValueError("M79APCLC requires PE ≥ 10%")
     t_over_d = plate_thickness_in / diameter_in
-    if t_over_d < 0.001 or t_over_d > 6.0:
+    if t_over_d < 0.001 or t_over_d > 6.00001:
         raise ValueError(f"M79APCLC validity envelope is 0.001 ≤ T/D ≤ 6.0; got {t_over_d:.4f}")
+    # BAS label 40: IF (TA / D >= 6!) THEN TA = 5.99999 * D
+    # ("MUST KEEP BELOW UPPER EDGE") — T/D of exactly 6 computes as 5.99999.
+    if t_over_d >= 6.0:
+        t_over_d = 5.99999
     if obliquity_deg < 0 or obliquity_deg > 80.0:
         raise ValueError(f"M79APCLC: 0 ≤ Ob ≤ 80°; got {obliquity_deg:.2f}")
     # BAS line 47: at exactly 80°, the interp formula crashes; clamp just under.
@@ -624,8 +661,19 @@ class M79APCLCKernel(PenetrationKernel):
                 Applicability.REFUSE,
                 f"armor {inputs.armor.id!r} has no pqf_m79apclc block",
             )
+        # BAS input gate (label 110): IF (PE < 10) THEN 110 — the original
+        # re-prompts and never computes with PE below 10%.
+        pe_pct = inputs.armor.pct_elongation * 100.0
+        if pe_pct < 10.0:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"M79APCLC requires percent elongation ≥ 10%; "
+                f"armor {inputs.armor.id!r} has {pe_pct:.1f}%",
+            )
         t_over_d = inputs.plate_thickness_in / inputs.projectile_diameter_in
-        if not (0.001 <= t_over_d <= 6.0):
+        # BAS label 40 accepts T/D up to 6.00001 (then clamps to 5.99999
+        # before computing).
+        if not (0.001 <= t_over_d <= 6.00001):
             return ApplicabilityNote(
                 Applicability.REFUSE,
                 f"M79APCLC validity envelope is 0.001 ≤ T/D ≤ 6.0; got {t_over_d:.4f}",
@@ -634,6 +682,14 @@ class M79APCLCKernel(PenetrationKernel):
             return ApplicabilityNote(
                 Applicability.REFUSE,
                 f"M79APCLC: 0 ≤ Ob ≤ 80°; got {inputs.obliquity_deg:.2f}",
+            )
+        # BAS input gate (label 90): IF (VS <= 0) OR (VS > 3500!) THEN 90 —
+        # the original refuses striking velocities outside (0, 3500] fps.
+        if not (0.0 < inputs.striking_velocity_fps <= 3500.0):
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"M79APCLC: striking velocity must be in (0, 3500] fps; "
+                f"got {inputs.striking_velocity_fps:.0f}",
             )
         return ApplicabilityNote(Applicability.OK, "")
 
@@ -729,6 +785,8 @@ class M79APCLCKernel(PenetrationKernel):
                 "DF": post.df_deg,
                 "VR": post.vr_fps,
                 "EnergyDensity_ft_lbs_in3": post.energy_density_ft_lbs_in3,
+                "EnergyNF_ft_lbs_in3": post.energy_nf_ft_lbs_in3,
+                "EnergyNFNormal_ft_lbs_in3": post.energy_nf_normal_ft_lbs_in3,
                 "EnergyNormal_ft_lbs_in3": post.energy_normal_ft_lbs_in3,
             },
             formula_used=(

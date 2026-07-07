@@ -1,0 +1,35 @@
+{
+  "name": "jp8_type88_caphdrmv_vh_10in_0deg",
+  "inputs": {
+    "name": "jp8_type88_caphdrmv_vh_10in_0deg",
+    "plate_thickness_in": 10.0,
+    "armor_index": 16,
+    "nation_index": 6,
+    "projectile_index": 8,
+    "diameter_in": 14.0,
+    "weight_lb": 1485.0,
+    "body_weight_lb": 1115.0,
+    "striking_velocity_fps": 2200,
+    "obliquity_deg": 0,
+    "nose_lines": [
+      "N",
+      "Y",
+      "0"
+    ],
+    "caphd_removed": true
+  },
+  "expected_n1_nbl_with_damage_fps": 1002,
+  "expected_n4_nbl_undamaged_fps": 981,
+  "expected_h1_hbl_with_damage_fps": 981,
+  "expected_h4_hbl_undamaged_fps": 961,
+  "expected_damage": {
+    "pentyp": 6,
+    "ex_deg": 0.0,
+    "normplugwt_lb": 516.9,
+    "deltaplugwt_lb": 0.0,
+    "vnplug_fps": 1635,
+    "vr_fps": 1627,
+    "vdplug_fps": 1627
+  },
+  "raw_output_tail": "ked by '(*)' are rough estimates based on little data.\nAs new information is discovered, the tables change, sometimes radically.\n\nSELECTION? \nSELECTION? 6\n\n\n\nSELECT SPECIFIC PROJECTILE TYPE:\n 1. Ave Palliser/Gruson Chilled Cast Iron Shot & All Common Shells(1860-1900)(*)\n 2. Average     Steel AP Shot/Shell (0-6% black-powdr/Shimose filler)(1890-1911)\n 3. Ave. Soft-capped Steel APC Shot/Shell(0-6% blak-pwdr/Shimose fillr)(1900-45)\n 4. Average uncapped British CP (6.1-10% black-powder/Shimose filler)(1895-1923)\n 5. 14/16.1-in(36/41cm)British CPC(6.1-10% black-powder/Shimose filler)(1912-28)\n 6. 14-in (36cm) British pre-Jutland APC        (3.16% Shimose filler) (1912-21)\n 7. 36/41cm hard-capped APC (= British Mark 5 APC)(2.5% Shimose filler)(1921-28)\n 8. 20 (1928-45), 36, & 41cm Mk 6/Type 88 APC(= Brit. Mk 5 w/Cap Head) (1928-31)\n 9. 30.5 & 51cm (Proposed) & 36, 41, & 46cm Type 91/1 APC with Cap Head(1931-45)\n10. 15.5 & 20.3cm uncapped Type 91 AP (flat-nosed SAP) with Cap Head   (1931-45)\n\nNOTE:  * = ESTIMATED FROM LIMITED DATA\n      Type 88 APC had 2.5% Shimose filler but Type 91/1 APC had 2.5% cavity with\n only 1.4-1.6% TNA filler & Type 91 AP had 4% cavity with only 2.5% TNA filler.\n 'Cap head' is break-away nose tip lost with windscreen after any impact; it\n functions against face-hardened armor as tip of projectile cap or, for uncapped\n Type 91, as a very limited AP cap only during plate hole formation.  Loss prior\n to plate impact reduces penetration slightly with capped projectiles, but prior\n loss results in a major loss of holing ability in uncapped Type 91 projectiles.\n\nSELECTION? 8\n\nProjectile diameter (D), inches: 14.0\nProjectile total weight (WT), pounds: 1485.0\nProjectile body weight (WB), pounds (Maximum=WT & Minimum=WT/2): 1115.0\n\nYOU NEED SEPARATE NOSE COVERING WEIGHTS IF ONLY WINDSCREEN IS NOW MISSING\n\nHas the AP Cap (and all other nose coverings) been removed? (Y/N) N\nIF WINDSCREEN IS REMOVED, JAPANESE TYPE 88/91/1 AP/APC CAP HEAD IS ALSO REMOVED.\nTHIS TURNS UNCAPPED AP PROJECTILE INTO A VERY BLUNT UNCAPPED SAP PROJECTILE WITH\n  POOR FH ARMOR PENETRATION.  CAPPED DESIGNS LOSE SOME PENETRATION ABILITY, TOO.\n\nHave the Windscreen and Cap Head been removed? (Y/N) Y\nMOST OF AP CAP REMAINS ATTACHED.  SOME LOSS OF PROJECTILE QUALITY.\nCURRENT COMBINED WINDSCREEN & CAP HEAD WEIGHT = 0 pound\nCombined Windscreen and Cap Head Weights (WCH), pounds: \nUsing 0 \n\nTHIS ARMOR IS AN OLDER, BRITTLE ('THKTHN' = 0) TYPE FACE-HARDENED PLATE.\nIT IS 'THIN' BELOW .45 CALIBER = 6.3 INCHES FOR D = 14 INCHES\n  AND IT IS 'THICK' ABOVE .55 CALIBER = 7.7 INCHES.\nBETWEEN THESE 2 EXTREME VALUES, PROGRAM STEPS DOWN PLATE RESISTANCE TWICE.\n\nStriking velocity (VS), feet/second (Whole number only; 1-4000): 0\nStriking velocity (VS), feet/second (Whole number only; 1-4000): 2200\n\n  OBLIQUITY IS MEASURED SO THAT ZERO DEGREES IS AT RIGHT-ANGLES TO PLATE FACE.\n  MAXIMUM OBLIQUITY FOR PLATE DAMAGE IS 75 DEG. (THICK) & 80 DEG. (OTHERWISE).\n  MAXIMUM OBLIQUITY FOR COMPLETE PENETRATION WITHOUT SHATTER IS 70 DEG.\n\n  NOSE-ONLY SHATTER AND OTHER RESTRICTED DAMAGE EFFECTS ARE DUE TO THE SHELL'S\n  EXPLOSIVE-FILLED CAVITY BEING SHORT ENOUGH TO NOT EXTEND VERY FAR INTO THE\n  TAPERED NOSE REGION ABOVE THE BOURRELET, USUALLY BELOW 4-4.5% FILLER WEIGHT\n  WITH STRONG PROJECTILES (MOSTLY POST-WWI HOODED/CAPPED COMMON DESIGNS).\n\nCURRENT IMPACT OBLIQUITY = 0 degree\nImpact Obliquity (OB), degrees: 0\n\n                              USUAL RESULTS\nCOMPLETE PENETRATION ACHIEVED: If Exit Angle > 0, Delta Plug pieces ejected\n (If projectile is broken up, at least 80% of body weight exits plate back)\nSTANDARD SHATTER LOGIC USED\nNeither projectile nose nor lower body damaged by impact.\n It is still 'effective' and intact other than losing nose coverings.\nIf any, only projectile nose coverings stripped off. Nose still in one piece.\nPlate Type = 16 \nPlate Thickness, inches: Actual = 10 & Effective ('Q'+backing) = 8.39 \nBacking Thickness, inches: NONE USED.\nProjectile Diameter (Caliber)   = 14 inches -- Nation = 6 & Type = 8 \nProjectile Striking Velocity    = 2200 ft/sec\nAngles, degrees:  Obliquity     = 0 & Exit = 0 \nAll projectile nose coverings intact and in place on impact.\nProjectile Weights, pounds: Original= 1485 *Impact= 1485 *Body= 1115 \nProjectile is almost always moving nose-first with little or no wobble.\nPlug Weights, pounds: Normal = 516.9 & Delta = 0 \nNormal Plug Velocity = 1635 ft/sec\nProj Remaining Velocity: Entire Projectile = 1627 ft/sec\nDISPLAY CALCULATED HOLING, NAVY, AND EFFECTIVE BALLISTIC LIMITS? (Y/N) Y\n            CALCULATED HOLING, NAVY, AND EFFECTIVE BALLISTIC LIMITS\n BL USED FOR PENETRATION MARKED BY '-!-'/BL USED FOR POST-IMPACT LOGIC BY '-#-'\nN1> Navy BL w/o shatter, but all other damage & given AP cap = 1002 ft/sec -!-\nN2> Navy BL w/  shatter  and all other damage & given AP cap = 1423 ft/sec \n(Worst (maximum) NBL at low OB; replaces N1 when OB <= 45 deg and N2 < N1)\nN3> Navy BL w/  shatter, but no  other damage & given AP cap = 1394 ft/sec \n(Replaces N2 (& N1/N4 if N2 does) @ NBL or VS if no    shatter-changing damage)\nN4> Navy BL if unshattered/undeformed body and given AP cap  = 981 ft/sec -#-\n(Best (minimum) NBL; replaces N1 @ NBL or VS if no penetration-changing damage)\nH1> Holing BL without shatter using given AP cap             = 981 ft/sec -!-\n(Unshattered HBL if < H2 and non-shatter damage reduces penetration @ HBL)\n(Includes Japanese uncapped Type 91 AP projectile w/cap head in place)\nH2> Holing BL with shatter (AP cap, if any, did not work)    = 1394 ft/sec \n(Replaces H1 if H2 <= H1 (smaller hole) or other damage adds to shatter @ HBL)\nH3> Holing BL with shatter, but no other kind of damage      = 1366 ft/sec \n(Best high-OB HBL; replaces H2 @ HBL or VS if no     shatter-changing damage)\nH4> Holing BL if unshattered/undeformed body & given AP cap  = 961 ft/sec -#-\n(Best low -OB HBL; replaces H1 @ HBL or VS if no penetration-changing damage)\n'Effective' Ballistic Limit = 1010 ft/sec\nANOTHER RUN? (Y/N) N\n"
+}

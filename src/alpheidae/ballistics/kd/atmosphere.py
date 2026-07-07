@@ -59,7 +59,14 @@ def density_factor(altitude_m: float, model: AtmosphereModel) -> float:
         return 0.1 ** (0.141 * y / 3048.0)
 
     if model is AtmosphereModel.ICAO:
-        # BAS:1810 — 4th-order polynomial truncated to + 1
+        # BAS:1810 — 4th-order polynomial truncated to + 1.
+        # VALIDITY ENVELOPE (faithful BAS behavior, not fixed up): this
+        # polynomial dips slightly NEGATIVE around y ≈ 24-28 km and blows up
+        # above ~40 km. Historic naval trajectories (max ordinate ≲ 13 km)
+        # never approach that band, but the FiringConditions model admits
+        # MV/QE combinations that could — negative density silently turns
+        # drag into thrust in the integrator. Do not use this model for
+        # trajectories whose max ordinate exceeds ~20 km.
         return (
             _ICAO_Z4 * y**4
             + _ICAO_Z3 * y**3

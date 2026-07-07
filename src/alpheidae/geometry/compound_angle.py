@@ -35,16 +35,18 @@ from enum import Enum
 #
 # Vertical plane (side view, observer to the side of target ship):
 #   - Angle of fall (AoF) is measured *from horizontal*, descending. Always ≥ 0.
-#   - Belt inclination (belt_inclination_deg): signed; +ve means the belt's TOP is
-#     tilted *inboard* (toward the target's centerline), the typical WWII convention
-#     (Iowa = +19°, Yamato = +20°). For a belt with top tilted *outboard*, use
-#     a negative value.
-#   - For an INBOARD-tilted vertical belt impacted by a DESCENDING shell on the side
-#     facing the firer, the effective vertical from-normal is approximately
-#     |AoF − belt_inclination|. Why: with belt_incl=0 (vertical plate), θ_v = AoF;
-#     each degree of inboard tilt rotates the plate normal upward by 1°, reducing
-#     θ_v by 1° (the velocity and the normal become more aligned in the vertical
-#     plane).
+#   - Belt inclination (belt_inclination_deg): signed; +ve means the plate's TOP
+#     edge is tilted *toward the firer* — for a belt, top edge outboard. This is
+#     the actual WWII inclined-belt geometry (Iowa = +19°, Yamato = +20°: the
+#     belt slopes down-and-inboard, so its top edge leans toward incoming fire
+#     and its face looks slightly DOWN toward the sea). A positive value ADDS to
+#     the angle-of-fall component (reference doc §2.2: inclination "adds to the
+#     angle-of-fall component for descending shells"). Iowa at 30,000 yd:
+#     AoF 28.25° + 19° = 47.25° vertical obliquity.
+#     For a plate whose top edge tilts AWAY from the firer (e.g. a sloped-back
+#     turret face entered through the scalar path), use a NEGATIVE value — the
+#     shell's downward path partially aligns with the plate normal and θ_v
+#     shrinks toward |AoF − |incl||.
 #   - For a DECK plate: θ_v = (90° − AoF) − deck_inclination. Why: a horizontal
 #     deck has plate normal +ẑ; a vertical-descending shell hits it normal
 #     (θ_v=0); a glancing horizontal shell hits it grazing (θ_v=90°). Deck
@@ -53,10 +55,12 @@ from enum import Enum
 #   - Target-ship pitch and heel (`target_pitch_deg`, `target_heel_deg`):
 #     additional tilts applied to the plate normal *in the vertical plane*
 #     relative to the impact location. Conventions:
-#       target_pitch_deg > 0 = bow up (subtracted from θ_v for an amidships beam
-#         hit because the plate normal tilts upward toward the firer in that case);
-#       target_heel_deg > 0 = top of struck side leans toward firer (subtracted
-#         from θ_v because the plate normal rotates upward into the shell's path).
+#       target_pitch_deg > 0 = bow up (subtracted from θ_v per Okun's additive
+#         recipe; note the true first-order effect at perfect broadside is zero —
+#         the vector path models this exactly);
+#       target_heel_deg > 0 = top of struck side leans toward firer. Same
+#         geometry as belt inclination: the plate normal rotates DOWN, away
+#         from the descending shell's reversed path, so it ADDS to θ_v.
 #     These are model approximations valid for small angles (<~15°) and amidships
 #     impacts. For bow/stern impacts or large pitch, prefer the vector path.
 #   - Firing-ship pitch/heel: at impact the projectile is in ballistic free flight,
@@ -71,12 +75,17 @@ from enum import Enum
 #     bow-on or stern-on (90° horizontal obliquity). Conversion to from-normal:
 #         θ_h_target = (90° − target_angle_deg)
 #     (Okun is explicit on this conversion: see reference doc §2.1.)
+#     Applies to vertical plates (BELT, and BULKHEAD in the longitudinal,
+#     belt-parallel sense) only. A horizontal DECK's normal is vertical, so
+#     azimuth aspect rotates *about* the normal and contributes zero obliquity —
+#     DECK targets take no horizontal component at all.
 #   - Yaw (`yaw_deg`): projectile axis ≠ velocity vector. Per Okun's half-magnitude
 #     rule (reference §2.1), small yaws (≤10°) are merged into θ_h at *half*
-#     magnitude:  θ_h += 0.5 · yaw.
+#     magnitude:  θ_h += 0.5 · yaw. (Vertical plates only; for decks the yaw
+#     plane is parallel to the plate and the first-order effect is zero.)
 #   - Hull flare (`hull_flare_deg`): for impacts forward of the parallel midbody
 #     where the hull tapers, the local plate normal in the horizontal plane is
-#     rotated outward; this *adds* to θ_h.
+#     rotated outward; this *adds* to θ_h (vertical plates only).
 
 EPS = 1e-9
 
@@ -95,17 +104,28 @@ class DetailedAngleInputs:
     """All inputs to the detailed compound-angle reducer.
 
     Fields default to zero so the user can build up a scenario incrementally.
+
+    `target_class` is coerced back to the TargetClass enum in __post_init__:
+    Qt's QVariant round-trip (combo.currentData()) downgrades a (str, Enum)
+    to a plain str, and the reducer branches with `is` comparisons — a plain
+    "deck" string would silently fall into the BELT branch otherwise.
     """
 
     angle_of_fall_deg: float = 0.0  # ≥0, from horizontal, descending
-    belt_inclination_deg: float = 0.0  # signed; +ve = top inboard
+    belt_inclination_deg: float = 0.0  # signed; +ve = top edge toward firer (adds to AoF; Iowa +19, Yamato +20)
     deck_inclination_deg: float = 0.0  # signed; +ve = sloped down toward outboard
     target_pitch_deg: float = 0.0  # +ve = bow up
-    target_heel_deg: float = 0.0  # +ve = top of struck side toward firer
+    target_heel_deg: float = 0.0  # +ve = top of struck side toward firer (adds to θ_v)
     target_angle_deg: float = 90.0  # US convention; 90° = perfect broadside
     yaw_deg: float = 0.0  # signed; merged at half magnitude
     hull_flare_deg: float = 0.0  # +ve adds to θ_h
     target_class: TargetClass = TargetClass.BELT
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.target_class, TargetClass):
+            object.__setattr__(
+                self, "target_class", TargetClass(self.target_class),
+            )
 
 
 @dataclass(frozen=True)
@@ -160,38 +180,52 @@ def reduce_to_net_obliquity(inp: DetailedAngleInputs) -> ObliquityBreakdown:
              90.0 - inp.angle_of_fall_deg),
             ("- deck_inclination", -inp.deck_inclination_deg),
             ("- target_pitch (deck tilts longitudinally)", -inp.target_pitch_deg),
-            # Heel rotates the deck normal laterally; no first-order effect on
-            # θ_v for a strictly longitudinal shell, but for off-axis impacts
-            # we record it as an additive contribution the user can override.
+            # Heel toward the firer tilts the deck normal toward the incoming
+            # shell path, reducing θ_v.
             ("- target_heel (deck normal lateral tilt)", -inp.target_heel_deg),
         ]
-    else:  # BELT or BULKHEAD: vertical plate
+    else:  # BELT or BULKHEAD (longitudinal, belt-parallel): vertical plate
         v_components = [
             ("angle_of_fall", inp.angle_of_fall_deg),
-            ("- belt_inclination_inboard", -inp.belt_inclination_deg),
-            ("- target_pitch (bow-up tilts plate normal upward)",
+            # Top edge toward firer (Iowa/Yamato belts) tilts the plate face
+            # DOWN, away from the descending shell — adds to θ_v.
+            ("+ belt_inclination (top edge toward firer)",
+             inp.belt_inclination_deg),
+            ("- target_pitch (bow-up, Okun additive recipe)",
              -inp.target_pitch_deg),
-            ("- target_heel (struck side toward firer tilts normal up)",
-             -inp.target_heel_deg),
+            # Same geometry as belt inclination: struck-side top toward firer
+            # rotates the normal down — adds to θ_v.
+            ("+ target_heel (struck side top toward firer)",
+             inp.target_heel_deg),
         ]
     theta_v = sum(c for _, c in v_components)
 
     # ---- Horizontal component ----------------------------------------------
-    h_components: list[tuple[str, float]] = [
-        ("(90° - target_angle): US convention, 90°=broadside means 0° h-Ob",
-         90.0 - inp.target_angle_deg),
-        ("hull_flare", inp.hull_flare_deg),
-    ]
-    if inp.yaw_deg != 0.0:
-        half_yaw = 0.5 * inp.yaw_deg
-        h_components.append(
-            (f"+ 0.5·yaw (Okun half-magnitude rule: yaw={inp.yaw_deg:+.2f}°)",
-             half_yaw)
-        )
+    if inp.target_class is TargetClass.DECK:
+        # A horizontal deck's normal is vertical: azimuth aspect (target
+        # angle), hull flare, and yaw all rotate in a plane parallel to the
+        # deck and contribute zero first-order obliquity.
+        h_components: list[tuple[str, float]] = []
         audit.append(
-            f"Yaw {inp.yaw_deg:+.2f}° merged into θ_h as {half_yaw:+.2f}° "
-            "per Okun half-magnitude rule"
+            "DECK target: horizontal-plane terms (target angle, hull flare, "
+            "yaw) do not apply — a flat deck's obliquity is azimuth-independent"
         )
+    else:
+        h_components = [
+            ("(90° - target_angle): US convention, 90°=broadside means 0° h-Ob",
+             90.0 - inp.target_angle_deg),
+            ("hull_flare", inp.hull_flare_deg),
+        ]
+        if inp.yaw_deg != 0.0:
+            half_yaw = 0.5 * inp.yaw_deg
+            h_components.append(
+                (f"+ 0.5·yaw (Okun half-magnitude rule: yaw={inp.yaw_deg:+.2f}°)",
+                 half_yaw)
+            )
+            audit.append(
+                f"Yaw {inp.yaw_deg:+.2f}° merged into θ_h as {half_yaw:+.2f}° "
+                "per Okun half-magnitude rule"
+            )
     theta_h = sum(c for _, c in h_components)
 
     # Both components stored as positive (from-normal magnitude); the cosine
@@ -283,30 +317,33 @@ def reduce_via_vector(
     ny_f = nx * sf + ny * cf
     nx, ny = nx_f, ny_f
 
-    # Belt inclination: top tilted inboard means the plate normal rotates upward
-    # in the vertical plane *containing the projected horizontal normal direction*.
-    # The axis we rotate about is the in-plane horizontal axis perpendicular to
-    # the projected normal. Choosing tangent = (ny, -nx, 0) (= n × +z) such that
-    # a positive belt_inclination_deg rotates the normal toward +z (upward),
-    # matching the documented convention for "top tilted inboard".
+    # Belt inclination: +ve = plate top edge toward the firer (Iowa/Yamato
+    # belts, module convention) — the plate normal rotates DOWNWARD in the
+    # vertical plane containing the projected horizontal normal. The rotation
+    # axis is the in-plane horizontal axis perpendicular to the projected
+    # normal: tangent = (-ny, nx, 0) (= +z × n), so a positive
+    # belt_inclination_deg rotates the normal toward -z. (A sloped-back
+    # turret face — top edge away from the firer — is a negative value and
+    # rotates the normal up.)
     belt_rad = math.radians(inp.belt_inclination_deg)
-    tangent = (ny, -nx, 0.0)
+    tangent = (-ny, nx, 0.0)
     n_rot = _rodrigues((nx, ny, nz), tangent, belt_rad)
     nx, ny, nz = n_rot
 
-    # Target pitch: rotate plate normal about target's athwartships axis.
-    # Approximate athwartships axis = horizontal perpendicular to ship centerline.
-    # Ship centerline azimuth is at 90° offset from plate normal in horizontal
-    # plane: heading = (-ny0, nx0, 0) (using pre-pitch normal projection). We
-    # rotate the plate normal about this axis by target_pitch_deg.
+    # Target pitch: rotate plate normal about the target's ATHWARTSHIPS axis
+    # (bow up/down). In this frame the athwartships axis is the horizontal
+    # projection of the plate normal direction, (cos az, sin az, 0); the bow
+    # is assumed at the +y side of the frame at broadside (firer's right), so
+    # +pitch = bow up under the right-hand rule.
     if inp.target_pitch_deg != 0.0:
-        # Use original-azimuth in-plane horizontal as the pitch axis
-        pitch_axis = (-math.sin(az_rad), math.cos(az_rad), 0.0)
+        pitch_axis = (math.cos(az_rad), math.sin(az_rad), 0.0)
         nx, ny, nz = _rodrigues((nx, ny, nz), pitch_axis, math.radians(inp.target_pitch_deg))
 
-    # Target heel: rotate plate normal about ship centerline (longitudinal axis).
+    # Target heel: rotate plate normal about the ship CENTERLINE (longitudinal
+    # axis), (-sin az, cos az, 0). Positive heel rotates the struck side's top
+    # toward the firer (normal tilts down), matching the scalar convention.
     if inp.target_heel_deg != 0.0:
-        heel_axis = (math.cos(az_rad), math.sin(az_rad), 0.0)
+        heel_axis = (-math.sin(az_rad), math.cos(az_rad), 0.0)
         nx, ny, nz = _rodrigues((nx, ny, nz), heel_axis, math.radians(inp.target_heel_deg))
 
     # Compute net obliquity directly: cos(θ_net) = -v̂ · n̂  (n̂ points outward
@@ -322,6 +359,11 @@ def reduce_via_vector(
     if 70.0 < theta_net < 80.0:
         audit.append(
             f"NOTE: net obliquity {theta_net:.1f}° is near the ricochet/shatter regime"
+        )
+    elif theta_net >= 80.0:
+        audit.append(
+            f"NOTE: net obliquity {theta_net:.1f}° is in the ricochet-dominant regime "
+            "(≥80°); pointed-projectile penetration is unlikely regardless of plate"
         )
 
     return ObliquityBreakdown(

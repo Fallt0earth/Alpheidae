@@ -51,6 +51,22 @@ class FHCase:
     body_weight_lb: float     # WB; constraint: WT/2 <= WB <= WT
     striking_velocity_fps: int
     obliquity_deg: int
+    # Answers to the nose-coverings prompt block (FH80MAIN.BAS:318-388).
+    # Default ("N", "N") covers every path that asks two questions:
+    #   capped non-JP:      "AP Cap removed?"          + "only Windscreen removed?"
+    #   uncapped non-JP:    "Hood+Windscreen removed?" + "only Windscreen removed?"
+    #   JP proj 8/9 (CAPHD=2): "AP Cap removed?"       + "Windscreen and Cap Head removed?"
+    # JP proj 10 (CAPHD=1) skips the AP-cap question (MAIN:318 `CAPHD <> 1`)
+    # and asks ONLY the cap-head question → ("N",).
+    # Cap-head removal on JP 8/9: ("N", "Y", "0") — the "0" answers the
+    # combined windscreen+cap-head weight prompt (WCHWT=0 keeps WT unchanged).
+    nose_lines: tuple[str, ...] = ("N", "N")
+    # Mirrors CAPHDRMV=1 runs; consumed by the parity tests to set
+    # FacehardInputs.caphd_removed.
+    caphd_removed: bool = False
+    # Answers "Y" to "Is plate strongly curved...?" (FH80MAIN.BAS:229);
+    # consumed by the parity tests to set FacehardInputs.curved_plate.
+    curved_plate: bool = False
 
 
 # Diverse FACEHARD cases. Each must:
@@ -173,6 +189,52 @@ CASES: list[FHCase] = [
     FHCase("cardonald_15in_brwwikc_8in_0deg",   8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100,  0),
     FHCase("cardonald_15in_brwwikc_8in_30deg",  8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100, 30),
     FHCase("cardonald_15in_brwwikc_8in_50deg",  8.0, 12, 2, 17, 15.0, 1920.0, 1450.0, 2100, 50),
+
+    # ---- v1.7 review batch — pins the July 2026 BAS-fidelity fixes ----
+    # 33. JP proj 10 (uncapped 20.3cm Type 91, CAPHD=1) with cap head IN
+    #     PLACE vs VH — fires the `CAPHD=1 AND HARD=2 → SHAT=1` branch
+    #     (FH80MAIN.BAS:519-521) that was dead code while the port had
+    #     caphd=2. Note nose_lines: CAPHD=1 skips the AP-cap question.
+    FHCase("jp10_type91_caphead_vh_6in_20deg", 6.0, 16, 6, 10, 8.0, 277.5,
+           210.0, 2000, 20, nose_lines=("N",)),
+    # 34. JP proj 2 (DEFAULT3 uncapped, PLIM=0.7) vs WWII Class A
+    #     (SOFTSHAT=1) at OB=0 — SHTRMULTSELECT takes the 1.4 branch, whose
+    #     worst-case clamps are scoped OUT by the BAS block-IF (SBM2:1188-95).
+    #     The pre-review port clamped 1.4 → 0.7/0.607 ≈ 1.153 here.
+    FHCase("jp_default3_wwiicla_8in_0deg", 8.0, 20, 6, 2, 12.0, 850.0,
+           700.0, 2400, 0),
+    # 35. JP proj 8 (Type 88 APC, CAPHD=2) with Windscreen + Cap Head
+    #     REMOVED vs VH — CAPHDLOSS = 0.045 applies to PLM/PDM
+    #     (FH80MAIN.BAS:442-448). Pre-review the port had caphd=0 for
+    #     proj 8, making removal a silent no-op. WCHWT entered as 0 so WT
+    #     is unchanged.
+    FHCase("jp8_type88_caphdrmv_vh_10in_0deg", 10.0, 16, 6, 8, 14.0, 1485.0,
+           1115.0, 2200, 0, nose_lines=("N", "Y", "0"), caphd_removed=True),
+    # 36. Full decap (WT = WB): the EXE takes GOTO CAPGONE at MAIN:304
+    #     BEFORE the nose-coverings prompt block → zero nose prompts.
+    #     JP proj 10 decapped additionally swaps to modified-DEFAULT3
+    #     parameters (FH80MAIN.BAS:392-397).
+    FHCase("jp10_type91_decap_vh_6in_20deg", 6.0, 16, 6, 10, 8.0, 277.5,
+           277.5, 2000, 20, nose_lines=()),
+    # 37. Non-JP full decap: US soft-capped APC with WT = WB → HARD=0 →
+    #     SHAT=1 vs SOFTSHAT=1 plate (also rides the SHTRMULT 1.4 branch).
+    FHCase("us_softcap_decap_wwiicla_12in_15deg", 12.0, 20, 1, 8, 14.0,
+           1500.0, 1500.0, 2200, 15, nose_lines=()),
+    # 38. Curved plate at OB > 45 — SETMINEV/DAMAGESETUP curved-plate rule
+    #     (the v1.8 Item 4 dispatch alternative). Strong steel proj →
+    #     CRVFLAG=1; EBL NOTEFLAG=4 path (gap between effective limit and
+    #     the curved-plate velocity region → "... ft/sec *AND* BETWEEN
+    #     HOLING BL & NAVY BL").
+    FHCase("iowa_ap8_wwiicla_curved_12in_60deg", 12.0, 20, 1, 20, 16.0,
+           2700.0, 2000.0, 2000, 60, curved_plate=True),
+    # 39. Curved plate + complete shatter (uncapped steel AP, HARD=0) —
+    #     MINEV1=-1 flag → EBL NOTEFLAG=2 path ("BETWEEN HOLING BL & NAVY
+    #     BL" with the complete-shatter NOTE4 variant). A BEND=1
+    #     non-Cardonald case would exercise NOTEFLAG=2 via MINEV3=-1, but
+    #     its NBL exceeds FH80's 4000 fps print ceiling (">4000 ft/sec"),
+    #     which the N-row parser cannot capture.
+    FHCase("us_pre1900_ap_wwiicla_curved_8in_50deg", 8.0, 20, 1, 5, 12.0,
+           850.0, 700.0, 2400, 50, curved_plate=True),
 ]
 
 
@@ -202,13 +264,15 @@ def build_input_script(case: FHCase) -> bytes:
         "N",                                     # definitions screen
         f"{case.plate_thickness_in}",
         f"{case.armor_index}",
-        "N", "N", "N",                           # modify, curved, backing
+        "N",                                     # modify armor parameters?
+        "Y" if case.curved_plate else "N",       # strongly curved?
+        "N",                                     # backing material?
         f"{case.nation_index}",
         f"{case.projectile_index}",
         f"{case.diameter_in}",
         f"{case.weight_lb}",
         f"{case.body_weight_lb}",
-        "N", "N",                                # cap removed, windscreen removed
+        *case.nose_lines,                        # nose-coverings prompt block
         f"{case.striking_velocity_fps}",
         f"{case.obliquity_deg}",
         "Y",                                     # display BL?
@@ -458,11 +522,18 @@ def run_case(case: FHCase) -> dict:
 def main() -> None:
     if not all(p.exists() for p in (DOSBOX_EXE, FH_EXE, BRUN45_EXE)):
         raise SystemExit("Missing DOSBox / FACEHD80 / BRUN45 binaries")
-    print(f"Capturing {len(CASES)} FACEHARD fixtures via DOSBox-Staging...")
+    # Optional argv name-prefix filters: capture only matching cases
+    # (e.g. `capture_facehard.py jp10_ jp8_` re-captures two fixtures).
+    filters = _sys.argv[1:]
+    cases = [
+        c for c in CASES
+        if not filters or any(c.name.startswith(f) for f in filters)
+    ]
+    print(f"Capturing {len(cases)} FACEHARD fixtures via DOSBox-Staging...")
 
     summary = []
-    for i, case in enumerate(CASES, 1):
-        print(f"  [{i:2d}/{len(CASES)}] {case.name:40s} ", end="", flush=True)
+    for i, case in enumerate(cases, 1):
+        print(f"  [{i:2d}/{len(cases)}] {case.name:40s} ", end="", flush=True)
         try:
             result = run_case(case)
         except Exception as e:
@@ -476,7 +547,7 @@ def main() -> None:
         )
         summary.append(result)
 
-    print(f"\nCaptured {len(summary)} / {len(CASES)} fixtures.")
+    print(f"\nCaptured {len(summary)} / {len(cases)} fixtures.")
     print(f"Fixtures saved to: {FIXTURES_DIR}")
 
 

@@ -30,7 +30,7 @@ from alpheidae.ballistics.kd.models import (
 # Realistic naval-AP envelope. Outside this brentq returns immediately
 # with a clear error rather than chasing a numerical ghost.
 _FORM_FACTOR_BRACKET = (0.5, 2.0)
-_QE_BRACKET_DEG = (0.05, 45.0)  # 0° causes division-by-zero in the polar split
+_QE_BRACKET_DEG = (0.05, 45.0)  # >0 lower edge: QE=0 yields a degenerate zero-range impact that brentq cannot bracket against
 
 
 class FormFactorOutOfRange(ValueError):

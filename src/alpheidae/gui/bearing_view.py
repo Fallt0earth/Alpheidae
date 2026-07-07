@@ -300,6 +300,14 @@ class BearingSweepView(QWidget):
                 ]
             else:  # BoundedResult — show bounds, no central
                 br_res = row.result
+                nbl_band = (
+                    f"{br_res.nbl_low_fps:.0f}–{br_res.nbl_high_fps:.0f}"
+                    if math.isfinite(br_res.nbl_low_fps) else "—"
+                )
+                hbl_band = (
+                    f"{br_res.hbl_low_fps:.0f}–{br_res.hbl_high_fps:.0f}"
+                    if math.isfinite(br_res.hbl_low_fps) else "—"
+                )
                 cells = [
                     f"{row.bearing_deg:.1f}",
                     f"{row.target_angle_deg:.1f}",
@@ -307,10 +315,10 @@ class BearingSweepView(QWidget):
                     self._fmt(br.theta_h_deg),
                     f"{br.theta_net_deg:.2f}",
                     f"{v_strike:.0f}",
-                    f"{br_res.nbl_low_fps:.0f}–{br_res.nbl_high_fps:.0f}",
-                    f"{br_res.hbl_low_fps:.0f}–{br_res.hbl_high_fps:.0f}",
+                    nbl_band,
+                    hbl_band,
                     "—", "—", "—", "—",
-                    "bounded (unsourced PQF)",
+                    br_res.reason or "bounded (unsourced PQF)",
                 ]
             for c_idx, txt in enumerate(cells):
                 item = QTableWidgetItem(txt)
@@ -551,13 +559,21 @@ class BearingSweepView(QWidget):
                     ])
                 else:  # BoundedResult
                     br_res = row.result
+                    nbl_band = (
+                        f"{br_res.nbl_low_fps:.1f}–{br_res.nbl_high_fps:.1f}"
+                        if math.isfinite(br_res.nbl_low_fps) else ""
+                    )
+                    hbl_band = (
+                        f"{br_res.hbl_low_fps:.1f}–{br_res.hbl_high_fps:.1f}"
+                        if math.isfinite(br_res.hbl_low_fps) else ""
+                    )
                     writer.writerow([
                         f"{row.bearing_deg:.3f}", f"{row.target_angle_deg:.3f}",
                         self._fmt(br.theta_v_deg), self._fmt(br.theta_h_deg),
                         f"{br.theta_net_deg:.3f}",
                         f"{v_strike:.1f}",
-                        f"{br_res.nbl_low_fps:.1f}–{br_res.nbl_high_fps:.1f}",
-                        f"{br_res.hbl_low_fps:.1f}–{br_res.hbl_high_fps:.1f}",
+                        nbl_band,
+                        hbl_band,
                         "", "", "", "",
-                        "bounded (unsourced PQF)",
+                        br_res.reason or "bounded (unsourced PQF)",
                     ])

@@ -1,15 +1,20 @@
 """Penetration-vs-range chart tab.
 
-Sweeps the chosen kernel across the gun's range table and plots:
+Sweeps the chosen kernel across the gun's range table (or the KD8 estimator
+when no table exists) and plots:
   - V_strike (red, dashed)
   - Naval Limit NBL (blue, solid)
   - Holing Limit HBL (green, solid)
 
-Plate-thickness slider lets the user explore "what plate thickness does NBL
-match V_strike at this range" by visual inspection.
+Geometry assumption (stated in the chart title): a vertical belt at 90°
+target angle, i.e. obliquity = angle of fall. The Calculation tab's
+compound-angle inputs (belt inclination, target angle, heel, target class)
+are NOT applied to this sweep.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
@@ -34,6 +39,11 @@ from alpheidae.ballistics.kd import (
 )
 from alpheidae.ballistics.range_table import sweep_range
 from alpheidae.calc.de_marre import DeMarreKernel
+from alpheidae.calc.result import Applicability
+from alpheidae.geometry.compound_angle import (
+    DetailedAngleInputs,
+    reduce_to_net_obliquity,
+)
 from alpheidae.calc.facehard.kernel import FacehardKernel
 from alpheidae.calc.kernels import ShotInputs
 from alpheidae.calc.krupp_allpurpose import KruppAllPurposeKernel
@@ -60,7 +70,16 @@ class ChartView(QWidget):
     def plot(self, gun_id: str, shell_id: str, armor_id: str,
              plate_thickness_in: float, kernel_name: str,
              mv_fps: float | None = None,
-             use_kd_estimator: bool = False) -> None:
+             use_kd_estimator: bool = False,
+             angle_inputs: DetailedAngleInputs | None = None) -> None:
+        """Render the pen-vs-range chart.
+
+        `angle_inputs` carries the Calculation tab's compound-angle setup
+        (target angle, belt inclination, heel, target class...); each sweep
+        point substitutes its own angle of fall and reduces to net obliquity.
+        None (expert mode) falls back to obliquity = AoF — a vertical belt
+        at 90° target angle — and the title says so.
+        """
         gun = self.registry.guns[gun_id]
         shell = next(s for s in gun.shells if s.id == shell_id)
         armor = self.registry.armors[armor_id]
@@ -99,18 +118,31 @@ class ChartView(QWidget):
             rmax = min(50000.0, vac_max_m * 1.0936132983377078 * 0.9)
         ranges = np.linspace(rmin, rmax, 50)
 
+        def _reduce_obliquity(aof_deg: float):
+            """Per-point net obliquity: compound-angle reduction when the
+            Calculation tab's detailed inputs were passed, else the
+            vertical-belt fallback (obliquity = AoF)."""
+            if angle_inputs is None:
+                return aof_deg, None
+            breakdown = reduce_to_net_obliquity(
+                replace(angle_inputs, angle_of_fall_deg=aof_deg)
+            )
+            return breakdown.theta_net_deg, breakdown
+
         # Resolve V_strike + AoF per range: range-table interp OR KD sweep
         if rt is not None:
             def _build_inputs(lkp):
+                ob_deg, breakdown = _reduce_obliquity(lkp.aof_deg)
                 return ShotInputs(
                     projectile_diameter_in=gun.caliber_in,
                     projectile_weight_lb=shell.weight_lb,
                     projectile_body_weight_lb=shell.body_weight_lb,
                     striking_velocity_fps=lkp.vstrike_fps,
-                    obliquity_deg=lkp.aof_deg,
+                    obliquity_deg=ob_deg,
                     plate_thickness_in=plate_thickness_in,
                     armor=armor,
                     shell=shell,
+                    obliquity_breakdown=breakdown,
                 )
             points = sweep_range(rt, ranges, _build_inputs, kernel.compute)
             v_strike_axis = [p.vstrike_fps for p in points]
@@ -149,21 +181,34 @@ class ChartView(QWidget):
                     nbl_axis.append(None)
                     hbl_axis.append(None)
                     continue
+                ob_deg, breakdown = _reduce_obliquity(ao)
                 inp = ShotInputs(
                     projectile_diameter_in=gun.caliber_in,
                     projectile_weight_lb=shell.weight_lb,
                     projectile_body_weight_lb=shell.body_weight_lb,
                     striking_velocity_fps=vs,
-                    obliquity_deg=ao,
+                    obliquity_deg=ob_deg,
                     plate_thickness_in=plate_thickness_in,
                     armor=armor,
                     shell=shell,
+                    obliquity_breakdown=breakdown,
                 )
                 try:
                     kr = kernel.compute(inp)
                     if hasattr(kr, "naval_limit_fps"):
-                        nbl_axis.append(float(kr.naval_limit_fps))
-                        hbl_axis.append(float(kr.holing_limit_fps))
+                        k_nbl = float(kr.naval_limit_fps)
+                        level = getattr(
+                            getattr(kr, "applicability", None), "level", None,
+                        )
+                        # NaN frames and computed-anyway REFUSE results are
+                        # refusals, not plottable points (same rule as
+                        # sweep_range on the range-table path).
+                        if np.isnan(k_nbl) or level is Applicability.REFUSE:
+                            nbl_axis.append(None)
+                            hbl_axis.append(None)
+                        else:
+                            nbl_axis.append(k_nbl)
+                            hbl_axis.append(float(kr.holing_limit_fps))
                     else:
                         nbl_axis.append(None)
                         hbl_axis.append(None)
@@ -193,9 +238,17 @@ class ChartView(QWidget):
                         and diff[i] * diff[i + 1] < 0):
                     frac = diff[i] / (diff[i] - diff[i + 1])
                     cross_kyd = ranges_kyd[i] + frac * (ranges_kyd[i + 1] - ranges_kyd[i])
+                    # Word by crossing direction: diff > 0 before the crossing
+                    # means the plate is penetrated INSIDE this range and
+                    # defeats the shell beyond it (the typical belt case);
+                    # the opposite sign means penetration starts beyond it.
+                    if diff[i] > 0:
+                        direction = "plate penetrated inside this range"
+                    else:
+                        direction = "plate penetrated beyond this range"
                     cross_text = (
                         f"  •  V_strike = NBL at ~{cross_kyd * 1000:.0f} yd "
-                        f"(plate just barely penetrated beyond this range)"
+                        f"({direction})"
                     )
                     ax.axvline(cross_kyd, color="gray", linestyle=":", alpha=0.6)
                     break
@@ -208,9 +261,22 @@ class ChartView(QWidget):
         ax.grid(True, alpha=0.3)
         ax.legend(loc="best")
 
+        if angle_inputs is not None:
+            geometry_text = (
+                f"  •  Compound angle applied per point: "
+                f"{angle_inputs.target_class.value}, "
+                f"target angle {angle_inputs.target_angle_deg:.0f}°, "
+                f"belt incl {angle_inputs.belt_inclination_deg:+.0f}°"
+            )
+        else:
+            geometry_text = (
+                "  •  Expert mode: assumes vertical belt at 90° target angle "
+                "(obliquity = AoF)"
+            )
         self.title_label.setText(
             f"Penetration vs range: {gun.name} ({shell.id}, {plate_thickness_in:.1f}\" {armor.id})"
             f"  •  Kernel: {kernel_name}  •  V_strike + AoF: {source_label}{cross_text}"
+            + geometry_text
         )
         self.canvas.draw_idle()
 

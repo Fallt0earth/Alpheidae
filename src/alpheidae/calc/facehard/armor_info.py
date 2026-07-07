@@ -174,6 +174,12 @@ def harvey_q_modifier(plate_thickness_in: float) -> float:
 
     QVELHMULT = QVELHTHIN if TA < 8 else QVELHTHICK
     Final Q in BAS:  Q = base · 0.982 · QVELHMULT^(1/1.21)
+
+    NOTE: the BAS also sets `QDAM = 0.864 · Q` for Harvey armors
+    (FH80SBM1.BAS:587/593) — the raw ARMOR_TABLE rows carry qdam = q for
+    Harvey, so any consumer of `get_armor_params(HARVEY_*)` must apply
+    BOTH this Q modifier and the 0.864 QDAM rule (the BL pipeline does
+    this when building its runtime armor params).
     """
     tharveymax = min(plate_thickness_in, 20.0)
     qvelhthick = -0.027917 * tharveymax + 1.2525

@@ -42,14 +42,20 @@ class FH80Nation(IntEnum):
 class FH80Projectile:
     """All FH80 per-projectile parameters set by SUB ALLPROJDATA.
 
-    `caphd` is the AP-cap retention flag (FH80SBM1.BAS CAPHD). Values:
-      - 0 — projectile has no detachable AP cap (or cap-loss not modeled).
-      - 1 — soft-capped (cap may strip on grazing impact).
-      - 2 — Japanese Type 91 family: cap deliberately designed to come
-            off on water entry to enable the diving-shell tactic. When
-            caphd=2 and the GUI's `caphd_removed` checkbox is set,
-            CAPHDLOSS = 0.045·cos²(2·(OB-45°)) (capped at 0.045 below
-            45°) is subtracted from PLM and PDM (FH80MAIN.BAS:442-448).
+    `caphd` is the Japanese cap-head flag (FH80SBM2.BAS:344-352 GETPROJDWTWB:
+    set for NATION=6, PROJ >= 8 only). Values:
+      - 0 — no cap-head logic (all non-Japanese projectiles and JP 1-7).
+      - 1 — uncapped 15.5/20.3cm Type 91 AP (JP #10). With the cap head
+            still in place and HARD=2, the projectile always shatters
+            (FH80MAIN.BAS:519-521: "cap head protection ... very
+            limited"). On full decap (WT=WB) the BAS swaps to modified
+            DEFAULT3 parameters (FH80MAIN.BAS:392-397) — that interactive
+            decap path is not modeled by this port (known gap; the port's
+            `hard = proj.apcap` happy path never reaches it).
+      - 2 — capped Type 88/91/1 APC (JP #8, #9). When the GUI's
+            `caphd_removed` checkbox is set, CAPHDLOSS =
+            0.045·cos²(2·(OB-45°)) (0.045 flat below 45°) is subtracted
+            from PLM and PDM (FH80MAIN.BAS:442-448).
     """
 
     plim: float
@@ -192,15 +198,22 @@ def _br_bcmn1(*, apcap: int, plim: float, pdam: float,
 
 
 def _br_bcmn2(*, plim: float, pdam: float, critagl: float,
-              ald: float, bld: float, cld: float) -> FH80Projectile:
-    """BCMN2 family — BPR8/9/10/13 (FH80SBM1.BAS:215-217)."""
+              ald: float, bld: float, cld: float,
+              aed: float = 0.03322, bed: float = 1.172,
+              ced: float = 0.02222) -> FH80Projectile:
+    """BCMN2 family — BPR8/9/10/13 (FH80SBM1.BAS:215-217).
+
+    AED/BED/CED are per-projectile (set at BPR8/9/13, not in BCMN2);
+    the defaults here are the values shared by 8, 9, and 13. BPR10 sets
+    the -1 sentinels (FH80SBM1.BAS:212-213: POIMOD formula not used).
+    """
     return FH80Projectile(
         plim=plim, pdam=pdam,
         shatres=0, apcap=2, ltcase=0,
         critagl=critagl, nsdamagl=20.0,
         braak=0, cardonald=0, bend=0,
         ald=ald, bld=bld, cld=cld,
-        aed=0.03322, bed=1.172, ced=0.02222,
+        aed=aed, bed=bed, ced=ced,
     )
 
 
@@ -283,7 +296,8 @@ BR_PROJECTILES: dict[int, FH80Projectile] = {
     9: _br_bcmn2(plim=1.02, pdam=1.02, critagl=0.0,
                  ald=0.000454554, bld=2.08917437, cld=0.00514125),
     10: _br_bcmn2(plim=1.02, pdam=1.02, critagl=15.0,
-                  ald=0.0, bld=0.0, cld=0.0),
+                  ald=0.0, bld=0.0, cld=0.0,
+                  aed=-1.0, bed=-1.0, ced=-1.0),  # BPR10 (FH80SBM1.BAS:212-213)
     11: _br_bcmn3(plim=0.9, pdam=0.9, shatres=1, apcap=-1, ltcase=1,
                   critagl=-33.0, cardonald=0,
                   ald=0.000184977, bld=2.46, cld=0.02549452),
@@ -458,8 +472,12 @@ def _jp_jcmn1(*, apcap: int, braak: int, ltcase: int, plim: float,
     )
 
 
-def _jp_jcmn2(*, plim: float, pdam: float) -> FH80Projectile:
-    """JCMN2 — JPR7 & JPR8 common (FH80SBM1.BAS:387-389)."""
+def _jp_jcmn2(*, plim: float, pdam: float, caphd: int = 0) -> FH80Projectile:
+    """JCMN2 — JPR7 & JPR8 common (FH80SBM1.BAS:387-389).
+
+    `caphd` is set by GETPROJDWTWB (FH80SBM2.BAS:344-352), not ALLPROJDATA:
+    CAPHD=2 for NATION=6 PROJ>=8, so JPR8 carries 2 and JPR7 stays 0.
+    """
     return FH80Projectile(
         plim=plim, pdam=pdam,
         shatres=0, apcap=2, ltcase=0,
@@ -467,6 +485,7 @@ def _jp_jcmn2(*, plim: float, pdam: float) -> FH80Projectile:
         braak=1, cardonald=0, bend=0,
         ald=0.0081984, bld=1.119507, cld=0.005032,
         aed=0.03322, bed=1.172, ced=0.02222,
+        caphd=caphd,
     )
 
 
@@ -478,7 +497,7 @@ JP_PROJECTILES: dict[int, FH80Projectile] = {
     5: _jp_jcmn1(apcap=1, braak=2, ltcase=2, plim=0.728, pdam=0.5),
     6: _jp_jcmn1(apcap=1, braak=1, ltcase=0, plim=0.985, pdam=0.985),
     7: _jp_jcmn2(plim=1.02, pdam=1.01),  # 14" British Mk 5 (Japanese copy)
-    8: _jp_jcmn2(plim=1.02, pdam=1.01),  # 20cm/36cm/41cm Mk 6/Type 88 APC
+    8: _jp_jcmn2(plim=1.02, pdam=1.01, caphd=2),  # 20cm/36cm/41cm Mk 6/Type 88 APC (CAPHD=2, FH80SBM2.BAS:351)
     9: FH80Projectile(  # JPR9 — Capped Type 91 AP (APC) - Yamato/Nagato class
         plim=0.945, pdam=0.85,
         shatres=0, apcap=2, ltcase=0,
@@ -495,7 +514,10 @@ JP_PROJECTILES: dict[int, FH80Projectile] = {
         braak=1, cardonald=0, bend=0,
         ald=0.00336, bld=1.418, cld=0.0091701,
         aed=-1.0, bed=-1.0, ced=-1.0,
-        caphd=2,  # Type 91 diving-shell cap (uncapped variant tracks the flag)
+        # CAPHD=1 (FH80SBM2.BAS:347-348): uncapped Type 91 with cap head in
+        # place always shatters vs FH plate when HARD=2 (FH80MAIN.BAS:519-521);
+        # CAPHDLOSS never applies (that is a CAPHD=2 effect).
+        caphd=1,
     ),
 }
 

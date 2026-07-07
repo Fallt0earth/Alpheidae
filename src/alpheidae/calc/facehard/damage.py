@@ -26,11 +26,13 @@ updated through v1.6):
     NotImplementedError above 70° so HF=0 is the only callable case.
   - CURVED-PLATE rule (CURV input → CRVFLAG → CRVRL): plumbed via
     inputs.curved_plate (v1.6). CRVFLAG computed at BL stage matches
-    BAS:978-979 and propagates here via intermediates. SETMINEV dispatch
-    alternative for curved plates above 45° (BAS:2018-2028) is not yet
-    ported — the dispatch tree stays on cosine-law NBL/HBL regardless. The
-    chief historian value (body-damage suppression for strong-steel projs
-    at OB > 45°) is captured through the damage chain.
+    BAS:978-979 and propagates here via intermediates. The SETMINEV
+    dispatch alternative for curved plates above 45° (BAS:2018-2028 +
+    DAMAGESETUP NOTEFLAG 2/3/4) — CLOSED: ported in
+    effective_velocity.py and appended here as the MINEV intermediates,
+    ebl_line, and ebl_notes; verbatim EBL parity vs FACEHD80.EXE covered
+    by test_facehard_effective_bl_parity_vs_exe including two dedicated
+    curved-plate fixtures.
   - ARMORBACK (backing materials) — CLOSED v1.6. Wood / cement / metal
     backing layers add to TEFF in nbl_pipeline.py per BAS:241-263 formulae.
     OBHDSAPCAP plumbed via inputs.proj.caphd + inputs.caphd_removed
@@ -48,6 +50,7 @@ import math
 from dataclasses import dataclass, field
 
 from alpheidae.calc.facehard.armor_info import FH80ArmorParams
+from alpheidae.calc.facehard.effective_velocity import compute_effective_bl
 from alpheidae.calc.facehard.projectile_data import FH80Projectile
 
 # Conversion: radians ↔ degrees (BAS hardcodes 57.29578)
@@ -85,6 +88,11 @@ class DamageOutputs:
     pentyp_label: str           # Human-readable PENTYP description
     audit: list[str] = field(default_factory=list)
     intermediates: dict[str, float] = field(default_factory=dict)
+    # Effective Ballistic Limit (page-2 MINEV chain, effective_velocity.py).
+    # ebl_line reproduces FH80's "'Effective' Ballistic Limit = ..." print
+    # byte-for-byte; ebl_notes the NOTE1..NOTE5 lines that follow it.
+    ebl_line: str = ""
+    ebl_notes: list[str] = field(default_factory=list)
 
 
 # Penetration-type labels, port of FH80SBM2.BAS:793-818 SUB PENPRINT.
@@ -630,7 +638,9 @@ def _docrtgood(
         crtgd = 1
         vhdam = float(vhnd)
         vldam = float(vlnd)
-        if vhdam > vhshatmax > 0:
+        # BAS SBM2:230-232 — unconditional clamp (the BL pipeline always
+        # supplies a computed VHSHATMAX >= 1)
+        if vhdam > vhshatmax:
             vhdam = float(vhshatmax)
         if shat == 1:
             vldam = float(vlshatmax)
@@ -650,6 +660,7 @@ class _DamageFlags:
     crtapr: float
     vhdam: float
     vldam: float
+    nsshat: int  # post-rescue NSSHAT (BAS:1391 can set 3)
 
 
 def _compute_damage_flags(
@@ -747,7 +758,17 @@ def _compute_damage_flags(
             # shatter lid lowers VLMT below the formula VITRU).
             brk = 3
 
-    # NSSHAT special cases (BAS:1386-1397): all SHAT=1 territory, Phase 3.
+    # BRK-rescue block (BAS:1386-1397) — runs for ALL SHAT values:
+    # good projectiles do not break if they only hole a curved plate, or
+    # under the soft-cap/hood nose-only-shatter rules, or under the
+    # low-velocity nose-only-shatter rule.
+    if nsshat == 2:
+        brk = 0  # low-velocity nose-only shatter
+    elif crvrl == 1 and proj.braak == 0:
+        brk = 0  # only nose breaks if shatter with curved-plate rule
+        nsshat = 3
+    elif nsshat in (1, 4) and vs_fps >= vlmt:
+        brk = 0  # hood or soft-cap nose-only-shatter rule
 
     # BRK > 0 → BDYDM cascade (BAS:1399-1409)
     if brk > 0:
@@ -762,6 +783,7 @@ def _compute_damage_flags(
     return _DamageFlags(
         nsbrk=nsbrk, brk=brk, bdydm=bdydm, crvrl=crvrl, crtgd=crtgd,
         ndap=ndap, crtapr=crtapr, vhdam=vhdam, vldam=vldam,
+        nsshat=nsshat,
     )
 
 
@@ -807,11 +829,11 @@ def _determine_pentyp(
     # VS < NBL (or HF=1): no complete pen — holing-only or rejection paths.
     if hf == 1 or vs_fps < vlmt:
         if ob_deg < 45.0:
-            # Unshattered or JAP cap-head below VHSHAT (BAS:838-857)
-            unshattered_path = (shat == 0) or (
-                shat == 1 and hard == 2 and vs_fps < vhshat and vhol < vhshat
-            )
-            if brk == 0 or unshattered_path:
+            # BAS:838-856 splits on unshattered-vs-shattered (SHAT=0, or
+            # JAP cap-head below VHSHAT), but BOTH arms are identical:
+            # BRK=0 → LTLPROJPEN, else PENTP=5. The split exists only for
+            # the comments, so only BRK decides here.
+            if brk == 0:
                 # LTLPROJPEN: little-or-no proj penetrates (BAS:873-888)
                 if nsbrk > 0:
                     pentyp = 3
@@ -939,10 +961,16 @@ def compute_facehard_damage(
     # intermediates (Phase 3). Default to 0 if absent (older BL outputs).
     shat = int(facehard_intermediates.get("SHAT", 0))
     nsshat = int(facehard_intermediates.get("NSSHAT", 0))
-    hard = inputs.proj.apcap
+    # Working HARD from the BL pipeline (0 when fully decapped, WT=WB) —
+    # falls back to APCAP only for legacy intermediates dicts.
+    hard = int(facehard_intermediates.get("HARD", inputs.proj.apcap))
 
-    # CART: armor cartwheel flag (drives PLUGCALC's PLUGMULT).
-    cart = inputs.armor.cartwl
+    # CART: WORKING cartwheel flag (zeroed when SHAT=1 at FH80MAIN.BAS:571).
+    # Drives PLUGCALC's PLUGMULT and the FINALRESULTS PENTP=1 check.
+    cart = int(facehard_intermediates.get("CART", inputs.armor.cartwl))
+    # BKEFF: metal-backing effectiveness (FH80MAIN.BAS:263); backing stops
+    # back-spall splinters in the FINALRESULTS PENTP=1 check (BAS:1449).
+    bkeff = float(facehard_intermediates.get("BKEFF", 0.0))
 
     # OBCRIT (BEND=1) — recompute matching nbl_pipeline.py's port of
     # FH80MAIN.BAS:763-775 for use by BENDLOGIC.
@@ -1002,6 +1030,7 @@ def compute_facehard_damage(
     intermediates["BRK"] = float(flags.brk)
     intermediates["BDYDM"] = float(flags.bdydm)
     intermediates["CRTGD"] = float(flags.crtgd)
+    intermediates["NSSHAT_FINAL"] = float(flags.nsshat)
     intermediates["VHDAM_DAMAGE"] = flags.vhdam
     intermediates["VLDAM_DAMAGE"] = flags.vldam
     intermediates["OBCRIT"] = obcrit
@@ -1057,9 +1086,10 @@ def compute_facehard_damage(
     # zeros out all plug weights, plug velocities, and remaining velocity
     # regardless of what PLUGCALC and PENVRVPLGCALC computed.
     if vs < vhol:
-        # PENTYP=1 if plate is brittle without backing (CART>0 + no backing
-        # = BKEFF<=0). Our happy path always has BKEFF=0.
-        pentyp_no_pen = 1 if inputs.armor.cartwl > 0 else 0
+        # PENTP=1 only if plate is brittle (working CART>0 — cleared by
+        # shatter) AND no backing stops the splinters (BKEFF<=0). BAS:1449:
+        # IF ((BKEFF <= 0) AND (CART > 0)) THEN PENTP = 1.
+        pentyp_no_pen = 1 if (bkeff <= 0.0 and cart > 0) else 0
         normplugwt = 0.0
         deltaplugwt = 0.0
         totplugwt = 0.0
@@ -1079,6 +1109,32 @@ def compute_facehard_damage(
         f"PENTYP={res.pentyp} ({PENTYP_LABELS.get(res.pentyp, '?')})"
     )
 
+    # 7. Effective Ballistic Limit — the SETUPSECPG MINEV chain
+    # (FH80MAIN.BAS:1904-2056 + DAMAGESETUP). Uses the post-rescue NSSHAT
+    # and the damage-flag CRTAPR/NDAP/NSBRK values, exactly as FH80's
+    # page-2 print does.
+    ebl = compute_effective_bl(
+        shat=shat, nsshat=flags.nsshat, ltcase=inputs.proj.ltcase,
+        braik=inputs.proj.braak, cmpnd=inputs.armor.cmpnd,
+        shatres=inputs.proj.shatres, hard=hard, bend=inputs.proj.bend,
+        cardonald=inputs.proj.cardonald,
+        ob_deg=ob, obcrit=obcrit, crtapr=flags.crtapr, ndap=flags.ndap,
+        nsbrk=flags.nsbrk,
+        vitru=vitru_sentinel, vscrit=vscrit,
+        vlmt=vlmt, vhol=vhol, vlnd=vlnd,
+        ob45=ex_state.ob45, sncsmax=sncsmax,
+        crvflag=int(facehard_intermediates.get("CRVFLAG", 0)),
+    )
+    intermediates["MINEV"] = ebl.minev
+    intermediates["MINEV1"] = ebl.minev1
+    intermediates["MINEV2"] = ebl.minev2
+    intermediates["MINEV3"] = ebl.minev3
+    intermediates["MINEV4"] = ebl.minev4
+    intermediates["MINEV5"] = ebl.minev5
+    intermediates["EBL_NOTEFLAG"] = float(ebl.noteflag)
+    audit.append(ebl.ebl_line)
+    audit.extend(ebl.notes)
+
     return DamageOutputs(
         pentyp=res.pentyp,
         penflg=ex_state.penflg,
@@ -1094,4 +1150,6 @@ def compute_facehard_damage(
         pentyp_label=PENTYP_LABELS.get(res.pentyp, "Unknown PENTYP"),
         audit=audit,
         intermediates=intermediates,
+        ebl_line=ebl.ebl_line,
+        ebl_notes=list(ebl.notes),
     )
