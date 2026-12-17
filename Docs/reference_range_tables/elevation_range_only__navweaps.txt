@@ -1,0 +1,48 @@
+# Elevation / range figures that NavWeaps prints without a striking velocity or an angle of fall.
+# They cannot serve a range-table lookup and are kept only as a record of what the pages print.
+# Retrieved 2026-12-17. Rows are copied as printed, cells separated by ' | '.
+
+== NavWeaps page "Germany 15 cm/55 (5.9") SK C/28", table "Range of projectiles fired at 2,871 fps (875 mps)"
+   https://www.navweaps.com/Weapons/WNGER_59-55_skc28.php
+   Elevation | Distance
+   35 degrees | 24,060 yards (22,000 m)
+   40 degrees | 25,153 yards (23,000 m)
+
+== NavWeaps page "Germany 30.5 cm/50 (12") SK L/50", table "Range of APC L/3,4"
+   https://www.navweaps.com/Weapons/WNGER_12-50_skc12.php
+   Elevation | Distance
+   13.5 degrees | 17,717 yards (16,200 m)
+   16.0 degrees | 22,310 yards (20,400 m)
+
+== NavWeaps page "Germany 38 cm/45 (14.96") SK L/45", table "Range with 1,653 lbs. (750 kg) APC"
+   https://www.navweaps.com/Weapons/WNGER_15-45_skc13.php
+   Elevation | Distance
+   16 Degrees | 22,310 yards (20,400 m)
+   20 degrees | 25,370 yards (23,200 m)
+
+== NavWeaps page "Italy 320 mm/44 (12.6") Model 1934 and Model 1936", table "Range with 1,157 lbs. (525 kg) AP"
+   https://www.navweaps.com/Weapons/WNIT_126-44_m1934.php
+   Elevation | Distance
+   27 degrees / (max elevation of Cavour) | 31,280 yards (28,600 m)
+   30 degrees / (max elevation of Doria) | 32,150 yards (29,400 m) ^1a
+
+== NavWeaps page "Japan 20 cm/50 (7.9") 3rd Year Type No. 1", table "Range with 242.5 lbs. (110 kg) AP"
+   https://www.navweaps.com/Weapons/WNJAP_79-50_3ns.php
+   Elevation | Distance
+   25 degrees | 26,250 yards (24,000 m)
+   40 degrees | 29,200 yards (26,700 m)
+   45 degrees | 30,620 yards (28,000 m)
+
+== NavWeaps page "France 34 cm/45 (13.4") Model 1912 and Model 1912M", table "Range with APC M1912 Shell"
+   https://www.navweaps.com/Weapons/WNFR_134-45_m1912.php
+   Elevation | Range
+   12 degrees / Max elevation for Bretagne class as built | 15,860 yards (14,500 m)
+   18 degrees / Max elevation for Bretagne class as modified early 1920s | 19,690 yards (18,000 m)
+   23 degrees / Max elevation for Bretagne class as modified late 1920s | 25,920 yards (23,700 m)
+   15 degrees / Max elevation for Normandie and Lyon classes as planned | 18,040 yards (16,500 m)
+
+== NavWeaps page "France 34 cm/45 (13.4") Model 1912 and Model 1912M", table "Range with APC M1912-1921 Shell"
+   https://www.navweaps.com/Weapons/WNFR_134-45_m1912.php
+   Elevation | Range
+   18 degrees | 22,970 yards (21,000 m)
+   23 degrees | 29,090 yards (26,600 m)

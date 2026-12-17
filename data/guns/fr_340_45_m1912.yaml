@@ -24,7 +24,11 @@ shells:
     fuze: 'French dual-delay base fuze'
     fuze_delay_s: 0.035
     fh80_nation_index: 4
-    fh80_projectile_index: 1  # nearest analog: FR 380mm or 330mm APC; APPROXIMATION
+    fh80_projectile_index: 5  # BAS FR #5 by class (hard-capped SAPC c.1909-1945) - see notes
+    notes: |
+      FH80 class FR #5 (FH80SBM1.BAS:823): "Ave SAPC(SAP w/Hard cap) (4% Melanite/Shellite filler) (c.1909-1945)".
+      By class, not named by Okun: FR #5 is the French menu's hard-capped SAP class for c.1909-1945; Okun's note (1) to the menu (FH80SBM1.BAS:829-834) says the French used capped SAP instead of APC before their last 38cm APC shell.
+      Evidence: NavWeaps on the APC M1912: "They therefore replaced both the separate APC (obus de rupture) and SAPC (obus de semi-rupture) shells carried by earlier battleships." (https://www.navweaps.com/Weapons/WNFR_134-45_m1912.php); the page does not describe the cap.
     _sources:
       - source: 'NavWeaps — France 34 cm/45 Model 1912, Ammunition (per John Jordan / French official documents)'
         url: 'http://www.navweaps.com/Weapons/WNFR_134-45_m1912.php'
@@ -45,7 +49,11 @@ shells:
     fuze: 'French base fuze'
     fuze_delay_s: 0.035
     fh80_nation_index: 4
-    fh80_projectile_index: 1
+    fh80_projectile_index: 5  # BAS FR #5 by class (hard-capped SAPC c.1909-1945) - see notes
+    notes: |
+      FH80 class FR #5 (FH80SBM1.BAS:823): "Ave SAPC(SAP w/Hard cap) (4% Melanite/Shellite filler) (c.1909-1945)".
+      By class, not named by Okun: FR #5 is the French menu's hard-capped SAP class for c.1909-1945; Okun's note (1) to the menu (FH80SBM1.BAS:829-834) says the French used capped SAP instead of APC before their last 38cm APC shell.
+      Evidence: NavWeaps: "The APC M1912-1921 had a detachable ballistic cap and was designed to be stable during an underwater trajectory." Its burster of 47.8 lbs. is 3.9% of 1,221 lbs., the menu's "4% Melanite" (https://www.navweaps.com/Weapons/WNFR_134-45_m1912.php); the page does not describe the AP cap.
     _sources:
       - source: 'NavWeaps — France 34 cm/45 Model 1912, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNFR_134-45_m1912.php'
@@ -63,4 +71,4 @@ notes: |
   to 18° (1920s) then 23° (late 1920s). Provence guns later used as German
   Cap Cépet coast battery shelled by Lorraine in Operation Dragoon 1944.
   Two APC marks in service (M1912 short / M1912-1921 longer with cap).
-  FH80 projectile_index is nearest-analog approximation.
+  FH80 mapping: see the shell notes (FR #5, the BAS menu's hard-capped SAPC class of c.1909-1945).

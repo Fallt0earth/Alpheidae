@@ -1,0 +1,38 @@
+id: jp_41cm_45_3yt__type91_apc__mv2559
+gun_id: JP_41cm_45_3YT
+shell_id: JP_41cm_45_3yt_t91_apc
+mv_fps: 2559.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Range of APC projectiles\" - the caption gives no muzzle velocity"
+    url: "https://www.navweaps.com/Weapons/WNJAP_161-45_3ns.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.181: range and elevation table for Type 91 AP at 780 m/s (cross-check, all rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 5,000 m steps, velocities in m/s; the yard figures are
+  rounded to 10 yd). Nothing is interpolated.
+
+  Cross-check: Campbell p.181 prints the same six rows under a heading for Type 91 AP at 780
+  m/s; read from a page image, every figure (range in m and yd, elevation, remaining velocity
+  in m/s and f/s, angle of descent) agrees with NavWeaps.
+
+  Six rows (5,000 to 30,000 m). NavWeaps' seventh row, 43.0 degrees (maximum elevation of the
+  turret) = 42,350 yards (38,725 m), has no striking velocity or angle of fall and is left
+  out.
+
+  This table replaces jp_41cm_45_3yt__type91_apc__mv2645, which was not a range table: its
+  rows were the range, angle of descent and velocity columns of the Lundgren/Worth penetration
+  table computed for 2,645 fps, a velocity neither NavWeaps nor Campbell gives for the Type 91
+  shell.
+
+  Muzzle velocity basis: 780 m/s (2,559 fps) is the velocity Campbell's table is headed with
+  and the service velocity NavWeaps gives for the Type 91 APC (2,249 lb / 1,020 kg; new gun
+  about 5 m/s higher). The shell record at the time of writing carried 2,205 lb and 2,591 fps;
+  NavWeaps gives 2,205 lb (1,000 kg) and 790 mps (2,592 fps) for the older Type 5 and Type 88
+  shells.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__jp_41cm_45_3yt__type91_apc__mv2559.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

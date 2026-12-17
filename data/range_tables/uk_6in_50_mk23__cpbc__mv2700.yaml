@@ -1,0 +1,29 @@
+id: uk_6in_50_mk23__cpbc__mv2700
+gun_id: UK_6_50_mk23
+shell_id: UK_CPBC_MkXXVB
+mv_fps: 2700.0
+atmosphere: unknown
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.34: entry \"6in (152mm) BL Mark XXIII\", range and elevation table at 2,700 f/s (823 m/s)"
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Range of CPBC 112 lbs. (50.8 kg) projectiles for MV = 2,700 fps (823 mps)\" (the same rows in decimal degrees; cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNBR_6-50_mk23.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.34, read from a page image. The rows as
+  printed (yards and metres, degrees and minutes, seconds, f/s and m/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p34__br_6in_50_mk23__cpbc__mv2700.txt;
+  the CSV holds the yard and f/s figures with the angles converted to decimal degrees (degrees
+  + minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell does not print a maximum ordinate.
+
+  Muzzle velocity basis: Campbell heads the table 2,700 f/s, the average-gun velocity in the
+  shell record (new gun 2,758).
+
+  NavWeaps cross-check: NavWeaps gives the same five rows to 0.1 degree (2.3 at 5,000 yd for
+  Campbell's 2 deg 22.7' = 2.38); striking velocities and times of flight agree. NavWeaps'
+  caption is what ties the table to the 112-lb CPBC shell. Details in
+  Docs/range_table_verification.md.
+
+  Not in this table: NavWeaps' 45-degree row (25,480 yd), which has no striking velocity or
+  angle of fall.

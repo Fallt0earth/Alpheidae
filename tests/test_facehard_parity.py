@@ -1,30 +1,43 @@
 """End-to-end FACEHARD parity tests against captured FACEHD80.EXE outputs.
 
-Two layers of parity checks:
+The 64 hand-picked scenario fixtures in tests/fixtures/facehard/ (named
+ships, guns and plates). Layers:
 
 1. **Numeric parity** — port reproduces the printed N1/N4/H1/H4 row values
    (which always show VLTRU/VLND/VHTRU/VHND regardless of which row carries
-   the active dispatch marker). Compared via `intermediates`.
+   the active dispatch marker). Compared via `intermediates`. ±1 ft/s — the
+   project's stated gate.
 2. **Dispatch parity** — port's VLMT/VHOL (post FH80MAIN.BAS:994-1178
    dispatch) match the velocity displayed on FH80's `-!#-` or `-!-` row.
-   Verifies the dispatch picks the same row as FH80.
-
-Tolerance: ±1 ft/s.
+3. **Damage and effective-limit parity** — page-1 numbers and the
+   effective-limit text.
+4. **Every printed number, zero tolerance** — the same comparison the bulk
+   corpus gets (tests/test_facehard_bulk_parity.py): all eight rows with
+   their markers, the whole effective-limit text, effective thickness,
+   impact weight, PENTYP, exit angle, plugs and velocities.
 """
 
 from __future__ import annotations
 
 import json
-import math
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
-from alpheidae.calc.facehard.armor_info import ARMOR_TABLE, FH80ArmorIndex
-from alpheidae.calc.facehard.damage import DamageInputs, compute_facehard_damage
-from alpheidae.calc.facehard.nbl_pipeline import FacehardInputs, compute_facehard_nbl_hbl
-from alpheidae.calc.facehard.projectile_data import get_projectile
+_DOSBOX_DIR = Path(__file__).resolve().parent / "dosbox"
+if str(_DOSBOX_DIR) not in sys.path:
+    sys.path.insert(0, str(_DOSBOX_DIR))
+
+import fh_differential as fd  # noqa: E402
+
+from alpheidae.calc.facehard.armor_info import FH80ArmorIndex  # noqa: E402
+from alpheidae.calc.facehard.damage import DamageInputs, compute_facehard_damage  # noqa: E402
+from alpheidae.calc.facehard.nbl_pipeline import (  # noqa: E402
+    FacehardInputs,
+    compute_facehard_nbl_hbl,
+)
 
 
 def _load_facehard_fixtures() -> list[dict]:
@@ -68,10 +81,11 @@ def test_facehard_parity_vs_exe(fixture: dict, request) -> None:
         pytest.skip("No FACEHARD fixtures captured — run tests/dosbox/capture_facehard.py")
 
     inp = fixture["inputs"]
-    # FACEHD80 reports four NBL/HBL variants per case. Our port returns:
-    #   vlmt_nbl_fps = VLTRU (corresponds to N1 — Navy BL with damage)
-    #   vhol_hbl_fps = VHTRU (corresponds to H1 — Holing BL with damage)
-    # Plus VLND/VHND in intermediates (corresponding to N4 / H4 undamaged).
+    # FACEHD80 prints four Navy and four holing rows per case. This test
+    # compares the two it always computes - N1/H1 (VLTRU/VHTRU, with damage)
+    # and N4/H4 (VLND/VHND, undamaged) - from `intermediates`. The DISPATCHED
+    # limits (`vlmt_nbl_fps` / `vhol_hbl_fps`, the rows carrying the impact
+    # marker) are the subject of the dispatch test below.
     expected_n1 = fixture["expected_n1_nbl_with_damage_fps"]
     expected_n4 = fixture["expected_n4_nbl_undamaged_fps"]
     expected_h1 = fixture["expected_h1_hbl_with_damage_fps"]
@@ -247,7 +261,9 @@ def test_facehard_damage_parity_vs_exe(fixture: dict, request) -> None:
         plate_thickness_in=inp["plate_thickness_in"],
         diameter_in=inp["diameter_in"],
         body_weight_lb=inp.get("body_weight_lb", inp["weight_lb"]),
-        armor=ARMOR_TABLE[armor_idx],
+        # The RUNTIME armor parameters (Harvey Q / THNCHL, CHANGEARMOR...),
+        # as the GUI passes them — not the static table row.
+        armor=bl.armor_params,
         armor_idx=int(armor_idx),
         proj=bl.projectile,
     )
@@ -367,7 +383,7 @@ def test_facehard_effective_bl_parity_vs_exe(fixture: dict) -> None:
         plate_thickness_in=inp["plate_thickness_in"],
         diameter_in=inp["diameter_in"],
         body_weight_lb=inp.get("body_weight_lb", inp["weight_lb"]),
-        armor=ARMOR_TABLE[armor_idx],
+        armor=bl.armor_params,
         armor_idx=int(armor_idx),
         proj=bl.projectile,
     ))
@@ -385,3 +401,43 @@ def test_facehard_effective_bl_parity_vs_exe(fixture: dict) -> None:
             f"  expected: {norm_expected!r}\n"
             f"  tail: ...{norm_raw[-800:]!r}"
         )
+
+
+# ----- Every printed number, zero tolerance ----------------------------------
+
+
+def _fixture_run(fixture: dict) -> fd.FHRun:
+    inp = fixture["inputs"]
+    return fd.FHRun(
+        ta=inp["plate_thickness_in"], armor=inp["armor_index"],
+        nation=inp["nation_index"], proj=inp["projectile_index"],
+        d=inp["diameter_in"], wt=inp["weight_lb"],
+        wb=inp.get("body_weight_lb", inp["weight_lb"]),
+        vs=int(inp["striking_velocity_fps"]), ob=inp["obliquity_deg"],
+        curved=inp.get("curved_plate", False),
+        caphd_removed=inp.get("caphd_removed", False),
+    )
+
+
+@pytest.mark.regression
+@pytest.mark.facehard_parity
+@pytest.mark.parametrize(
+    "fixture",
+    _FH_FIXTURES,
+    ids=[f["name"] for f in _FH_FIXTURES] if _FH_FIXTURES else ["no_fixtures"],
+)
+def test_facehard_fixture_matches_exe_in_every_printed_number(fixture: dict) -> None:
+    """All eight N/H rows with their markers, the complete effective-limit
+    text (nothing missing, nothing extra), effective thickness, impact
+    weight, PENTYP, exit angle, plug weights and velocities — exactly as
+    FACEHD80.EXE printed them for this fixture."""
+    run = _fixture_run(fixture)
+    exe = fd.parse_exe_output(fixture["raw_output_tail"])
+    assert exe["outcome"] == "results"
+    assert fd.in_step(run, exe), "fixture inputs do not match the EXE's own echo"
+    diffs = fd.differences(exe, fd.port_results(run))
+    assert not diffs, f"[{fixture['name']}] " + "; ".join(diffs)
+
+
+def test_fixture_corpus_size() -> None:
+    assert len(_FH_FIXTURES) == 64

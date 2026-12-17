@@ -1,31 +1,36 @@
-"""GUI smoke test: instantiate MainWindow, run a calculation programmatically."""
+"""GUI smoke tests: every tab and dialog runs end to end, offscreen.
+
+What each tab DISPLAYS is checked in depth by tests/test_gui_calc.py,
+test_gui_damage.py, test_gui_chart_bearing.py and test_gui_main_window.py,
+and the Add Gun / Add Armor dialogs by tests/test_user_data_dialogs.py; this
+module keeps the short "does the whole path run" checks. `tests.gui_harness`
+sets the offscreen platform and keeps every test here away from the real
+per-user data directory.
+"""
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
-
 import pytest
 
-# Force offscreen Qt platform BEFORE PySide6 is imported anywhere
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from alpheidae.geometry.compound_angle import DetailedAngleInputs
+from alpheidae.gui.bearing_view import BearingSweepRequest
+from alpheidae.gui.chart_view import PlotRequest
+from alpheidae.gui.damage_view import DamageView
+from alpheidae.gui.main_window import MainWindow
+from tests import gui_harness as gh
+from tests.gui_harness import isolated_user_data  # noqa: F401  (autouse fixture)
 
-from PySide6.QtWidgets import QApplication  # noqa: E402
-
-from alpheidae.data.loader import load_all  # noqa: E402
-from alpheidae.gui.damage_view import DamageView  # noqa: E402
-from alpheidae.gui.main_window import MainWindow  # noqa: E402
+pytestmark = pytest.mark.gui
 
 
 @pytest.fixture(scope="module")
 def qapp():
-    app = QApplication.instance() or QApplication(["test"])
-    yield app
+    return gh.app()
 
 
 @pytest.fixture(scope="module")
 def registry():
-    return load_all(Path(__file__).resolve().parents[1] / "data", user_root=False)
+    return gh.curated_registry()
 
 
 def test_mainwindow_constructs_and_runs_a_calculation(qapp, registry) -> None:
@@ -33,14 +38,8 @@ def test_mainwindow_constructs_and_runs_a_calculation(qapp, registry) -> None:
     window = MainWindow(registry)
     cv = window.calc_view
 
-    # Default selections: first gun (Iowa 16"/50), first shell, first armor.
-    # Default range is 20000 yd, default thickness is 12 in. Pick US Class A.
-    armor_idx = cv.armor_combo.findData("US_ClassA_WWII")
-    if armor_idx >= 0:
-        cv.armor_combo.setCurrentIndex(armor_idx)
-    gun_idx = cv.gun_combo.findData("US_16in_50_Mk7")
-    if gun_idx >= 0:
-        cv.gun_combo.setCurrentIndex(gun_idx)
+    gh.select(cv.armor_combo, "US_ClassA_WWII")
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
     cv.kernel_combo.setCurrentText("FACEHARD")
 
     # Trigger the calculation
@@ -58,21 +57,18 @@ def test_mainwindow_constructs_and_runs_a_calculation(qapp, registry) -> None:
 
 def test_kd_estimator_falls_back_for_gun_without_range_table(qapp, registry) -> None:
     """v1.7 Item 1: with the KD-estimator box ticked, calc tab can resolve
-    V_strike + AoF for guns that have no published range table."""
-    window = MainWindow(registry)
+    V_strike + AoF for a gun and shell that have no range table."""
+    window = MainWindow(gh.without_range_tables(registry))
     cv = window.calc_view
-
-    # BR 16"/45 Mk I (Nelson class) — no range table in the v1.7 corpus.
-    gun_idx = cv.gun_combo.findData("BR_16in_45_Mk1")
-    assert gun_idx >= 0, "BR_16in_45_Mk1 must be in the registry"
-    cv.gun_combo.setCurrentIndex(gun_idx)
+    gh.select(cv.gun_combo, "BR_16in_45_Mk1")
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
     cv.range_spin.setValue(25000.0)
 
     # Without the KD box ticked, label should say no range table
     cv.kd_estimate_check.setChecked(False)
     cv._refresh_range_table_lookup()
-    assert "no range table" in cv.vstrike_label.text().lower() or \
-           "use override" in cv.aof_label.text().lower()
+    assert "no range table" in cv.vstrike_label.text().lower()
+    assert "override" in cv.aof_label.text().lower()
 
     # Tick the KD estimator and verify the labels populate
     cv.kd_estimate_check.setChecked(True)
@@ -85,25 +81,22 @@ def test_kd_estimator_falls_back_for_gun_without_range_table(qapp, registry) -> 
     assert "KD8 estimate" in cv.aof_label.text()
 
     # Run a calculation through the full path; audit should cite KD8
-    cv.kernel_combo.setCurrentText("De Marre")
+    cv.kernel_combo.setCurrentText("USN Empirical")
     cv.calculate()
     audit = cv.audit_text.toPlainText()
-    assert "KD-table" in audit or "KD8" in audit, (
+    assert "KD-table ESTIMATE" in audit and "KD8" in audit, (
         f"calculation audit missing KD-table mention; got:\n{audit[:500]}"
     )
+    assert cv.result_nbl.text().endswith(" fps")
 
 
 def test_mainwindow_unsourced_armor_shows_banner(qapp, registry) -> None:
     """Russian unsourced armor + M79APCLC must show the bounded banner."""
     window = MainWindow(registry)
     cv = window.calc_view
-    armor_idx = cv.armor_combo.findData("RU_legacy_homog_unsourced")
-    assert armor_idx >= 0, "Russian unsourced armor missing from registry"
-    cv.armor_combo.setCurrentIndex(armor_idx)
+    gh.select(cv.armor_combo, "RU_legacy_homog_unsourced")
     cv.kernel_combo.setCurrentText("M79APCLC")
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2000.0)
-    cv.aof_manual.setValue(10.0)
+    gh.manual_shot(cv, v_fps=2000.0, aof_deg=10.0)
     cv.calculate()
 
     # In offscreen mode without window.show() the visibility chain isn't active,
@@ -115,11 +108,12 @@ def test_mainwindow_unsourced_armor_shows_banner(qapp, registry) -> None:
 def test_chart_view_plots_pen_vs_range(qapp, registry) -> None:
     """Trigger the chart view's plot method and verify it doesn't raise."""
     window = MainWindow(registry)
-    window.chart_view.plot(
+    window.chart_view.plot(PlotRequest.for_records(
+        registry,
         gun_id="US_16in_50_Mk7", shell_id="US_AP_Mk8",
         armor_id="US_ClassA_WWII", plate_thickness_in=12.0,
         kernel_name="FACEHARD",
-    )
+    ))
     # The figure should have at least one axes after plotting
     assert len(window.chart_view.figure.axes) >= 1
 
@@ -127,42 +121,43 @@ def test_chart_view_plots_pen_vs_range(qapp, registry) -> None:
 def test_chart_view_kd_estimator_fallback_for_gun_without_range_table(qapp, registry) -> None:
     """v1.7 follow-on: pen-vs-range chart can drive itself off the KD8
     estimator when no range table covers the gun."""
-    window = MainWindow(registry)
+    bare = gh.without_range_tables(registry)
+    window = MainWindow(bare)
     cv = window.calc_view
 
-    # Pick a gun without a range table (BR Nelson 16"/45 Mk I)
     gun_id = "BR_16in_45_Mk1"
-    gun = registry.guns[gun_id]
+    gun = bare.guns[gun_id]
     shell_id = gun.shells[0].id
     mv_fps = gun.shells[0].new_gun_mv_fps or gun.shells[0].avg_gun_mv_fps
 
+    def request(*, use_kd_estimator: bool) -> PlotRequest:
+        return PlotRequest.for_records(
+            bare, gun_id=gun_id, shell_id=shell_id,
+            armor_id="US_STS_ClassB_WWII", plate_thickness_in=8.0,
+            kernel_name="USN Empirical",
+            mv_fps=mv_fps, use_kd_estimator=use_kd_estimator,
+        )
+
     # Without the KD flag, chart refuses with a guidance message
-    window.chart_view.plot(
-        gun_id=gun_id, shell_id=shell_id,
-        armor_id="US_ClassA_WWII", plate_thickness_in=12.0,
-        kernel_name="De Marre",
-        mv_fps=mv_fps, use_kd_estimator=False,
-    )
+    window.chart_view.plot(request(use_kd_estimator=False))
     assert "No range table" in window.chart_view.title_label.text()
     assert "KD-table" in window.chart_view.title_label.text()
+    assert window.chart_view.figure.axes == []
 
     # With the KD flag + a real MV, the chart populates
-    window.chart_view.plot(
-        gun_id=gun_id, shell_id=shell_id,
-        armor_id="US_ClassA_WWII", plate_thickness_in=12.0,
-        kernel_name="De Marre",
-        mv_fps=mv_fps, use_kd_estimator=True,
-    )
+    window.chart_view.plot(request(use_kd_estimator=True))
     assert len(window.chart_view.figure.axes) >= 1
     title = window.chart_view.title_label.text()
     assert "KD8 estimator" in title
 
     # And the calc-tab signal carries the KD flag through to the chart
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData(gun_id))
+    gh.select(cv.gun_combo, gun_id)
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
+    cv.kernel_combo.setCurrentText("USN Empirical")
     cv.kd_estimate_check.setChecked(True)
     cv._on_plot_clicked()
-    # Plot ran without raising; same axes assertion
     assert len(window.chart_view.figure.axes) >= 1
+    assert "KD8 estimator" in window.chart_view.title_label.text()
 
 
 def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
@@ -171,15 +166,13 @@ def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
     window = MainWindow(registry)
     cv = window.calc_view
 
-    # Set up a deterministic shot — Iowa AP Mk 8 vs WWII Class A 12" via De Marre
+    # Set up a deterministic shot — Iowa AP Mk 8 vs STS 8" via De Marre
     # (avoids FACEHARD's heavier compute path while still exercising the signal).
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
     cv.kernel_combo.setCurrentText("De Marre")
-    cv.thickness_spin.setValue(12.0)
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(1740.0)
-    cv.aof_manual.setValue(14.92)
+    cv.thickness_spin.setValue(8.0)
+    gh.manual_shot(cv, v_fps=1740.0, aof_deg=14.92)
 
     # Click the sweep button (signal-driven path)
     cv._on_sweep_clicked()
@@ -197,12 +190,10 @@ def test_bearing_sweep_view_runs_via_calc_tab(qapp, registry) -> None:
 
 def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     """CSV export writes a header block + one row per bearing."""
-    from alpheidae.gui.bearing_view import BearingSweepRequest
-    from alpheidae.geometry.compound_angle import DetailedAngleInputs
-
     window = MainWindow(registry)
     bv = window.bearing_view
-    request = BearingSweepRequest(
+    request = BearingSweepRequest.for_records(
+        registry,
         gun_id="US_16in_50_Mk7",
         shell_id="US_AP_Mk8",
         armor_id="US_STS_ClassB_WWII",
@@ -227,38 +218,32 @@ def test_bearing_sweep_view_csv_export(qapp, registry, tmp_path) -> None:
     assert content.count("\n") >= 360
 
 
-def test_bearing_sweep_chart_renders_input_summary_legend(
-    qapp, registry, tmp_path
-) -> None:
+def test_bearing_sweep_chart_renders_input_summary_legend(qapp, registry) -> None:
     """Historian-feedback round 2: the polar chart carries a second legend
     summarizing the scenario inputs (gun/shell/range/AoF/plate/armor type).
 
     Drives both modes (range-table lookup and manual override) since the
     summary's range row is conditional on `range_yd is not None`.
     """
-    from alpheidae.gui.bearing_view import BearingSweepRequest
-    from alpheidae.geometry.compound_angle import DetailedAngleInputs
-
     window = MainWindow(registry)
     bv = window.bearing_view
 
     # Mode 1: range-table lookup → range_yd populated, "Range:" row shows yd
-    req_with_range = BearingSweepRequest(
+    bv.run_sweep(BearingSweepRequest.for_records(
+        registry,
         gun_id="US_16in_50_Mk7",
         shell_id="US_AP_Mk8",
         armor_id="US_ClassA_WWII",
         plate_thickness_in=12.0,
-        kernel_name="De Marre",
+        kernel_name="USN Empirical",
         striking_velocity_fps=1740.0,
         base_angle_inputs=DetailedAngleInputs(
             angle_of_fall_deg=14.92, target_angle_deg=90.0,
         ),
         range_yd=20000.0,
-    )
-    bv.run_sweep(req_with_range)
-    # Pull all figure texts (suptitle + legends + free text annotations)
-    texts_with_range = [t.get_text() for t in bv.figure.texts]
-    summary = next(t for t in texts_with_range if t.startswith("Inputs"))
+    ))
+    summary = next(
+        t.get_text() for t in bv.figure.texts if t.get_text().startswith("Inputs"))
     assert "20,000 yd" in summary
     assert "Mark 7" in summary
     assert "US_AP_Mk8" in summary
@@ -266,7 +251,8 @@ def test_bearing_sweep_chart_renders_input_summary_legend(
     assert "(FH)" in summary  # face-hardened shorthand
 
     # Mode 2: manual override → range_yd=None, summary shows "(manual override)"
-    req_override = BearingSweepRequest(
+    bv.run_sweep(BearingSweepRequest.for_records(
+        registry,
         gun_id="US_16in_50_Mk7",
         shell_id="US_AP_Mk8",
         armor_id="US_STS_ClassB_WWII",
@@ -277,8 +263,7 @@ def test_bearing_sweep_chart_renders_input_summary_legend(
             angle_of_fall_deg=10.0, target_angle_deg=90.0,
         ),
         range_yd=None,
-    )
-    bv.run_sweep(req_override)
+    ))
     summary_override = next(
         t.get_text() for t in bv.figure.texts if t.get_text().startswith("Inputs")
     )
@@ -293,19 +278,16 @@ def test_bearing_sweep_csv_export_via_calc_tab_signal_path(
     (TargetClass) downgrades to plain str, so naively calling .value on
     target_class breaks the CSV export. Drive the full signal path
     (calc tab → bearing tab → _write_csv) to make sure the boundary
-    normalization in _on_sweep_clicked + the defensive guard in
-    _write_csv both hold."""
+    normalization holds."""
     window = MainWindow(registry)
     cv = window.calc_view
     bv = window.bearing_view
 
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
     cv.kernel_combo.setCurrentText("De Marre")
     cv.thickness_spin.setValue(8.0)
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(1740.0)
-    cv.aof_manual.setValue(14.92)
+    gh.manual_shot(cv, v_fps=1740.0, aof_deg=14.92)
     # Default target_class_combo selection is 'belt' — drives the
     # Qt round-trip we care about.
     cv._on_sweep_clicked()
@@ -320,159 +302,27 @@ def test_bearing_sweep_csv_export_via_calc_tab_signal_path(
 
 
 def test_damage_view_populates_on_facehard_calculation(qapp, registry) -> None:
-    """Iowa AP Mk 8 vs WWII Class A at 30° / VS=2200 fps fires the FACEHARD
-    damage chain. The damage tab should display PENTYP, EX, plug weights,
-    and a residual velocity (or '—' for under-NBL hits)."""
+    """A FACEHARD shot with a body weight fires the damage chain: the Damage
+    tab shows FACEHD80's screens, PENTYP and the limits table."""
     window = MainWindow(registry)
     cv = window.calc_view
     dv = window.damage_view
 
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_ClassA_WWII")
     cv.kernel_combo.setCurrentText("FACEHARD")
     cv.thickness_spin.setValue(12.0)
+    cv.body_weight_spin.setValue(2000.0)
     # Override V_strike + AoF to drive a deterministic shot independent of
     # range tables — a high-VS Iowa shot that should be a complete pen.
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2200.0)
-    cv.aof_manual.setValue(15.0)
-    cv.aof_detailed.setValue(15.0)
+    gh.manual_shot(cv, v_fps=2200.0, aof_deg=15.0)
     cv.calculate()
 
-    # Damage tab populated — PENTYP value is "PENTYP = N" not the empty dash.
-    assert "PENTYP" in dv.pentyp_value.text()
     # FACEHARD pane is the active stack page after a FACEHARD calc.
     assert dv.stack.currentIndex() == DamageView._STACK_FACEHARD
-
-
-def test_add_gun_dialog_validates_and_round_trips(qapp, registry, tmp_path,
-                                                    monkeypatch) -> None:
-    """Driving AddGunDialog programmatically: fill in fields, click Save,
-    save to a tmp user-data root, reload, verify the gun appears in the
-    CalcView gun_combo with the (user) suffix.
-
-    Uses monkeypatch to redirect user_data_root() to tmp_path so the test
-    leaves no filesystem trace outside the pytest tmp dir.
-    """
-    from alpheidae.data import user_data_io
-    from alpheidae.gui.main_window import MainWindow
-    from alpheidae.gui.user_data_dialogs import AddGunDialog
-
-    # Redirect user-data writes to tmp_path
-    monkeypatch.setattr(user_data_io, "user_data_root", lambda: tmp_path)
-
-    window = MainWindow(registry)
-    cv = window.calc_view
-
-    # Drive the dialog
-    dialog = AddGunDialog(set(window.registry.guns.keys()), window)
-    dialog.id_edit.setText("ZZ_test_user_gun")
-    dialog.name_edit.setText("Test User Gun")
-    # Find ZZ in the combo
-    zz_idx = dialog.nation_combo.findData("ZZ")
-    dialog.nation_combo.setCurrentIndex(zz_idx)
-    dialog.caliber_in_spin.setValue(8.0)
-    dialog.calibers_spin.setValue(50.0)
-    dialog.year_spin.setValue(1925)
-    dialog.shell_id_edit.setText("ZZ_test_shell")
-    dialog.shell_w_lb_spin.setValue(256.0)
-    dialog.source_text_edit.setText("Test fixture for v1.5 Item 10b")
-    # Trigger Save through the validation path
-    dialog._on_save()
-    gun = dialog.result_gun()
-    assert gun is not None
-    assert gun.id == "ZZ_test_user_gun"
-
-    # Persist and reload
-    user_data_io.save_user_gun(gun, root=tmp_path)
-    new_registry = __import__("alpheidae.data.loader", fromlist=["load_all"]).load_all(
-        Path(__file__).resolve().parents[1] / "data", user_root=tmp_path,
-    )
-    cv.replace_registry(new_registry)
-
-    # Combo now has the user entry, flagged with "(user)"
-    idx = cv.gun_combo.findData("ZZ_test_user_gun")
-    assert idx >= 0
-    assert "(user)" in cv.gun_combo.itemText(idx)
-
-
-def test_add_gun_dialog_empty_source_uses_dummy(qapp, registry) -> None:
-    """User feedback: don't hard-require a source. Empty source field must
-    still allow Save and produce a dummy citation tagging the entry as
-    user-unverified rather than silently fabricated."""
-    from alpheidae.gui.user_data_dialogs import AddGunDialog
-
-    dialog = AddGunDialog(set(registry.guns.keys()))
-    dialog.id_edit.setText("ZZ_no_source_gun")
-    dialog.name_edit.setText("Trust Test Gun")
-    zz_idx = dialog.nation_combo.findData("ZZ")
-    dialog.nation_combo.setCurrentIndex(zz_idx)
-    dialog.caliber_in_spin.setValue(8.0)
-    dialog.calibers_spin.setValue(50.0)
-    dialog.shell_id_edit.setText("ZZ_no_source_shell")
-    dialog.shell_w_lb_spin.setValue(256.0)
-    # Deliberately leave source_text_edit blank
-    dialog._on_save()
-    gun = dialog.result_gun()
-    assert gun is not None, "empty source must NOT block save"
-    assert len(gun.sources) == 1
-    assert "User-defined entry" in gun.sources[0].source
-    assert "unverified" in gun.sources[0].source.lower()
-
-
-def test_add_armor_dialog_empty_source_uses_dummy(qapp, registry) -> None:
-    """Empty source on Add Armor must produce a dummy citation, not error."""
-    from alpheidae.gui.user_data_dialogs import AddArmorDialog
-
-    dialog = AddArmorDialog(set(registry.armors.keys()))
-    dialog.id_edit.setText("ZZ_no_source_armor")
-    dialog.name_edit.setText("Trust Test Armor")
-    zz_idx = dialog.nation_combo.findData("ZZ")
-    dialog.nation_combo.setCurrentIndex(zz_idx)
-    homog_idx = dialog.type_combo.findData("homogeneous")
-    dialog.type_combo.setCurrentIndex(homog_idx)
-    dialog.bhn_spin.setValue(250.0)
-    dialog.pe_spin.setValue(0.20)
-    # Deliberately leave source_text_edit blank
-    dialog._on_save()
-    armor = dialog.result_armor()
-    assert armor is not None, "empty source must NOT block save"
-    assert len(armor.sources) == 1
-    assert "User-defined entry" in armor.sources[0].source
-    # PQF block (sourced=true) also gets the dummy
-    assert armor.pqf_m79apclc is not None
-    assert len(armor.pqf_m79apclc.sources) == 1
-    assert "User-defined entry" in armor.pqf_m79apclc.sources[0].source
-
-
-def test_add_armor_dialog_unsourced_pqf_path(qapp, registry, tmp_path) -> None:
-    """An armor with is_sourced=False must require pqf_neighbors and
-    pass Pydantic validation."""
-    from alpheidae.gui.user_data_dialogs import AddArmorDialog
-
-    dialog = AddArmorDialog(set(registry.armors.keys()))
-    dialog.id_edit.setText("ZZ_test_unsourced")
-    dialog.name_edit.setText("Test Unsourced")
-    zz_idx = dialog.nation_combo.findData("ZZ")
-    dialog.nation_combo.setCurrentIndex(zz_idx)
-    # Switch to homogeneous (BHN single field)
-    homog_idx = dialog.type_combo.findData("homogeneous")
-    dialog.type_combo.setCurrentIndex(homog_idx)
-    dialog.bhn_spin.setValue(250.0)
-    dialog.pe_spin.setValue(0.20)
-
-    # Toggle to unsourced — must add at least one neighbor
-    dialog.pqf_sourced_check.setChecked(False)
-    dialog.neighbor_id_edit.setText("US_STS_classB_WWII")
-    dialog._add_neighbor()
-    dialog.source_text_edit.setText("Test fixture")
-    dialog._on_save()
-    armor = dialog.result_armor()
-    assert armor is not None
-    assert armor.pqf_m79apclc is not None
-    assert armor.pqf_m79apclc.is_sourced is False
-    assert armor.pqf_m79apclc.pqf_neighbors is not None
-    assert len(armor.pqf_m79apclc.pqf_neighbors) == 1
+    assert dv.pentyp_value.text().startswith("PENTYP = ")
+    assert "USUAL RESULTS" in dv.fh80_report_text.toPlainText()
+    assert dv.limits_table.rowCount() == 8
 
 
 def test_damage_view_shows_empty_state_for_kernel_without_post_impact(
@@ -484,11 +334,9 @@ def test_damage_view_shows_empty_state_for_kernel_without_post_impact(
     cv = window.calc_view
     dv = window.damage_view
 
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
     cv.kernel_combo.setCurrentText("De Marre")
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2000.0)
-    cv.aof_manual.setValue(10.0)
+    gh.manual_shot(cv, v_fps=2000.0, aof_deg=10.0)
     cv.calculate()
 
     # The damage tab should be on its empty pane.
@@ -496,62 +344,65 @@ def test_damage_view_shows_empty_state_for_kernel_without_post_impact(
     assert "De Marre" in dv.empty_banner.text()
 
 
-def test_caphd_removed_checkbox_routes_through_to_kernel(qapp, registry) -> None:
-    """v1.6 cut-corner #4 sub-item: the "AP cap removed (diving shell)" checkbox
-    on the Calculation tab plumbs through ShotInputs.caphd_removed to the
-    FACEHARD pipeline. Default unchecked → caphd_removed=False on the inputs
-    used by the kernel; toggle on → caphd_removed=True."""
+def test_caphd_removed_checkbox_is_the_cap_head_question(qapp, registry) -> None:
+    """The checkbox once labelled "AP cap removed (diving shell — JP Type 91
+    only)" is FACEHD80's question "Have the Windscreen and Cap Head been
+    removed?", put only for the Japanese cap-head classes (Japan 8-10). For
+    any other class it is disabled and has no effect on the result."""
     window = MainWindow(registry)
     cv = window.calc_view
 
-    # Checkbox exists and starts unchecked.
+    assert gh.one_line(cv.caphd_removed_check.text()) == "Have the Windscreen and Cap Head been removed?"
     assert cv.caphd_removed_check.isChecked() is False
 
-    # Drive Calculate once with the box unchecked, capture the inputs.
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_ClassA_WWII")
     cv.kernel_combo.setCurrentText("FACEHARD")
     cv.thickness_spin.setValue(12.0)
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2000.0)
-    cv.aof_manual.setValue(15.0)
-    cv.aof_detailed.setValue(15.0)
+    cv.body_weight_spin.setValue(2000.0)
+    gh.manual_shot(cv, v_fps=2000.0, aof_deg=15.0)
     cv.calculate()
     nbl_intact_text = cv.result_nbl.text()
+    assert nbl_intact_text.endswith(" fps")
 
-    # Toggle the diving-shell checkbox and recalculate — for non-Type-91
-    # projectiles (US AP Mk 8 has caphd=0) NBL must be identical because
-    # the kernel ignores caphd_removed for caphd != 2.
+    # A US class has no cap head: the question is not put.
+    assert not cv.caphd_removed_check.isEnabled()
     cv.caphd_removed_check.setChecked(True)
     cv.calculate()
     assert cv.result_nbl.text() == nbl_intact_text
 
+    # A Japanese cap-head class gets the question.
+    capped = gh.with_shell(registry, "US_16in_50_Mk7", "US_AP_Mk8",
+                           fh80_nation_index=6, fh80_projectile_index=9,
+                           body_weight_lb=2000.0)
+    window = MainWindow(capped)
+    gh.select(window.calc_view.gun_combo, "US_16in_50_Mk7")
+    assert window.calc_view.caphd_removed_check.isEnabled()
+
 
 def test_curved_plate_checkbox_routes_through_to_kernel(qapp, registry) -> None:
-    """v1.6: the "Strongly curved plate" checkbox on the Calculation tab
-    plumbs through ShotInputs.curved_plate → FacehardInputs.curved_plate
-    without crashing. CRVFLAG semantics covered by unit tests in
-    test_facehard_spike.py.
+    """v1.6: the curved-plate question on the Calculation tab plumbs through
+    ShotInputs.curved_plate → FacehardInputs.curved_plate without crashing.
+    CRVFLAG semantics covered by unit tests in test_facehard_spike.py.
     """
     window = MainWindow(registry)
     cv = window.calc_view
     assert cv.curved_plate_check.isChecked() is False
 
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_ClassA_WWII")
     cv.kernel_combo.setCurrentText("FACEHARD")
     cv.thickness_spin.setValue(12.0)
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2000.0)
-    cv.aof_manual.setValue(50.0)
-    cv.aof_detailed.setValue(50.0)
+    cv.body_weight_spin.setValue(2000.0)
+    gh.manual_shot(cv, v_fps=2000.0, aof_deg=50.0)
     cv.calculate()
-    flat_text = cv.result_nbl.text()
+    assert "CRVFLAG = 0" in cv.audit_text.toPlainText()
 
     cv.curved_plate_check.setChecked(True)
     cv.calculate()
-    assert isinstance(cv.result_nbl.text(), str)
-    assert flat_text
+    audit = cv.audit_text.toPlainText()
+    assert "Strongly curved plate: yes" in audit
+    assert "CRVFLAG = 1" in audit
 
 
 def test_armor_backing_changes_nbl(qapp, registry) -> None:
@@ -562,14 +413,12 @@ def test_armor_backing_changes_nbl(qapp, registry) -> None:
     cv = window.calc_view
     assert cv.backing_group.isChecked() is False
 
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_ClassA_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_ClassA_WWII")
     cv.kernel_combo.setCurrentText("FACEHARD")
     cv.thickness_spin.setValue(12.0)
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2000.0)
-    cv.aof_manual.setValue(20.0)
-    cv.aof_detailed.setValue(20.0)
+    cv.body_weight_spin.setValue(2000.0)
+    gh.manual_shot(cv, v_fps=2000.0, aof_deg=20.0)
     cv.calculate()
     nbl_no_backing = cv.result_nbl.text()
 
@@ -613,30 +462,28 @@ def test_manage_user_entries_dialog_lists_and_refreshes(qapp, registry, tmp_path
 
 def test_damage_view_renders_m79_post_impact(qapp, registry) -> None:
     """v1.6 Item 7 follow-on: running M79APCLC populates the M79 pane on
-    the damage tab (BFPEN regime, EX/DF, VR, energy density)."""
+    the damage tab (regime, EX/DF, VR, energy density), in the program's own
+    units and wording."""
     window = MainWindow(registry)
     cv = window.calc_view
     dv = window.damage_view
 
-    cv.gun_combo.setCurrentIndex(cv.gun_combo.findData("US_16in_50_Mk7"))
-    cv.armor_combo.setCurrentIndex(cv.armor_combo.findData("US_STS_ClassB_WWII"))
+    gh.select(cv.gun_combo, "US_16in_50_Mk7")
+    gh.select(cv.armor_combo, "US_STS_ClassB_WWII")
     cv.kernel_combo.setCurrentText("M79APCLC")
     cv.thickness_spin.setValue(8.0)
     # Drive a high-VS shot that should produce a complete penetration so
-    # VR / EX populate as finite values rather than the -1 sentinel.
-    cv.override_check.setChecked(True)
-    cv.vstrike_manual.setValue(2400.0)
-    cv.aof_manual.setValue(10.0)
-    cv.aof_detailed.setValue(10.0)
+    # VR / EX populate as numbers rather than "UNDEFINED".
+    gh.manual_shot(cv, v_fps=2400.0, aof_deg=10.0)
     cv.calculate()
 
     # M79 pane is the active stack page.
     assert dv.stack.currentIndex() == DamageView._STACK_M79
-    # Header: BFPEN regime label populated (not the empty dash).
+    # Header: regime sentence populated (not the empty dash).
     assert dv.m79_bfpen_value.text() != "—"
-    # Reference velocities populated.
-    assert "fps" in dv.m79_nbl_value.text()
-    # VR populated as a velocity (not the em-dash sentinel) since VS > NBL.
-    assert "fps" in dv.m79_vr_value.text()
+    # Reference velocities populated, in M79apclc's own unit wording.
+    assert dv.m79_nbl_value.text().endswith(" feet/second")
+    # VR populated as a velocity since VS > NBL.
+    assert dv.m79_vr_value.text().endswith(" feet/second")
     # Energy density rendered.
-    assert "ft·lbs/in³" in dv.m79_energy_value.text()
+    assert "ft-lbs/in^3" in dv.m79_energy_value.text()

@@ -12,6 +12,7 @@ shells:
     weight_lb: 870
     weight_kg: 394.6
     body_weight_lb: ~
+    # NPG Report 4-46, Table I (DTIC AD0310002; Docs/test_validation_data/npg_4-46_table1_projectile_data_selected.csv): 12-in AP Mk 15 Mod 6, 870 lb, windshield 0.6 %, cap 6.2 or 8.2 % (the digit is not legible): 810.8 or 793.4 lb. Not entered.
     burster_lb: 25.0
     burster_type: ExplosiveD
     length_in: 42.0
@@ -24,7 +25,12 @@ shells:
     fuze: 'BuOrd Mk 21 base detonating (typical USN AP Mk 15 fuze)'
     fuze_delay_s: 0.033
     fh80_nation_index: 1
-    fh80_projectile_index: 2  # FH80 has US 12"/50 Mk 8 / older AP entries; nearest match needed
+    fh80_projectile_index: 9  # BAS US #9 by class ('Midvale Unbreakable 1916' APC; Mk 15 Mod 6) - see notes
+    notes: |
+      FH80 class US #9 (FH80SBM2.BAS:1345): "Navy Midvale 8-in Mk 11 (1911) & all Navy 'Midvale Unbreakable 1916' APC".
+      By class, not named by Okun: the menu names the family, not this Mark. That the 12-in Mk 15 Mod 6 belongs to it is Okun's own statement elsewhere: his penetration table for the shell is headed "12"/50 gun, Mk 15 Mod 6 (Midvale Unbreakable, 1916-45)" (https://www.navweaps.com/index_nathan/Penetration_United_States.php).
+      The record names no Mod; the default is Mod 6, the latest - NavWeaps: "The only armor-piercing projectile still in service during World War II was the AP Mark 15 Mod 6" (https://www.navweaps.com/Weapons/WNUS_12-50_mk7.php). The makers of Mods 1-5 are not given there; a lot not made to the 'Midvale Unbreakable 1916' specification would be US #8 "Ave. Navy 1911-23 APC except Navy Midvale 8-in Mk 11 (1911) & 'Midvale 1916'".
+      Okun's class is soft-capped (APCAP = 1, FH80SBM1.BAS:140); this record's cap_type says hard - unresolved.
     _sources:
       - source: 'NavWeaps — USA 12"/50 Mark 7, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
@@ -42,16 +48,17 @@ shells:
     crh_form: ''
     cap_type: none
     windscreen: true
-    new_gun_mv_fps: 2900
-    avg_gun_mv_fps: 2850
+    new_gun_mv_fps: 3000  # NavWeaps: "Full Charge - New Gun / AP - 2,900 fps / HC - 3,000 fps"; OP 1188 Change 1 p.40a "I.V. 3000 f.s."
+    avg_gun_mv_fps: ~  # not sourced (an earlier 2850 had no support in the cited page)
     fuze: 'PD/MT'
     fuze_delay_s: 0.0
-    fh80_nation_index: 1
-    fh80_projectile_index: 2
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HC (high capacity): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — USA 12"/50 Mark 7'
         url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
-range_table_ids: []
+range_table_ids:
+  - us_12in_50_mk7__ap_mk15__mv2900
 _sources:
   - source: 'NavWeaps — USA 12"/50 (30.5 cm) Mark 7'
     url: 'http://www.navweaps.com/Weapons/WNUS_12-50_mk7.php'
@@ -63,5 +70,5 @@ notes: |
   designs. Mark 7 ran through Mod 0–19 (line/relining variations); Mod 19 was
   the WW2 service Mod. Maximum elevation only 15° — limited range. NavWeaps
   shows penetration data taken from 1942 armor curves (US Naval Weapons).
-  FH80 projectile_index = US "old AP" / "12-inch AP Mk 15" — verify against
-  specific FH80 projectile table in code.
+  FH80 mapping: see the shell notes (US #9, the BAS menu's 'Midvale Unbreakable 1916'
+  class, for the AP Mk 15 Mod 6).

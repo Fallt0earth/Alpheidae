@@ -1,0 +1,13 @@
+# source: John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.34, entry "6in (152mm) BL Mark XXIII": range and elevation table at 2,700 f/s (823 m/s) MV
+# url: (printed book; no stable URL)
+# printed_page: 34
+# heading: table for MV 2700 f/s (823 m/s); NavWeaps captions the same rows "Range of CPBC 112 lbs. (50.8 kg) projectiles for MV = 2,700 fps (823 mps)"
+# footer: (none)
+# read: by eye from a page image on 2026-12-17; tabulated figures only
+# columns: range_yd | range_m | elev_dm | fall_dm | tof_s | vstrike_fps | vstrike_mps
+# conventions: angles are 'degrees minutes' exactly as printed
+5,000 | 4,570 | 2 22.7 | 3 0 | 6.57 | 1,939 | 591
+10,000 | 9,140 | 6 14.9 | 9 57 | 15.94 | 1,371 | 418
+15,000 | 13,720 | 13 6 | 23 38 | 29.42 | 1,098 | 335
+20,000 | 18,290 | 24 7 | 39 52 | 47.16 | 1,087 | 331
+24,500 | 22,400 | 41 4 | 56 27 | 71.41 | 1,159 | 353

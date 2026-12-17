@@ -14,8 +14,13 @@ Validity envelope (per reference doc):
   - homogeneous ductile plate
   - T/D in [0.1, 0.75]
 
-Holing limit not modeled separately by De Marre; HBL ≈ 0.92 × NBL is a
-common Okun-era convention, applied here with a flag in `notes`.
+De Marre gives one limit velocity; it has no holing limit, so the Result's
+`holing_limit_fps` is NaN (an earlier version reported 0.92 × NBL, a ratio
+with no source).
+
+The reference gives C only for homogeneous Cr-Ni steels (1.20–1.25). There is
+no sourced C for face-hardened plate, so the kernel refuses face-hardened
+armor unless the caller supplies a C.
 """
 
 from __future__ import annotations
@@ -25,29 +30,36 @@ import math
 from alpheidae.calc.kernels import (
     PenetrationKernel,
     ShotInputs,
-    is_face_hardened,
+    is_homogeneous,
+    obliquity_bracket,
     shell_caliber_density,
+    shot_number_problem,
+    unsourced_pqf_reason,
+    unusable_limit_reason,
 )
 from alpheidae.calc.result import (
+    MAX_STRIKABLE_OBLIQUITY_DEG,
     Applicability,
     ApplicabilityNote,
     Result,
-    ResultBracket,
+    refused_result,
 )
 from alpheidae.citations import Citation
-
 
 _DE_MARRE_C0 = 0.00005021
 _DE_MARRE_D_EXP = 0.07144
 _DE_MARRE_OUTER_EXP = 0.71429
-_HBL_TO_NBL_RATIO = 0.92  # Okun's customary HBL approximation when not native
+_NAN = float("nan")
 
 
-# Default per-armor De Marre C coefficients. The user may override per-call.
-# C ≈ 1.20–1.25 for Cr-Ni-steel armors such as STS at normal obliquity
-# (reference §1.3); C=1.21 reproduces M79APCLC for STS at 1-cal thickness.
+# De Marre C for homogeneous Cr-Ni-steel armor. Okun (NavWeaps, Hstfrmla.php,
+# IV.A): "later Chromium-Nickel-steel armors such as STS had normal-obliquity
+# 'C'-values of circa 1.2-1.25"; and (apShellVsArmor.php) C = 1.21 "gives a
+# value for the NBL very close to my M79APCLC program" at one caliber and
+# normal impact - for the 3-inch M79 on 3-inch plate, 1,570 against 1,583
+# ft/s. The user may override per call. No face-hardened default exists
+# (none is sourced).
 DE_MARRE_C_DEFAULT_HOMOGENEOUS = 1.21
-DE_MARRE_C_DEFAULT_FACE_HARDENED = 1.50  # rough; face-hardened plates vary widely
 
 
 _CITATION_DE_MARRE = Citation(
@@ -55,12 +67,6 @@ _CITATION_DE_MARRE = Citation(
     "(De Marre Nickel-Steel)",
     url="http://navweaps.com/index_nathan/Hstfrmla.php",
 )
-
-
-def _de_marre_C_for(armor) -> float:  # noqa: ANN001 — armor pydantic model
-    if is_face_hardened(armor):
-        return DE_MARRE_C_DEFAULT_FACE_HARDENED
-    return DE_MARRE_C_DEFAULT_HOMOGENEOUS
 
 
 def de_marre_v_nbl(
@@ -87,15 +93,50 @@ def de_marre_v_nbl(
     return C * math.sqrt(v_squared)
 
 
+def _plate_kind(inputs: ShotInputs) -> str:
+    """The armor type in words: face-hardened, wrought-iron."""
+    return inputs.armor.type.value.replace("_", "-")
+
+
 class DeMarreKernel(PenetrationKernel):
     name = "de_marre"
-    primary_target_class = "either"  # ductile primarily; FH usable but warns
+    # A homogeneous-plate formula. Any other plate needs a caller-supplied C
+    # (there is no sourced De Marre coefficient for it) and then warns.
+    primary_target_class = "either"
 
     def __init__(self, C_override: float | None = None):
         self._C_override = C_override
 
     def applicable(self, inputs: ShotInputs) -> ApplicabilityNote:
-        if abs(inputs.obliquity_deg) > 30.0:
+        problem = shot_number_problem(inputs)
+        if problem is not None:
+            return ApplicabilityNote(Applicability.REFUSE, "De Marre: " + problem)
+        if self._C_override is not None and not (
+                math.isfinite(self._C_override) and self._C_override > 0):
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                "De Marre: the coefficient C must be a finite number greater "
+                f"than zero; got {self._C_override!r}",
+            )
+        ob = abs(inputs.obliquity_deg)          # a negative angle is the mirror image
+        if not ob < MAX_STRIKABLE_OBLIQUITY_DEG:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"obliquity {inputs.obliquity_deg:.1f}° — the shell does not "
+                "strike this plate face",
+            )
+        unsourced = unsourced_pqf_reason(inputs.armor)
+        if unsourced is not None:
+            return ApplicabilityNote(Applicability.REFUSE, unsourced)
+        homogeneous = is_homogeneous(inputs.armor)
+        if not homogeneous and self._C_override is None:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                "De Marre Nickel-Steel is a homogeneous-plate formula and no "
+                f"sourced De Marre C exists for {_plate_kind(inputs)} "
+                "plate; refusing rather than guessing a coefficient",
+            )
+        if ob > 30.0:
             return ApplicabilityNote(
                 Applicability.REFUSE,
                 f"De Marre validity envelope is Ob ≤ 30°; got {inputs.obliquity_deg:.1f}°",
@@ -106,35 +147,52 @@ class DeMarreKernel(PenetrationKernel):
                 Applicability.WARN,
                 f"De Marre validity envelope is T/D in [0.1, 0.75]; got {t_over_d:.3f}",
             )
-        if is_face_hardened(inputs.armor):
+        if not homogeneous:
             return ApplicabilityNote(
                 Applicability.WARN,
-                "De Marre is calibrated for ductile homogeneous plate; "
-                "face-hardened result is approximate",
+                "De Marre is calibrated for ductile homogeneous plate; the "
+                f"{_plate_kind(inputs)} result uses the caller-supplied C",
             )
         return ApplicabilityNote(Applicability.OK, "")
 
     def compute(self, inputs: ShotInputs) -> Result:
         applicability = self.applicable(inputs)
-        # Even in REFUSE state we compute (the GUI shows applicability separately)
-        C = self._C_override if self._C_override is not None else _de_marre_C_for(inputs.armor)
-        nbl = de_marre_v_nbl(
+        if applicability.level is Applicability.REFUSE:
+            return refused_result(
+                self.name, inputs.striking_velocity_fps, applicability,
+                citations=[_CITATION_DE_MARRE],
+                obliquity_breakdown=inputs.obliquity_breakdown,
+            )
+        C = self._C_override if self._C_override is not None else DE_MARRE_C_DEFAULT_HOMOGENEOUS
+        nbl, unusable = unusable_limit_reason("De Marre", lambda: de_marre_v_nbl(
             plate_thickness_in=inputs.plate_thickness_in,
             diameter_in=inputs.projectile_diameter_in,
             weight_lb=inputs.projectile_weight_lb,
             obliquity_deg=inputs.obliquity_deg,
             C=C,
-        )
-        hbl = _HBL_TO_NBL_RATIO * nbl
+        ))
+        if unusable is not None:
+            return refused_result(
+                self.name, inputs.striking_velocity_fps,
+                ApplicabilityNote(Applicability.REFUSE, unusable),
+                citations=[_CITATION_DE_MARRE],
+                obliquity_breakdown=inputs.obliquity_breakdown,
+            )
 
-        bracket = _bracket(inputs, C)
+        bracket = obliquity_bracket(
+            self, inputs,
+            lambda ob: de_marre_v_nbl(
+                plate_thickness_in=inputs.plate_thickness_in,
+                diameter_in=inputs.projectile_diameter_in,
+                weight_lb=inputs.projectile_weight_lb,
+                obliquity_deg=ob, C=C,
+            ),
+        )
 
         notes: list[str] = [
-            "De Marre does not separately model holing limit; "
-            f"HBL approximated as {_HBL_TO_NBL_RATIO}×NBL per Okun convention.",
+            "De Marre gives a single limit velocity; it has no holing limit "
+            "(HBL not modelled by this formula).",
         ]
-        if applicability.level is Applicability.REFUSE:
-            notes.append(f"WARNING: {applicability.message}")
 
         intermediates = {
             "C_de_marre": C,
@@ -147,10 +205,10 @@ class DeMarreKernel(PenetrationKernel):
         return Result(
             kernel=self.name,
             naval_limit_fps=nbl,
-            holing_limit_fps=hbl,
+            holing_limit_fps=_NAN,
             striking_velocity_fps=inputs.striking_velocity_fps,
             pct_nbl_of_strike=100.0 * inputs.striking_velocity_fps / nbl,
-            pct_hbl_of_strike=100.0 * inputs.striking_velocity_fps / hbl,
+            pct_hbl_of_strike=_NAN,
             bracket=bracket,
             intermediates=intermediates,
             formula_used=(
@@ -162,26 +220,3 @@ class DeMarreKernel(PenetrationKernel):
             obliquity_breakdown=inputs.obliquity_breakdown,
             notes=notes,
         )
-
-
-def _bracket(inputs: ShotInputs, C: float) -> ResultBracket:
-    """±2.5° Ob bracket on NBL/HBL (V perturbation only affects %strike, not NBL)."""
-    base_args = dict(
-        plate_thickness_in=inputs.plate_thickness_in,
-        diameter_in=inputs.projectile_diameter_in,
-        weight_lb=inputs.projectile_weight_lb,
-        C=C,
-    )
-    # Clamp the +2.5° perturbation below 90° — cos(Ob) ≤ 0 raises in the solver
-    # (reachable via deck scenarios where Ob ≥ 87.5°).
-    nbl_low = de_marre_v_nbl(
-        obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base_args)
-    nbl_high = de_marre_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base_args)
-    if nbl_low > nbl_high:
-        nbl_low, nbl_high = nbl_high, nbl_low
-    return ResultBracket(
-        nbl_low_fps=nbl_low,
-        nbl_high_fps=nbl_high,
-        hbl_low_fps=_HBL_TO_NBL_RATIO * nbl_low,
-        hbl_high_fps=_HBL_TO_NBL_RATIO * nbl_high,
-    )

@@ -7,7 +7,9 @@ authors:
   - family-names: Stokes
     given-names: David
 title: "Alpheidae: Naval Penetration Simulator"
-version: 1.5.0
+# Keep equal to `version` in pyproject.toml and `__version__` in
+# src/alpheidae/__init__.py (tests/test_data_packaging.py checks it).
+version: 2.1.0
 url: "https://github.com/Fallt0earth/Alpheidae"
 references:
   - type: article

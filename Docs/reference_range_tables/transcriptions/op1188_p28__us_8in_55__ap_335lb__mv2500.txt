@@ -1,0 +1,27 @@
+# source: Ordnance Pamphlet 1188, Abridged Range Tables for U.S. Naval Guns, Bureau of Ordnance, 13 June 1944
+# url: https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf
+# printed_page: 28
+# pdf_page: 37
+# heading: 8-IN. 55-CAL. GUN / 335-Lb. A. P. Projectile / I. V. 2500 f. s. / (Service Charge)
+# footer: Data from O. P. 807
+# drift_twist: 1/25
+# read: by eye from the page image on 2026-12-17; every row's digits then compared with the PDF's OCR text layer
+# columns: range_yd | elev_dm | fall_dm | tof_s | vstrike_fps | drift_yd | danger_yd | max_ord_ft
+# conventions: angles are 'degrees minutes' exactly as printed; '-' = no degrees printed (under 1 degree) or a blank cell
+1,000 | - 27.4 | - 29 | 1.23 | 2,412 | .2 | 1,000 | 6
+2,000 | - 55.9 | - 59 | 2.50 | 2,325 | .7 | 541 | 25
+4,000 | 1 57.2 | 2 09 | 5.17 | 2,156 | 3 | 189 | 107
+6,000 | 3 05.6 | 3 35 | 8.07 | 1,995 | 8 | 109 | 261
+8,000 | 4 22.4 | 5 21 | 11.22 | 1,843 | 15 | 72 | 505
+10,000 | 5 48.5 | 7 31 | 14.65 | 1,702 | 25 | 51 | 862
+12,000 | 7 25.7 | 10 06 | 18.40 | 1,574 | 39 | 37 | 1,364
+14,000 | 9 16.0 | 13 12 | 22.51 | 1,463 | 58 | 28 | 2,045
+16,000 | 11 21.2 | 16 51 | 26.99 | 1,371 | 84 | 22 | 2,945
+18,000 | 13 43.7 | 21 03 | 31.88 | 1,298 | 118 | 17 | 4,120
+20,000 | 16 26.9 | 25 44 | 37.22 | 1,248 | 161 | 14 | 5,650
+22,000 | 19 34.2 | 30 47 | 43.10 | 1,221 | 216 | 11 | 7,590
+24,000 | 23 10 | 36 06 | 49.56 | 1,211 | 286 | 9 | 10,070
+26,000 | 27 25 | 41 35 | 56.81 | 1,219 | 376 | 8 | 13,280
+28,000 | 32 39 | 47 22 | 65.46 | 1,244 | 498 | 6 | 17,610
+30,000 | 40 43 | 54 27 | 77.79 | 1,294 | 704 | 5 | 24,770
+30,500 | 45 17 | 57 44 | 84.15 | 1,325 | 823 | 4 | 28,880

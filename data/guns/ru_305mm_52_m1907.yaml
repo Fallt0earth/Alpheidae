@@ -16,10 +16,16 @@ shells:
     cap_type: hard
     new_gun_mv_fps: 2500.0
     fh80_nation_index: 8
-    fh80_projectile_index: 6
+    fh80_projectile_index: 6  # BAS RU #6 by class (capped AP, 1907-45) - see notes
+    notes: |
+      FH80 class RU #6 (FH80SBM1.BAS:1184): "Post-1906 'Tough'-capd APC (Brit Mk 5 APC w/thn cap)(3-4% TNT flr)(1907-45)".
+      By class, not named by Okun: RU #6 is the only capped AP class of the Russian menu from 1907 on, and Okun's definition of its cap type names "RUSSIAN POST-1907 APC" (FH80SBM1.BAS:81-83). He bases the class on the British Mk 5A APC, "(USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:440-441).
+      Evidence: NavWeaps labels the shell APC - "APC mod 1911 - 1,038 lbs. (470.9 kg)" (https://www.navweaps.com/Weapons/WNRussian_12-52_m1907.php).
     _sources:
       - source: "navweaps.com/Weapons/WNRussian_12-52_m1907.php"
         url: "http://navweaps.com/Weapons/WNRussian_12-52_m1907.php"
+range_table_ids:
+  - ru_305mm_52_m1907__apc_m1911__mv2500
 _sources:
   - source: "Reference Doc §4.7"
 notes: |

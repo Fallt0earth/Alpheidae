@@ -1,0 +1,28 @@
+id: fr_330mm_50_m1931__opfk_mle1935__mv2854
+gun_id: FR_330mm_50_M1931
+shell_id: FR_330mm_m1931_opfk_m1935_apc
+mv_fps: 2854.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Range with 1,235 lbs. (560 kg) SAPC\" - the caption gives no muzzle velocity"
+    url: "https://www.navweaps.com/Weapons/WNFR_13-50_m1931.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.287: range and elevation table for 870 m/s (cross-check, all rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 5,000 m steps, velocities in m/s; the yard figures are
+  the metre figures converted to the nearest yard). Nothing is interpolated.
+
+  Cross-check: Campbell p.287 prints the same six rows under the heading "Range and Elevation
+  Data for 870m/s (2854f/s) MV"; read from a page image, every figure agrees with NavWeaps.
+
+  Six rows (10,000 to 35,000 m). NavWeaps' seventh row, 35.0 degrees = 45,604 yards (41,700
+  m), has no striking velocity or angle of fall and is left out.
+
+  Muzzle velocity basis: 870 m/s (2,854 fps) is the velocity Campbell's table is headed with
+  and the figure in the shell record.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__fr_330mm_50_m1931__opfk_mle1935__mv2854.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

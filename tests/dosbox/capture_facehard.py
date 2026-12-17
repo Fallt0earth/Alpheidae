@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # v1.5 Item 9: path discovery via env var > standard install locations.
 # Override with $NAVPEN_DOSBOX_EXE or $DOSBOX_EXE if your install is elsewhere.
 import sys as _sys
+
 _sys.path.insert(0, str(REPO_ROOT / "src"))
 from alpheidae.data.packaging import find_dosbox_exe  # noqa: E402
 
@@ -96,7 +97,8 @@ CASES: list[FHCase] = [
     # 6. Yamato 46cm Type 91 (capped) vs VH (Vickers Hardened, armor 16, JP proj 9)
     FHCase("yamato_46cm_vh_16in_0deg", 16.0, 16, 6, 9, 18.07, 3219.0, 2400.0, 2000, 0),
     FHCase("yamato_46cm_vh_16in_30deg", 16.0, 16, 6, 9, 18.07, 3219.0, 2400.0, 2000, 30),
-    # 7. Italian 381 mm Granata Perforante vs Terni (armor 15, IT proj 12)
+    # 7. Italian 381 mm APC (the 1,950-lb "Palla"; IT proj 12 = Italian-design
+    #    15-38cm APC) vs Terni (armor 15)
     FHCase("littorio_381mm_terni_12in_0deg", 12.0, 15, 5, 12, 15.0, 1950.0, 1450.0, 2300, 0),
     FHCase("littorio_381mm_terni_12in_30deg", 12.0, 15, 5, 12, 15.0, 1950.0, 1450.0, 2300, 30),
     # 8. Richelieu 380mm vs French (armor 25, FR proj 8 = French 1940 APC)
@@ -132,10 +134,18 @@ CASES: list[FHCase] = [
     FHCase("bismarck_38cm_wwiicla_14in_30deg", 14.0, 20, 3, 15, 14.96, 1764.0, 1300.0, 2200, 30),
     # 18. Cross-nation: KGV 14" vs KC n/A
     FHCase("kgv_14in_kcna2_12in_30deg", 12.0, 10, 2, 16, 14.0, 1590.0, 1180.0, 2000, 30),
-    # 19. US 14"/50 Mk B (proj 17) vs WWII Class A
+    # 19. US projectile class 17 with 14-in 1,500-lb inputs vs WWII Class A.
+    #     LABEL NOTE: the menu gives class 17 as "8-in Mk 19-4-6 APC"; the 14-in
+    #     Mk 16 is class 19 (Mods 1-6) / 20 (Mods 7-11), FH80SBM2.BAS:1354-1359.
+    #     Kept as captured (case name included): parity does not depend on which
+    #     historical shell a class stands for.
     FHCase("us_14_50_mk16_wwiicla_10in_0deg", 10.0, 20, 1, 17, 14.0, 1500.0, 1125.0, 2300, 0),
     FHCase("us_14_50_mk16_wwiicla_10in_30deg", 10.0, 20, 1, 17, 14.0, 1500.0, 1125.0, 2300, 30),
-    # 20. WWI matchup: US 14"/45 Mk 1 (proj 16) vs US Class A WWI (armor 19)
+    # 20. US projectile class 16 with 14-in 1,400-lb inputs vs US Class A WWI
+    #     (armor 19). LABEL NOTE: the menu gives class 16 as "3-in Mk 29-1/30-1
+    #     (to 1944) and 8-in Mk 19-1-3 (to 1941) & ACD Mk 20-1 APC" (hard cap), not
+    #     a WWI 14-in shell (those are the soft-capped classes 8 / 9). Kept as
+    #     captured.
     FHCase("us_14_45_wwicla_8in_0deg", 8.0, 19, 1, 16, 14.0, 1400.0, 1050.0, 2400, 0),
     # 21. Bayern 38cm SK L/45 (DE proj 8, apcap=3 thin-cap) vs BR_WWI_KC (armor 12)
     FHCase("bayern_38cm_brwwikc_12in_0deg", 12.0, 12, 3, 8, 14.96, 1653.0, 1250.0, 2300, 0),
@@ -157,7 +167,8 @@ CASES: list[FHCase] = [
     # 26. Hood 15" APC vs HARVEY_MS at TA=6 (thin → nonzero VDFTHIN, ~12% VHSHAT delta vs pre-fix)
     FHCase("hood_15in_harvey_ms_6in_0deg",   6.0, 3, 2, 16, 15.0, 1938.0, 1450.0, 1800,  0),
     FHCase("hood_15in_harvey_ms_6in_30deg",  6.0, 3, 2, 16, 15.0, 1938.0, 1450.0, 1800, 30),
-    # 27. US 14"/45 Mk 1 (BEND=0 standard AP) vs US Class A WWI (idx 19, SOFTSHAT=0)
+    # 27. US class 16 (BEND=0 hard-capped APC; see the label note at 20) with
+    #     14-in inputs vs US Class A WWI (idx 19, SOFTSHAT=0)
     #     Baseline for SOFTSHAT=0 path; OBCRIT bonus does NOT fire (BEND=0).
     FHCase("us_14_45_wwicla_8in_30deg",      8.0, 19, 1, 16, 14.0, 1400.0, 1050.0, 2200, 30),
     # 28. KGV 14" APC (BR proj 16, BEND=1) vs WWI_CLA (idx 19, SOFTSHAT=0) — fires
@@ -169,19 +180,23 @@ CASES: list[FHCase] = [
     #     proj.apcap=0/-1 (uncapped/hood) → HARD=0/-1 → SHAT=1 vs all FH armors;
     #     proj.apcap=1 (soft cap) → SHAT=1 at OB > 20° or vs SOFTSHAT=1 armor.
 
-    # 29. US Midvale tough-steel AP uncapped (US proj 5, apcap=0) vs KCAA1894
-    #     (armor 7) — Tsushima-era pre-cap path. SHAT=1 + HARD≠2 sub-tree.
-    FHCase("us_pre1900_ap_kcaa1894_8in_15deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 15),
-    FHCase("us_pre1900_ap_kcaa1894_8in_30deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 30),
+    # 29. US Midvale tough-steel AP uncapped (US proj 5, apcap=0; menu dates
+    #     1895-1910) vs KCAA1906 (armor 7, "Improved KC for DREADNOUGHT-type
+    #     ships (1906-1910)", FH80SBM2.BAS:942; KCAA1894 is armor 6) — pre-cap
+    #     path. SHAT=1 + HARD≠2 sub-tree.
+    FHCase("us_pre1900_ap_kcaa1906_8in_15deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 15),
+    FHCase("us_pre1900_ap_kcaa1906_8in_30deg", 8.0, 7, 1, 5, 12.0, 850.0, 700.0, 2400, 30),
     # 30. US post-1911 soft-capped APC (US proj 8, apcap=1, cardonald=2)
     #     vs WWII Class A (armor 20) at OB=30° — soft cap fails at OB > 20°.
     FHCase("us_softcap_wwiicla_12in_30deg",   12.0, 20, 1, 8, 14.0, 1500.0, 1100.0, 2200, 30),
-    # 31. British 8" Mk 1B SAPC (BR proj 11, apcap=-1 hood) vs KCNA2 (SOFTSHAT=1)
-    #     — interwar Hood-only path. SHAT=1 + HARD≠2 sub-tree.
+    # 31. British post-WWI CPBC/SAP class with hood (BR proj 11, apcap=-1) with
+    #     8-in 256-lb inputs vs KCNA2 (SOFTSHAT=1) — interwar Hood-only path.
+    #     SHAT=1 + HARD≠2 sub-tree. LABEL NOTE: the 8-in Mk 1B SAPC itself is BR
+    #     proj 12 (hard cap, FH80SBM1.BAS:692); the case name is kept as captured.
     FHCase("br_8in_sapc_kcna2_8in_25deg",      8.0, 10, 2, 11, 8.0, 256.0, 200.0, 2700, 25),
 
     # ---- v1.6 batch — VSCRIT dispatch (cut corner #8 closure regression) ----
-    # 32. British Cardonald 15" Mk IIIa (BR proj 17, cardonald=1, bend=1, critagl=-38)
+    # 32. British 15" Mk 17B 'Cardonald' (BR proj 17, cardonald=1, bend=1, critagl=-38)
     #     vs BR_WWI_KC (armor 12, SOFTSHAT=2). For BEND=1 with SOFTSHAT≠0,
     #     OBCRIT = |critagl| = 38° (no +6 bonus because cartwl=0). At OB=50°
     #     we trigger BENDLOGIC's `ob_deg > obcrit` branch which dispatches on

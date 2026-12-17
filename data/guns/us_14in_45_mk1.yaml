@@ -16,10 +16,15 @@ shells:
     cap_type: hard
     new_gun_mv_fps: 2600.0
     fh80_nation_index: 1
-    fh80_projectile_index: 16
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). The BAS US menu names no 14-in Mark of this era (the only 14-in AP it names is the Mk 16). The menu's two soft-capped Navy classes of 1911-23 (APCAP = 1, FH80SBM1.BAS:138-141) differ by maker - 'Midvale Unbreakable 1916' lots are US #9, all others US #8 - and the maker is not identified: NavWeaps lists four Marks at this weight ("AP Marks 5, 6 and 7 (Early AP)" and "AP Mark 8 Mods 1 to 10") and says "Each Contractor was responsible for the design and function of the AP Cap and windshield." (https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php). The record's cap_type (hard) matches neither class.
+      Candidates: US #8 "Ave. Navy 1911-23 APC except Navy Midvale 8-in Mk 11 (1911) & 'Midvale 1916'"; US #9 "Navy Midvale 8-in Mk 11 (1911) & all Navy 'Midvale Unbreakable 1916' APC".
     _sources:
       - source: "navweaps.com/Weapons/WNUS_14-45_mk1.php"
         url: "http://navweaps.com/Weapons/WNUS_14-45_mk1.php"
+range_table_ids:
+  - us_14in_45_mk1__ap_1400lb__mv2600
 _sources:
   - source: "Reference Doc §4.8"
 notes: |

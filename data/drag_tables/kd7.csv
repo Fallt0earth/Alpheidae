@@ -1,37 +1,52 @@
-# KD7 drag function — Mach number vs zero-yaw drag coefficient.
+# KD7 drag function - an ARTICLE table. It is not part of the 1984 listing.
 #
-# Source: W. R. Jurens, "Exterior Ballistics with MICROCOMPUTERS",
-#   Warship International No. 1, 1984, p. 68 (column "MACH NO VS KD7 FUNCTION").
-# Use:    blunt-nose / pre-WWII naval AP shells without modern hood-cap streamlining.
+# Source: W. J. Jurens, "Exterior Ballistics with MICROCOMPUTERS", Warship
+#   International No. 1, 1984, p. 68 (PDF page 20), column "MACH NO VS KD7
+#   FUNCTION". All 24 anchors, as printed.
 #
-# Transcribed from the scanned PDF page 19 (PDF index) / journal page 68.
-# These are the article's anchor points; mksheppard's 2018 BAS extension
-# (Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Extra_Tables.BAS, T=2 branch)
-# densifies them to a 0.05-Mach grid via cubic interpolation. We carry the
-# article-original sparse anchors here so primary-source provenance is preserved;
-# the integrator does linear interpolation between rows.
-mach,cd
-0.5,0.046
-0.75,0.046
-0.809,0.0482
-0.84,0.05
-0.875,0.054
-0.925,0.0625
-0.94,0.0675
-1.0,0.146
-1.02,0.156
-1.06,0.1595
-1.165,0.155
-1.235,0.15
-1.35,0.1425
-1.5,0.1345
-1.75,0.125
-2.0,0.1163
-2.25,0.11
-2.5,0.1045
-2.72,0.0998
-3.0,0.0944
-3.25,0.0885
-3.5,0.0825
-4.0,0.072
-4.5,0.0603
+# The listing (Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS)
+#   carries only KD8 in its M()/K() arrays. The article says (p. 61): "If values
+#   of other drag functions are required they can be taken from the tabulations
+#   on page 67". This file holds the KD7 column the way lines 140-200 would hold
+#   it if it were typed in in place of KD8 - anchor n in array slot n - and the
+#   port applies the same line 940-970 lookup to it (see kd8.csv for the lines).
+#   Consequences of that lookup: below Mach 0.5, line 970 at X = 1 extrapolates
+#   the first segment, which is flat at 0.046 here (slots 0 and 1 are equal);
+#   above Mach 4.5 the listing would stop with ?BAD SUBSCRIPT ERROR and the port
+#   raises KdOutOfRange.
+#
+# This is NOT the table selected by "KD7  = 2" in
+#   Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Extra_Tables.BAS (line 140).
+#   That 2018 table is a LINEAR resample of the anchors below onto a 0.05-Mach
+#   grid (every node is within 5e-7 of straight-line interpolation between
+#   them). Resampling cuts the corners at the anchors that are off that grid
+#   (.809 .84 .875 .925 .94 1.02 1.06 1.165 1.235 2.72): its KD differs from
+#   this table by up to 12.8 % (at Mach 0.94).
+#
+# Use: not used by the GUI estimator (which uses KD8). Selectable in
+#   tools/fit_form_factor.py --drag-table KD7.
+slot,mach,kd
+0,0.5,0.046
+1,0.75,0.046
+2,0.809,0.0482
+3,0.84,0.05
+4,0.875,0.054
+5,0.925,0.0625
+6,0.94,0.0675
+7,1,0.146
+8,1.02,0.156
+9,1.06,0.1595
+10,1.165,0.155
+11,1.235,0.15
+12,1.35,0.1425
+13,1.5,0.1345
+14,1.75,0.125
+15,2,0.1163
+16,2.25,0.11
+17,2.5,0.1045
+18,2.72,0.0998
+19,3,0.0944
+20,3.25,0.0885
+21,3.5,0.0825
+22,4,0.072
+23,4.5,0.0603

@@ -24,7 +24,10 @@ shells:
     fuze: 'Bdz (base detonating)'
     fuze_delay_s: 0.035
     fh80_nation_index: 3
-    fh80_projectile_index: 3  # German 8" or nearest German AP entry — APPROXIMATION
+    fh80_projectile_index: 13  # BAS DE #13 names "WWII 20.3cm L/4.4 (HIPPER)" - see notes
+    notes: |
+      FH80 class DE #13 (FH80SBM1.BAS:860): "WWII 20.3cm L/4.4 (HIPPER) and Prototype 30.5cm L/4.4 & 1944 15cm L/4.6 APC".
+      Named by Okun: "WWII 20.3cm L/4.4 (HIPPER)".
     _sources:
       - source: 'NavWeaps — Germany 20.3 cm/60 SK C/34, Ammunition (per M.Dv. Nr. 170,40)'
         url: 'http://www.navweaps.com/Weapons/WNGER_8-60_skc34.php'
@@ -47,7 +50,12 @@ shells:
     fuze: 'Bdz base fuze'
     fuze_delay_s: 0.025
     fh80_nation_index: 3
-    fh80_projectile_index: 3
+    fh80_projectile_index: 9  # BAS DE #9 names the base-fuzed "Spgr.m.Bdz.u.Hb." of 15-28.3cm - see notes
+    notes: |
+      FH80 class DE #9 (FH80SBM1.BAS:856): "Krupp WWII 15-28.3cm 'Special' SAP w/'Grundring' (Spgr.m.Bdz.u.Hb.)(1930-45)".
+      Named by Okun: "15-28.3cm 'Special' SAP w/'Grundring' (Spgr.m.Bdz.u.Hb.)".
+      Evidence: NavWeaps gives the designation "20.3 cm Spgr. L/4,7 Bdz (m.Hb)" (https://www.navweaps.com/Weapons/WNGER_8-60_skc34.php) - a base-fuzed (Bdz) Sprenggranate with ballistic cap (m.Hb), the shell type the menu names. The hood (Grundring, APCAP = -1) is Okun's statement about the type - menu note "(5) 'Grundring'(US='Hood') is thin AP-cap-like nose sheath to hold windscreen." (FH80SBM1.BAS:874); NavWeaps does not mention it.
+      This registry types the shell HE. In Okun's menu it is a base-fuzed SAP class, which is why it has a FACEHARD class while nose-fuzed HE has none.
     _sources:
       - source: 'NavWeaps — Germany 20.3 cm/60 SK C/34'
         url: 'http://www.navweaps.com/Weapons/WNGER_8-60_skc34.php'
@@ -67,8 +75,8 @@ shells:
     avg_gun_mv_fps: 2950
     fuze: 'Kz nose fuze'
     fuze_delay_s: 0.0
-    fh80_nation_index: 3
-    fh80_projectile_index: 3
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE (nose-fuzed): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — Germany 20.3 cm/60 SK C/34'
         url: 'http://www.navweaps.com/Weapons/WNGER_8-60_skc34.php'
@@ -84,7 +92,7 @@ notes: |
   Highest-MV 8" gun in WW2 (3,035 fps / 925 mps). Long range (33.5 km @ 37°)
   but high barrel wear (300-500 EFC). Started Hood boat-deck fire 24 May 1941.
   Combined cartridge (brass case rear charge + bag fore charge) — German
-  practice. FH80 projectile_index is APPROXIMATION (Okun's German 8" entry
-  may not exist). Burster = Fp series (TNT/HND/PETN-based mixtures), not
+  practice. FH80 mapping: see the shell notes (BAS DE #13 names the
+  20.3cm L/4.4 of the HIPPER class; DE #9 names the base-fuzed Spgr.). Burster = Fp series (TNT/HND/PETN-based mixtures), not
   pure TNT. Penetration data: German curves give 24 cm FH @ 9,500 m / 10 cm FH
   @ 18,300 m for APC L/4,4.

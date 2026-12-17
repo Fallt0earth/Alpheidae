@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "alpheidae"
-version = "2.0.0"
+version = "2.1.0"
 description = "Alpheidae — naval armor penetration simulator (1905-1945) for academic historians; open-source successor to Nathan Okun's FACEHARD 8.0"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,17 +33,25 @@ dev = [
 [project.scripts]
 alpheidae = "alpheidae.__main__:main"
 
+# Supported ways to run Alpheidae: an EDITABLE install of a source checkout
+# (`pip install -e .[dev]`) or the PyInstaller build (build/pyinstaller_app.spec).
+# The curated `data/` directory lives at the repository root, outside the
+# package, so a regular (non-editable) `pip install .` builds a wheel WITHOUT
+# it; such an install starts only with the environment variable
+# ALPHEIDAE_DATA_DIR pointing at a copy of `data/`, and otherwise stops with
+# "Alpheidae could not find its data files". See
+# `alpheidae.data.packaging.data_root`.
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-alpheidae = ["py.typed", "resources/*.ico", "resources/*.png"]
+alpheidae = ["resources/*.ico", "resources/*.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
     "regression: published-data regression tests; gate for kernel changes",
-    "facehard_parity: parity vs FACEHD80.EXE captured outputs (±1 ft/s gate)",
+    "facehard_parity: parity vs FACEHD80.EXE captured outputs (the named fixtures and the bulk corpus of stored EXE runs)",
     "gui: requires Qt (offscreen platform OK)",
 ]
 
@@ -56,12 +64,14 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["E501"]
 
 # Coverage is opt-in (run via build/run_coverage.ps1) — not wired into the
-# default `pytest` invocation so the suite stays a clean ~10s sanity gate.
-# Deliberately no `fail_under` threshold: this is an investigative tool to
-# spot untested kernel branches, not a CI gate. The Okun BAS port has rare
-# dispatch tails that may genuinely never fire in our 57-fixture corpus,
-# and writing busywork tests just to hit a percent number would degrade the
-# signal of the existing parity / validation suites.
+# default `pytest` invocation so the suite stays a quick sanity gate (about
+# half a minute). Deliberately no `fail_under` threshold: this is an
+# investigative tool to spot untested kernel branches, not a CI gate. The
+# Okun BAS port has dispatch tails that the program's own tables can never
+# reach (Docs/v2.1-CHECKPOINT.md lists what is known about each), and
+# writing busywork tests just to hit a percent number would degrade the
+# signal of the parity and validation suites. What matters for the ports is
+# which lines the stored EXE runs execute, not the percentage.
 [tool.coverage.run]
 source = ["src/alpheidae"]
 branch = true

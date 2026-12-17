@@ -1,0 +1,27 @@
+# source: Ordnance Pamphlet 1188, Abridged Range Tables for U.S. Naval Guns, Bureau of Ordnance, 13 June 1944
+# url: https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf
+# printed_page: 40a (OP 1188 Change 1)
+# pdf_page: 51
+# heading: 12 IN. 50 CAL. GUN / 740 Lb. H.C. Projectile / I.V. 3000 f.s. / (Service Charge for 870 Lb. Projectiles)
+# footer: Data from O.P. 1281
+# drift_twist: 1/32
+# read: by eye from the page image on 2026-12-17. The page is a hand-lettered insert: the PDF's OCR text layer is unusable for it, so the reading has no second, independent check apart from the NavWeaps rows noted in Docs/range_table_verification.md
+# note: the page writes its figures without thousands separators (1000, 2904, 10370); commas are added here to match the other transcriptions
+# note: as printed, the angle of elevation is greater than the angle of fall at 1,000 yd (28.4' against 19'), 2,000 yd (48.1' against 40') and 4,000 yd (1 deg 30.3' against 1 deg 29')
+# columns: range_yd | elev_dm | fall_dm | tof_s | vstrike_fps | drift_yd | danger_yd | max_ord_ft
+# conventions: angles are 'degrees minutes' exactly as printed; '-' = no degrees printed (under 1 degree) or a blank cell
+1,000 | - 28.4 | - 19 | 1.02 | 2,904 | .1 | 1,000 | 4
+2,000 | - 48.1 | - 40 | 2.07 | 2,807 | .6 | 2,000 | 17
+4,000 | 1 30.3 | 1 29 | 4.28 | 2,613 | 3 | 281 | 74
+6,000 | 2 16.9 | 2 27 | 6.67 | 2,420 | 6 | 159 | 179
+8,000 | 3 08.7 | 3 38 | 9.26 | 2,232 | 12 | 105 | 344
+10,000 | 4 06.6 | 5 05 | 12.08 | 2,053 | 20 | 75 | 584
+12,000 | 5 11.6 | 6 52 | 15.14 | 1,888 | 32 | 56 | 920
+14,000 | 6 25.0 | 9 02 | 18.50 | 1,731 | 48 | 42 | 1,375
+16,000 | 7 47.8 | 11 39 | 22.16 | 1,589 | 69 | 32 | 1,975
+18,000 | 9 21.2 | 14 47 | 26.14 | 1,466 | 96 | 25 | 2,750
+20,000 | 11 06.3 | 18 25 | 30.48 | 1,366 | 130 | 20 | 3,740
+22,000 | 13 04.4 | 22 31 | 35.18 | 1,285 | 173 | 16 | 4,990
+24,000 | 15 15.8 | 26 59 | 40.23 | 1,229 | 227 | 13 | 6,530
+26,000 | 17 40.3 | 31 37 | 45.60 | 1,194 | 291 | 11 | 8,405
+27,779 | 20 00 | 35 46 | 50.64 | 1,179 | 359 | 9 | 10,370

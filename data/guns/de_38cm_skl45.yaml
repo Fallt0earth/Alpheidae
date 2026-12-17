@@ -16,7 +16,10 @@ shells:
     cap_type: hard
     new_gun_mv_fps: 2625.0
     fh80_nation_index: 3
-    fh80_projectile_index: 8
+    fh80_projectile_index: 8  # BAS DE #8 names "28.3-38cm L/3.2-3.6 APC (1911-18)" - see notes
+    notes: |
+      FH80 class DE #8 (FH80SBM1.BAS:855): "Krupp Tough-capped 28.3-38cm L/3.2-3.6 APC w/blok-TNT & delay fuze (1911-18)".
+      Named by Okun: "Krupp Tough-capped 28.3-38cm L/3.2-3.6 APC".
     _sources:
       - source: "navweaps.com/Weapons/WNGER_15-45_skc13.php"
         url: "http://navweaps.com/Weapons/WNGER_15-45_skc13.php"

@@ -14,8 +14,9 @@ build/htmlcov/
 # archive — see Docs/exterior_ballistics_provenance.md §1). BAS sources next
 # to it ARE tracked.
 Docs/Jurens_Ballistics/*.pdf
-# Scratch screenshots and the placeholder source image used to derive the
-# bundled icon (src/alpheidae/resources/alpheidae.{ico,png})
+# Scratch screenshots and the retired placeholder photo that the bundled icon
+# used to be derived from. The icon now comes from the logo master in
+# assets/branding/ via tools/make_icons.py.
 Docs/Screenshot*.png
 image.png
 # PyInstaller intermediate workdir

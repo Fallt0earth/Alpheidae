@@ -1,0 +1,73 @@
+   BALLISTIC LIMIT COMPUTATION FOR A NON-DEFORMING MONOBLOC AP SHOT WITH WWII
+       U.S. ARMY 3-INCH M79 1.667-CALIBER-RADIUS TANGENT-OGIVE NOSE SHAPE
+ VS U.S. NAVY CLASS 'B' ARMOR OR STS OF 225 BRINELL/115,000 PSI TENSILE STRENGTH
+   (THIS ARMOR HAS A QUALITY FACTOR OF 1.00 AND A PERCENT ELONGATION OF 25%)
+ [PLATE THICKNESS RANGE VERSUS NAVY B.L., ENERGY DENSITY, & N.B.L.(NOSE-FIRST)]
+
+Press RETURN with no entry to repeat previously entered value.
+Exit hole in plate back at NBL is circular at OB <= 45 deg; oval above this OB.
+Linear interpolation used here to be compatible with other nose shape formulae.
+Maximum NBL allowed is 3500 feet/second; program terminates printout next pass.
+Plate Thickness T & Projectile Diameter D in inches. NBL/NBLNF in Feet/Second.
+Obliquity Angle OB in Degrees (0 Degree=Normal=Right-Angles to Plate Surface).
+NBLNF is Nose-First Penetration NBL and is sometimes greater than regular NBL.
+  NBLNF > NBL when Base-First Penetration happens at the NBL, which occurs for
+  thin plates (under 0.25 caliber) hit at OB > 67.5 degrees for T/D < 0.1 or
+  hit at OB > 65 degrees for T/D = 0.1-0.2499. Otherwise, ALL penetrations are
+  Nose-First Penetrations. NBLNF is an estimate based on limited data.
+ENERGY is projectile's regular NBL kinetic energy divided by the volume of a
+  cylindrical hole of projectile diameter entirely through the plate (minimum
+  possible hole size); what is called that NBL's 'Actual Energy Density'.
+ECOSOB^2 is the A.E.D. times the square of COS(OB), where OB=Obliquity Angle--
+  that is, using the NBL component that is 'normal' to the plate surface--and
+  it is called the 'Normal Energy Density'.  It is convenient for graphing.
+ENERGY and ECOSOB^2 are in Foot-Pounds/Cubic Inch (= Work/Volume).
+Projectile Diameter (Inches): 16.0
+Projectile Total Weight (Pounds): 2700.0
+
+MAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 96 INCHES
+MINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .016 INCH
+
+Minimum Plate Thickness (Inches): 12.0
+Maximum Plate Thickness (Inches): 12.0
+Thickness Step = 0 inches
+Plate Quality Factor (Dimensionless): 1.0
+Plate Percent Elongation (10% Minimum): 25.0
+Obliquity (Degrees) (80 Degrees Maximum): 30.0
+
+ Steel Monobloc AP Shot Projectile with 1.667-Caliber-Radius Tangent-Ogive Nose
+ of WWII U.S. Army 3-Inch M79 AP Projectile Vs US Navy WWII Class 'B' Armor or
+    STS of 225 Brinell/115,000 PSI Tensile Stength (No Projectile Damage)
+
+Plate Quality is 1.00 for Above Armor -- Plate Quality Used Here is 1 
+Plate Percent Elongation is 25% for Above Armor -- P.E. Used Here is 25 
+
+Plate Thickness T & Projectile Diameter D in inches. NBL/NBLNF in Feet/Second.
+Obliquity Angle OB in Degrees (0 Degree=Normal=Right-Angles to Plate Surface).
+NBLNF is Nose-First Penetration NBL and is sometimes greater than regular NBL.
+  NBLNF > NBL when Base-First Penetration happens at the NBL, which occurs for
+  thin plates (under 0.25 caliber) hit at OB > 67.5 degrees for T/D < 0.1 or
+  hit at OB > 65 degrees for T/D = 0.1-0.2499. Otherwise, ALL penetrations are
+  Nose-First Penetrations. NBLNF is an estimate based on limited data.
+ENERGY is projectile's regular NBL kinetic energy divided by the volume of a
+  cylindrical hole of projectile diameter entirely through the plate (minimum
+  possible hole size); what is called that NBL's 'Actual Energy Density'.
+ECOSOB^2 is the A.E.D. times the square of COS(OB), where OB=Obliquity Angle--
+  that is, using the NBL component that is 'normal' to the plate surface--and
+  it is called the 'Normal Energy Density'.  It is convenient for graphing.
+ENERGY and ECOSOB^2 are in Foot-Pounds/Cubic Inch (= Work/Volume).
+
+Projectile Diameter = 16 inches -- Projectile Total Weight = 2700 pounds
+Impact Obliquity Angle = 30 degrees
+Plate Actual Thickness Range is 12 to 12 inches(= .75 to .75 cal)
+Step is 0 inch (= 0 cal)
+
+    T     T/D       NBL    ENERGY    ECOSOB^2     NBLNF   ENRGNF    ENFCOB^2
+
+12.0000  0.7500    1255     27364      20523      =NBL    =ENRGY    =ECSOB^2
+
+Finished!
+
+Y or N answer will start NEW PAGE on printer; P answer stays on same page.
+Another run? (Y=Yes/N=No/P=Yes but only projectile & run data) No
+

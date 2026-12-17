@@ -24,7 +24,10 @@ shells:
     fuze: 'Soviet base fuze (designation not published in English sources)'
     fuze_delay_s: 0.035
     fh80_nation_index: 8
-    fh80_projectile_index: 1  # Soviet entries in FH80 are sparse; APPROXIMATION
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian AP classes from 1907 on are stand-ins - "BASED ON BRITISH 13.5" (HVY), 14", & 15" MK 5A APC (UNCAPPED & CAPPED)", "(USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:440-441) - and the evidence for an AP cap on this shell is its label alone: NavWeaps lists "SAPBC: 2,443 lbs. (1,108 kg) / APC: 2,443 lbs. (1,108 kg)" and describes neither cap nor fuze (https://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php).
+      Candidates: RU #6 "Post-1906 'Tough'-capd APC (Brit Mk 5 APC w/thn cap)(3-4% TNT flr)(1907-45)" (capped, as the label APC implies); RU #5 "Post-1906 AP (= British Mk 5 APC w/o AP cap) (3-4% TNT filler) (1907-45)" (if uncapped).
     _sources:
       - source: 'NavWeaps — Russia/USSR 406 mm/50 Pattern 1937, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php'
@@ -47,7 +50,10 @@ shells:
     fuze: 'Soviet base fuze'
     fuze_delay_s: 0.025
     fh80_nation_index: 8
-    fh80_projectile_index: 1
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian Common classes from 1907 on are stand-ins - "BASED ON BRITISH WWI CP & CPC (USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:455) - and differ only by the AP cap, which the source does not document: NavWeaps lists "SAPBC: 2,443 lbs. (1,108 kg) / APC: 2,443 lbs. (1,108 kg)" with "Bursting Charge | SAPBC: 194 lbs. (88 kg) / APC: 56.7 lbs. (25.7 kg)" (SAPBC 7.9%, inside both classes' 6-8%); the label implies a ballistic cap only (https://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php). This record's cap_type (soft) is used in this registry for both a soft cap and a bare ballistic cap.
+      Candidates: RU #7 "Post-1906 Common (= British WWI CP) (6-8% TNT filler) (1907-45)(*)" (if uncapped); RU #8 "Post-1906 'Tough'-cpd Comon (Brit WWI CPC w/btr cap)(6-8% TNT flr)(1907-45)" (if capped).
     _sources:
       - source: 'NavWeaps — Russia/USSR 406 mm/50 Pattern 1937'
         url: 'http://www.navweaps.com/Weapons/WNRussian_16-50_m1937.php'
@@ -64,5 +70,5 @@ notes: |
   MV to 2,854 fps (870 mps) post-trials — but NavWeaps disputes (would shorten
   barrel life dramatically). Use 830 mps as central, bracket (820, 830, 870).
   Penetration estimate: 406 mm @ 13,600 m, 25° (official Russian figure, single
-  data point). Italian design influence (Ansaldo 381/50 lineage). FH80 indices
-  approximate — Soviet entries in FH80 are sparse.
+  data point). Italian design influence (Ansaldo 381/50 lineage). FH80 mapping:
+  none settled by the BAS menu — see the shell notes for the candidate classes.

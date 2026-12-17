@@ -10,7 +10,19 @@ under known MV. We invert the trajectory integrator at each row to solve
 for the form factor that lands the shell at the published range. Healthy
 form-factor traces are flat-ish across the table (~±5% scatter); large
 scatter indicates either a wrong drag-table choice (try KD7 vs KD8) or
-a wrong atmosphere model.
+a wrong atmosphere model. "scatter" is the full spread, (max - min) /
+median, over the fitted rows - not a standard deviation.
+
+Rows that cannot define a form factor are listed as skipped and take no
+part in the median: rows without an elevation, and the muzzle row some
+tables carry (range 0 at elevation 0 - every form factor "fits" a shot
+that goes nowhere, so there is nothing to solve).
+
+The form factors belong to this solver. Jurens's original program, run in
+its usual auto-set-interval mode, overestimates range by 0.1-1.2 %, so a
+form factor fitted with it is about 1-2 % higher for the same row (the
+article's .9868 for the 16 in/45 at maximum range is .9650 here). Do not
+mix the two.
 
 Output is a plain-text report on stdout; nothing is written back into
 the gun YAMLs (deliberately — the historian decides which value to
@@ -35,25 +47,33 @@ if str(SRC) not in sys.path:
 from alpheidae.ballistics.kd import (  # noqa: E402
     AtmosphereModel,
     FiringConditions,
+    KdOutOfRange,
     Projectile,
+    atmosphere_for_nation,
     load_drag_table,
     solve_form_factor_for_range,
 )
-from alpheidae.ballistics.kd.form_factor import FormFactorOutOfRange  # noqa: E402
 from alpheidae.data.loader import load_all  # noqa: E402
 
 YD_PER_M = 1.0 / 0.9144
 FPS_PER_MPS = 3.280839895013123
 
 
-def _atmosphere_default_for_nation(nation: str) -> AtmosphereModel:
-    """Best-guess atmosphere by source-nation convention."""
-    nation = nation.upper()
-    if nation == "US":
-        return AtmosphereModel.US_PRE_1945
-    if nation in ("UK", "BR"):
-        return AtmosphereModel.BRITISH
-    return AtmosphereModel.ICAO
+def unfittable_row_reason(range_yd: float, elev_deg: float | None) -> str | None:
+    """Why a range-table row cannot define a form factor, or None if it can.
+
+    A form factor is found by matching the range a shot reaches at a known
+    elevation. That needs an elevation, and a shot that goes somewhere: the
+    muzzle row of some tables (range 0, elevation 0) is matched by every
+    form factor alike, so any number reported for it would be made up.
+    """
+    if elev_deg is None:
+        return "row has no elev_deg"
+    if not range_yd > 0:
+        return "muzzle row (range 0): no form factor is defined"
+    if not elev_deg > 0:
+        return "elevation is not above 0: no flight from the plane of impact"
+    return None
 
 
 def fit_one_table(
@@ -72,7 +92,8 @@ def fit_one_table(
     shell = registry.shell(rt.gun_id, rt.shell_id)
     drag = load_drag_table(drag_table_name)
 
-    atmos = atmosphere if atmosphere is not None else _atmosphere_default_for_nation(gun.nation)
+    # Same density law the GUI estimator would use for this gun's nation.
+    atmos = atmosphere if atmosphere is not None else atmosphere_for_nation(gun.nation)
 
     proj_template = Projectile(
         mass_kg=shell.weight_kg,
@@ -84,29 +105,30 @@ def fit_one_table(
 
     solved: list[dict[str, float | None]] = []
     for row in rt.rows:
-        if row.elev_deg is None:
+        skip_reason = unfittable_row_reason(row.range_yd, row.elev_deg)
+        if skip_reason is not None:
             solved.append({
                 "range_yd": row.range_yd,
-                "qe_deg": None,
+                "qe_deg": row.elev_deg,
                 "form_factor": None,
-                "skipped_reason": "row has no elev_deg",
+                "skipped_reason": skip_reason,
             })
             continue
         target_m = row.range_yd / YD_PER_M
-        fire = FiringConditions(
-            muzzle_velocity_mps=mv_mps,
-            departure_angle_deg=row.elev_deg,
-            altitude_m=0.0,
-            atmosphere=atmos,
-        )
         try:
+            fire = FiringConditions(
+                muzzle_velocity_mps=mv_mps,
+                departure_angle_deg=row.elev_deg,
+                altitude_m=0.0,
+                atmosphere=atmos,
+            )
             ff = solve_form_factor_for_range(proj_template, fire, drag, target_m)
             solved.append({
                 "range_yd": row.range_yd,
                 "qe_deg": row.elev_deg,
                 "form_factor": ff,
             })
-        except FormFactorOutOfRange as exc:
+        except KdOutOfRange as exc:
             solved.append({
                 "range_yd": row.range_yd,
                 "qe_deg": row.elev_deg,
@@ -145,10 +167,13 @@ def _print_report(summary: dict[str, object]) -> None:
     for r in summary["rows"]:  # type: ignore[union-attr]
         if r["form_factor"] is None:
             reason = r.get("skipped_reason", "skipped")
-            print(f"  {r['range_yd']:>10.0f}  {r['qe_deg'] or 0.0:>9.2f}  {'(skipped)':>11}  {reason}")
+            qe = "-" if r["qe_deg"] is None else f"{r['qe_deg']:.2f}"
+            print(f"  {r['range_yd']:>10.0f}  {qe:>9}  {'(skipped)':>11}  {reason}")
         else:
             print(f"  {r['range_yd']:>10.0f}  {r['qe_deg']:>9.2f}  {r['form_factor']:>11.4f}")
     print()
+    if summary["median_ff"] is None:
+        print("  no row of this table defines a form factor (see the skip reasons above)")
     if summary["median_ff"] is not None:
         print(
             f"  median FF = {summary['median_ff']:.4f}    "

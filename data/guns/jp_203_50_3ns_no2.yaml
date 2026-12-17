@@ -11,7 +11,7 @@ shells:
     type: APC
     weight_lb: 277.4
     weight_kg: 125.85
-    body_weight_lb: ~
+    body_weight_lb: 260.0  # 20 cm Type 91: 277 lb less cap head + windshield 17 lb (USNTMJ O-19 Table IX)
     burster_lb: 6.9
     burster_type: 'TNA (Trinitroanisole)'
     length_in: 35.68
@@ -20,11 +20,15 @@ shells:
     cap_type: soft  # NavWeaps: cap-head + windshield only, NOT true APC. Mod 1 was true APC but experimental
     windscreen: true
     new_gun_mv_fps: 2756
-    avg_gun_mv_fps: 2700
+    avg_gun_mv_fps: 2740  # Campbell p.186: range table headed 835 m/s (2,740 f/s). NavWeaps gives 2,756 fps (840 mps) only
     fuze: 'Type 13 No. 4 base fuze (typical IJN AP fuze, 0.4s delay) — verify per Mod'
     fuze_delay_s: 0.4  # Type 91 fuze had unusually long delay for underwater trajectory
     fh80_nation_index: 6
-    fh80_projectile_index: 6  # JP Type 91 is calibrated in FH80 (capped diving shell); use direct entry
+    fh80_projectile_index: 10  # BAS JP #10 names "15.5 & 20.3cm uncapped Type 91 AP" - see notes
+    notes: |
+      FH80 class JP #10 (FH80SBM1.BAS:935): "15.5 & 20.3cm uncapped Type 91 AP (flat-nosed SAP) with Cap Head (1931-45)".
+      Named by Okun: "15.5 & 20.3cm uncapped Type 91 AP (flat-nosed SAP) with Cap Head".
+      Evidence: NavWeaps: "These 20 cm (8") Type 91 shells were not true "APC" projectiles as they lacked a cap, having only a cap head and windshield." (https://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php).
     _sources:
       - source: 'NavWeaps — Japan 20 cm/50 3rd Year Type No. 2'
         url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'
@@ -32,6 +36,8 @@ shells:
         url: ''
       - source: 'USNTMJ Report O-19: Japanese Projectiles General Types'
         url: ''
+      - source: "Body weight: USNTMJ Report O-19, Table IX p.30 (Docs/test_validation_data/usntmj_type91_projectile_data.csv): 20cm weight 277 lb, cap and windshield 17 lb (6%)"
+        url: "https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf"
   - id: JP_Common_T91_HE
     type: HE
     weight_lb: 277.4
@@ -48,12 +54,13 @@ shells:
     avg_gun_mv_fps: 2700
     fuze: 'nose fuze (Type 0 used time fuze)'
     fuze_delay_s: 0.0
-    fh80_nation_index: 6
-    fh80_projectile_index: 6
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE (nose-fuzed): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — Japan 20 cm/50 3rd Year Type No. 2'
         url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'
-range_table_ids: []
+range_table_ids:
+  - jp_203_50_3ns_no2__type91_ap__mv2740
 _sources:
   - source: 'NavWeaps — Japan 20 cm/50 (8") 3rd Year Type No. 2'
     url: 'http://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php'

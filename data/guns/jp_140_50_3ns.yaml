@@ -35,7 +35,12 @@ shells:
     fuze: BD
     fuze_delay_s: 0.030
     fh80_nation_index: 6
-    fh80_projectile_index: 6  # APPROXIMATION
+    fh80_projectile_index: 3  # BAS JP #3 by class (soft-capped, 0-6% filler, 1900-45) - see notes
+    notes: |
+      FH80 class JP #3 (FH80SBM1.BAS:928): "Ave. Soft-capped Steel APC Shot/Shell(0-6% blak-pwdr/Shimose fillr)(1900-45)".
+      By class, not named by Okun: the Japanese menu has two soft-capped classes that could hold a capped Common, divided by filler, calibre and date - JP #3 (0-6% filler, 1900-45) and JP #5 "14/16.1-in(36/41cm)British CPC(6.1-10% black-powder/Shimose filler)(1912-28)". This 14 cm shell, with a 5.3% burster and in service to 1945, fits only JP #3.
+      Evidence: Campbell, Naval Weapons of World War Two (1985), p.175: "Base-fuzed HE was fired by 15.2cm (6in) and 14cm (5.5in) guns, and some for 14cm/50 guns had a small soft cap. Bursters were picric acid and 5.3-6.8% of the total weight"; NavWeaps: "Capped Common shells were introduced in 1916 and were replaced by Capped Common Mods 1 & 2 in 1934." and "Capped Common Mods 1 & 2: 4.4 lbs. (2.0 kg)" (https://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php).
+      JP #3 is a class of AP shot and shell; Okun's menu has no Common class for this calibre and filler.
     _sources:
       - source: 'NavWeaps "Japan 14 cm/50 (5.5\") 3rd Year Type"; Lacroix & Wells; USNTMJ O-19, O-47(N1), O-54(N); Campbell'
         url: 'http://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php'
@@ -61,5 +66,5 @@ notes: |
   Light-cruiser/secondary-battleship/coastal-defense workhorse 1916–1945.
   Bag propellant; Welin breech with three-motion mechanism. ROF 6–10 rpm depending on supply.
   AP capability is via the Capped Common shell (IJN designation includes a hardened cap, but is closer to USN SP Common than to a true APC). NavWeaps gives no published armor-penetration table for this gun.
-  fh80_projectile_index = 6 (APPROXIMATION, IJN Common — flag as soft-cap class). FACEHARD may overestimate against hardened plate; bracket uncertainty.
+  FH80 mapping: see the shell notes (JP #3 by class).
   No range table available beyond max-range data (22,500 yd at 35°). Range table generation deferred.

@@ -1,0 +1,29 @@
+id: br_15in_42_mk1__apc_4crh__mv2400
+gun_id: BR_15in_42_Mk1
+shell_id: BR_15in_42_mk1_apc_4crh_legacy
+mv_fps: 2400.0
+atmosphere: admiralty_70F
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.27: entry \"15in (381mm) Mark I\", range and elevation table for the 1,920 lb (871 kg) shell at 2,400 f/s (731.5 m/s)"
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Using 1,920 lbs. (871 kg) 4crh APC and HE Shell MV of 2,400 fps (732 mps) using SC 280 charges\" (the same rows in decimal degrees; cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.27, read from a page image. The rows as
+  printed (yards and metres, degrees and minutes, seconds, f/s and m/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p27__br_15in_42_mk1__apc_4crh_1920lb__mv2400.txt;
+  the CSV holds the yard and f/s figures with the angles converted to decimal degrees (degrees
+  + minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell does not print a maximum ordinate.
+
+  Muzzle velocity basis: the table is for 2,400 f/s, the average-gun velocity of the 1,920-lb
+  4crh shell with SC 280 charges; the shell record lists 2,450 fps (MD 45 charge), for which
+  see br_15in_42_mk1__apc_4crh__mv2450.
+
+  NavWeaps cross-check: NavWeaps prints the same six rows in decimal degrees to two places and
+  attributes them to this book; every cell agrees. Details in
+  Docs/range_table_verification.md.
+
+  Atmosphere: NavWeaps' note to this table reads "Range Table temperature was 70 degrees F."
+  It also notes that elevations above 20 degrees applied only to HMS Hood and the monitors.

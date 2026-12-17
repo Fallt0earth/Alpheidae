@@ -17,7 +17,10 @@ shells:
     windscreen: true
     new_gun_mv_fps: 2920.0
     fh80_nation_index: 3
-    fh80_projectile_index: 14
+    fh80_projectile_index: 14  # BAS DE #14 names "WWII 28.3cm L/4.4 APC (SCHARNHORST)" - see notes
+    notes: |
+      FH80 class DE #14 (FH80SBM1.BAS:861): "WWII 28.3cm L/4.4 APC ('28cm') (SCHARNHORST)".
+      Named by Okun: "WWII 28.3cm L/4.4 APC ('28cm') (SCHARNHORST)".
     _sources:
       - source: "navweaps.com/Weapons/WNGER_11-545_skc34.php"
         url: "http://navweaps.com/Weapons/WNGER_11-545_skc34.php"

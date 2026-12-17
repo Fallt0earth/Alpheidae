@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from alpheidae.data.models import (
@@ -14,6 +16,24 @@ from alpheidae.data.models import (
     Shell,
     ShellType,
 )
+
+
+@pytest.fixture(autouse=True)
+def _suite_isolated_user_data(tmp_path_factory, monkeypatch):
+    """No test reads or writes the real per-user data directory.
+
+    `load_all()` merges the entries a user saved under `%APPDATA%\\alpheidae`
+    (`$XDG_DATA_HOME` on Linux, the home directory on macOS). A test that
+    loads the registry would otherwise depend on what the person running the
+    suite has saved, and a GUI test could write there. Some modules carry
+    their own copy of this fixture; this one covers every other module.
+    """
+    base = tmp_path_factory.mktemp("appdata")
+    monkeypatch.setenv("APPDATA", str(base))
+    monkeypatch.setenv("XDG_DATA_HOME", str(base))
+    if sys.platform == "darwin":
+        monkeypatch.setenv("HOME", str(base))
+    return base
 
 
 @pytest.fixture

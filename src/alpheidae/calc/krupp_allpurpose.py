@@ -4,18 +4,20 @@ Reference: naval_penetration_data.md §1.3 second sub-section.
 
     T/D = 0.30386 · D^0.25 · [(W/D³) · (V/C)²]^0.625
 
-Normal obliquity only; obliquity for Krupp formulae was tabulated separately per
-projectile (G.Kdos. 100 curves). For v1 we tabulate the C-values from the
-reference doc Table for documented shell-armor pairs and apply a simple secant
-correction `V = V_normal / cos(Ob)` (see `krupp_v_nbl` docstring) with a
-runtime note that the per-projectile G.Kdos. 100 obliquity curves were not
-consulted.
+Normal obliquity only: the reference says of it "For normal obliquity only;
+obliquity handled by separate tables/curves per projectile", and those G.Kdos.
+100 curves are not in hand. The kernel therefore answers at normal impact and
+REFUSES any other obliquity. (Until the December 2026 audit it applied
+`V = V_normal / cos(Ob)` up to 30° with a warning. That law has no source, and
+against FACEHARD for the same shell and plate it rose 5 to 9 % too slowly
+between 10° and 30°.)
 
 Solved for V_NBL at normal obliquity:
 
     V_NBL = C · sqrt( ((T/D) / (0.30386 · D^0.25))^(1/0.625) / (W/D³) )
 
-Refuses if no documented C-value exists for the (shell, armor) pair.
+Refuses if no documented C-value exists for the (shell, armor) pair. The
+formula has no holing limit; `holing_limit_fps` is NaN.
 """
 
 from __future__ import annotations
@@ -27,29 +29,50 @@ from enum import Enum
 from alpheidae.calc.kernels import (
     PenetrationKernel,
     ShotInputs,
+    obliquity_bracket,
     shell_caliber_density,
+    shot_number_problem,
+    unsourced_pqf_reason,
+    unusable_limit_reason,
 )
 from alpheidae.calc.result import (
+    MAX_STRIKABLE_OBLIQUITY_DEG,
     Applicability,
     ApplicabilityNote,
     Result,
-    ResultBracket,
+    refused_result,
 )
 from alpheidae.citations import Citation
-
+from alpheidae.data.models import ShellType
 
 _KRUPP_C0 = 0.30386
 _KRUPP_D_EXP = 0.25
 _KRUPP_OUTER_EXP = 0.625
-_HBL_TO_NBL_RATIO = 0.92
+_NAN = float("nan")
+
+# What counts as normal impact: the reducer rounds its angle to nine decimals.
+KRUPP_NORMAL_TOLERANCE_DEG = 1e-6
+
+# Shell types the single Ste. 42 coefficient is offered for: the reference
+# lists it among the values "for representative APC".
+_APC_TYPES = frozenset({ShellType.APC, ShellType.APCBC})
 
 
 class PlateState(str, Enum):
-    """G.Kdos. 100 distinguishes plate condition for the C-value lookup."""
+    """Which G.Kdos. 100 row is wanted.
+
+    The reference lists three C-values per projectile: against Wh
+    (homogeneous) with the projectile intact, and against KC n/A (face-
+    hardened) for the projectile coming through BROKEN or INTACT. So for a
+    face-hardened plate INTACT / BROKEN select the projectile's condition;
+    a homogeneous plate has the single HOMOGENEOUS row, used whatever state
+    is asked for. (The name is historical — it is the projectile, not the
+    plate, that is intact or broken.)
+    """
 
     INTACT = "intact"
     BROKEN = "broken"
-    HOMOGENEOUS = "homogeneous"  # Wh, Class B, etc.
+    HOMOGENEOUS = "homogeneous"  # Wh; projectile intact
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,44 +85,44 @@ class KruppCKey:
 
 
 # C-values transcribed from naval_penetration_data.md §1.3 (Okun, Hstfrmla.php
-# Table). Keys are (shell_id, armor_id, plate_state). Where the reference
-# tabulates only one variant we copy it for both states with a note.
-#
-# Shell ids match data/guns/*.yaml conventions: nation prefix + caliber + L/r ratio.
+# Table), each given there as "Wh, intact / KC n/A, broken / KC n/A, intact".
+# Keys are (shell_id, armor_id, row); ids are the registry ids in data/.
 KRUPP_C_TABLE: dict[KruppCKey, float] = {
-    # 5.91" L/3.7 (German Nürnberg)
-    KruppCKey("DE_15cm_skc25_L37_apc", "DE_Wh_homogeneous", PlateState.HOMOGENEOUS): 690.0,
-    KruppCKey("DE_15cm_skc25_L37_apc", "DE_KCnA_1934", PlateState.BROKEN): 739.0,
-    KruppCKey("DE_15cm_skc25_L37_apc", "DE_KCnA_1934", PlateState.INTACT): 780.0,
+    # 5.91" L/3.7 (German Nürnberg — 15 cm SK C/25)
+    KruppCKey("DE_APC_L37_15cm_C25", "DE_Wotan_Hart", PlateState.HOMOGENEOUS): 690.0,
+    KruppCKey("DE_APC_L37_15cm_C25", "DE_KCnA_1934", PlateState.BROKEN): 739.0,
+    KruppCKey("DE_APC_L37_15cm_C25", "DE_KCnA_1934", PlateState.INTACT): 780.0,
 
-    # 8.00" L/4.4 (German Hipper)
-    KruppCKey("DE_203mm_skc34_L44_apc", "DE_Wh_homogeneous", PlateState.HOMOGENEOUS): 660.0,
-    KruppCKey("DE_203mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.BROKEN): 637.0,
-    KruppCKey("DE_203mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.INTACT): 650.0,
+    # 8.00" L/4.4 (German Hipper — 20.3 cm SK C/34)
+    KruppCKey("DE_APC_L44_8in", "DE_Wotan_Hart", PlateState.HOMOGENEOUS): 660.0,
+    KruppCKey("DE_APC_L44_8in", "DE_KCnA_1934", PlateState.BROKEN): 637.0,
+    KruppCKey("DE_APC_L44_8in", "DE_KCnA_1934", PlateState.INTACT): 650.0,
 
     # 11.14" L/4.4 (Scharnhorst)
-    KruppCKey("DE_283mm_skc34_L44_apc", "DE_Wh_homogeneous", PlateState.HOMOGENEOUS): 665.0,
+    KruppCKey("DE_283mm_skc34_L44_apc", "DE_Wotan_Hart", PlateState.HOMOGENEOUS): 665.0,
     KruppCKey("DE_283mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.BROKEN): 680.0,
     KruppCKey("DE_283mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.INTACT): 704.0,
 
     # 14.96" L/4.4 (Bismarck)
-    KruppCKey("DE_380mm_skc34_L44_apc", "DE_Wh_homogeneous", PlateState.HOMOGENEOUS): 658.0,
+    KruppCKey("DE_380mm_skc34_L44_apc", "DE_Wotan_Hart", PlateState.HOMOGENEOUS): 658.0,
     KruppCKey("DE_380mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.BROKEN): 676.0,
     KruppCKey("DE_380mm_skc34_L44_apc", "DE_KCnA_1934", PlateState.INTACT): 685.0,
 
-    # 15.00" (British Hood, German equivalent)
-    KruppCKey("DE_380mm_skc34_L44_apc", "BR_VC_pre1925", PlateState.INTACT): 689.0,
-    KruppCKey("DE_380mm_skc34_L44_apc", "BR_VC_pre1925", PlateState.BROKEN): 678.0,
-    KruppCKey("DE_380mm_skc34_L44_apc", "BR_VC_pre1925", PlateState.HOMOGENEOUS): 663.0,
-
-    # 16.00" (British Nelson)
-    KruppCKey("DE_406mm_skc34_L44_apc", "BR_CA_post1930", PlateState.INTACT): 687.0,
-    KruppCKey("DE_406mm_skc34_L44_apc", "BR_CA_post1930", PlateState.BROKEN): 674.0,
-    KruppCKey("DE_406mm_skc34_L44_apc", "BR_CA_post1930", PlateState.HOMOGENEOUS): 655.0,
-
-    # Mild Ste. 42 shipbuilding steel
+    # Mild Ste. 42 shipbuilding steel: one C for any APC. No such armor ships
+    # in data/; a user-defined armor with this id picks the row up.
     KruppCKey("*_any_apc", "DE_Ste42", PlateState.HOMOGENEOUS): 525.0,
 }
+
+# Rows the reference also lists but which cannot be tied to a registry shell
+# without guessing: G.Kdos. 100's figures for the BRITISH 15-inch ("Hood") and
+# 16-inch ("Nelson") guns against German plate, described as the "German-
+# projectile equivalent". Which British shell they stand for is not stated, so
+# they are recorded here and deliberately left out of the lookup.
+# (label, Wh intact, KC n/A broken, KC n/A intact)
+KRUPP_C_UNMAPPED_ROWS: tuple[tuple[str, float, float, float], ...] = (
+    ('15.00" (British Hood)', 663.0, 678.0, 689.0),
+    ('16.00" (British Nelson)', 655.0, 674.0, 687.0),
+)
 
 
 _CITATION_KRUPP = Citation(
@@ -116,44 +139,51 @@ def lookup_krupp_C(
 ) -> float | None:
     """Return the documented C-value for a (shell, armor, state) triple, or None.
 
-    Falls back to the `*_any_apc` wildcard row for armors whose documented C
-    applies to any APC shell (G.Kdos. 100 gives Ste. 42 a single C ≈ 525).
+    A homogeneous plate has a single row, returned whatever state is asked
+    for. Falls back to the `*_any_apc` wildcard row for armors whose
+    documented C applies to any APC shell (G.Kdos. 100 gives Ste. 42 a single
+    C ≈ 525).
     """
-    exact = KRUPP_C_TABLE.get(KruppCKey(shell_id, armor_id, plate_state))
-    if exact is not None:
-        return exact
-    return KRUPP_C_TABLE.get(KruppCKey("*_any_apc", armor_id, plate_state))
+    row = lookup_krupp_row(shell_id, armor_id, plate_state)
+    return None if row is None else row[0]
+
+
+def lookup_krupp_row(
+    shell_id: str,
+    armor_id: str,
+    plate_state: PlateState,
+) -> tuple[float, PlateState, bool] | None:
+    """The table row for a (shell, armor, state) triple: its C, the state of
+    the row actually found (HOMOGENEOUS for a Wh plate, whatever was asked
+    for) and whether it is the `*_any_apc` wildcard row. None if no row."""
+    for shell_key in (shell_id, "*_any_apc"):
+        for state in (plate_state, PlateState.HOMOGENEOUS):
+            c = KRUPP_C_TABLE.get(KruppCKey(shell_key, armor_id, state))
+            if c is not None:
+                return c, state, shell_key != shell_id
+    return None
 
 
 def krupp_v_nbl(
     plate_thickness_in: float,
     diameter_in: float,
     weight_lb: float,
-    obliquity_deg: float,
     C: float,
 ) -> float:
-    """Solve the Krupp All-Purpose formula for V_NBL.
+    """Solve the Krupp All-Purpose formula for V_NBL at NORMAL impact.
 
-    The historical formula is normal-obliquity only; G.Kdos. 100 handled
-    obliquity with per-projectile curves that cannot be transcribed to a
-    single formula. This kernel applies a simple secant correction
-    `V = V_normal / cos(Ob)` as a stated approximation, and the Result
-    carries a note that the per-projectile obliquity table was not
-    consulted.
+    The formula has no obliquity term (G.Kdos. 100 handled obliquity with
+    per-projectile curves, which are not in hand), so neither has this.
     """
-    if min(plate_thickness_in, diameter_in, weight_lb, C) <= 0:
-        raise ValueError("Krupp inputs must be positive")
-    cos_ob = math.cos(math.radians(obliquity_deg))
-    # 1e-9 threshold: cos(radians(90)) is ~6e-17, not 0 (fp) — catch grazing.
-    if cos_ob <= 1e-9:
-        raise ValueError("Krupp: cos(Ob) must be > 0")
+    if not all(math.isfinite(x) and x > 0
+               for x in (plate_thickness_in, diameter_in, weight_lb, C)):
+        raise ValueError("Krupp inputs must be finite and positive")
     t_over_d = plate_thickness_in / diameter_in
     inner = (t_over_d / (_KRUPP_C0 * diameter_in ** _KRUPP_D_EXP)) ** (
         1.0 / _KRUPP_OUTER_EXP
     )
     w_over_d3 = shell_caliber_density(weight_lb, diameter_in)
-    v_normal = C * math.sqrt(inner / w_over_d3)
-    return v_normal / cos_ob
+    return C * math.sqrt(inner / w_over_d3)
 
 
 class KruppAllPurposeKernel(PenetrationKernel):
@@ -164,100 +194,102 @@ class KruppAllPurposeKernel(PenetrationKernel):
         self._plate_state = plate_state
 
     def applicable(self, inputs: ShotInputs) -> ApplicabilityNote:
-        C = lookup_krupp_C(inputs.shell.id, inputs.armor.id, self._plate_state)
-        if C is None:
+        problem = shot_number_problem(inputs)
+        if problem is not None:
+            return ApplicabilityNote(Applicability.REFUSE, "Krupp All-Purpose: " + problem)
+        if not abs(inputs.obliquity_deg) < MAX_STRIKABLE_OBLIQUITY_DEG:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"obliquity {inputs.obliquity_deg:.1f}° — the shell does not "
+                "strike this plate face",
+            )
+        unsourced = unsourced_pqf_reason(inputs.armor)
+        if unsourced is not None:
+            return ApplicabilityNote(Applicability.REFUSE, unsourced)
+        row = lookup_krupp_row(inputs.shell.id, inputs.armor.id, self._plate_state)
+        if row is not None and row[2] and inputs.shell.type not in _APC_TYPES:
+            row = None          # the single Ste. 42 coefficient is for APC
+        if row is None:
             return ApplicabilityNote(
                 Applicability.REFUSE,
                 f"Krupp All-Purpose has no documented C-value for shell "
                 f"{inputs.shell.id!r} vs armor {inputs.armor.id!r} "
                 f"(state={self._plate_state.value}); refusing rather than guessing.",
             )
+        if abs(inputs.obliquity_deg) > KRUPP_NORMAL_TOLERANCE_DEG:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                "Krupp All-Purpose is a normal-impact formula: the reference "
+                "gives it \"for normal obliquity only; obliquity handled by "
+                "separate tables/curves per projectile\", and G.Kdos. 100's "
+                "oblique curves are not in hand. This shot strikes at "
+                f"{inputs.obliquity_deg:.2f}° from the normal; refusing rather "
+                "than apply an obliquity law that has no source. (Set the "
+                "impact to 0° for the normal-impact limit.)",
+            )
         return ApplicabilityNote(Applicability.OK, "")
 
     def compute(self, inputs: ShotInputs) -> Result:
         applicability = self.applicable(inputs)
         if applicability.level is Applicability.REFUSE:
-            # Still produce a Result frame for UI, but with NaN values and the message.
-            return Result(
-                kernel=self.name,
-                naval_limit_fps=float("nan"),
-                holing_limit_fps=float("nan"),
-                striking_velocity_fps=inputs.striking_velocity_fps,
-                pct_nbl_of_strike=float("nan"),
-                pct_hbl_of_strike=float("nan"),
-                bracket=ResultBracket(float("nan"), float("nan"), float("nan"), float("nan")),
-                formula_used="(refused)",
+            return refused_result(
+                self.name, inputs.striking_velocity_fps, applicability,
                 citations=[_CITATION_KRUPP],
-                applicability=applicability,
                 obliquity_breakdown=inputs.obliquity_breakdown,
-                notes=[applicability.message],
             )
-        C = lookup_krupp_C(inputs.shell.id, inputs.armor.id, self._plate_state)
-        assert C is not None  # applicability check above
-        nbl = krupp_v_nbl(
+        row = lookup_krupp_row(inputs.shell.id, inputs.armor.id, self._plate_state)
+        assert row is not None  # applicability check above
+        C, row_state, _wildcard = row
+        nbl, unusable = unusable_limit_reason("Krupp All-Purpose", lambda: krupp_v_nbl(
             plate_thickness_in=inputs.plate_thickness_in,
             diameter_in=inputs.projectile_diameter_in,
             weight_lb=inputs.projectile_weight_lb,
-            obliquity_deg=inputs.obliquity_deg,
             C=C,
-        )
-        hbl = _HBL_TO_NBL_RATIO * nbl
+        ))
+        if unusable is not None:
+            return refused_result(
+                self.name, inputs.striking_velocity_fps,
+                ApplicabilityNote(Applicability.REFUSE, unusable),
+                citations=[_CITATION_KRUPP],
+                obliquity_breakdown=inputs.obliquity_breakdown,
+            )
 
-        bracket = _bracket(inputs, C)
+        # The +2.5° side is outside the formula (refused above), so the
+        # bracket comes back marked incomplete; the low side is 0° itself.
+        bracket = obliquity_bracket(self, inputs, lambda ob: nbl)
 
         return Result(
             kernel=self.name,
             naval_limit_fps=nbl,
-            holing_limit_fps=hbl,
+            holing_limit_fps=_NAN,
             striking_velocity_fps=inputs.striking_velocity_fps,
             pct_nbl_of_strike=100.0 * inputs.striking_velocity_fps / nbl,
-            pct_hbl_of_strike=100.0 * inputs.striking_velocity_fps / hbl,
+            pct_hbl_of_strike=_NAN,
             bracket=bracket,
             intermediates={
                 "C_krupp": C,
-                "plate_state": self._plate_state.value,  # type: ignore[dict-item]
+                # The row the coefficient came from, and the one asked for
+                # (a Wh plate has the single HOMOGENEOUS row).
+                "plate_state": row_state.value,  # type: ignore[dict-item]
+                "plate_state_asked": self._plate_state.value,  # type: ignore[dict-item]
                 "T_over_D": inputs.plate_thickness_in / inputs.projectile_diameter_in,
                 "W_over_D3": shell_caliber_density(
                     inputs.projectile_weight_lb, inputs.projectile_diameter_in
                 ),
-                "cos_Ob": math.cos(math.radians(inputs.obliquity_deg)),
             },
             formula_used=(
                 "Krupp All-Purpose (G.Kdos. 100): "
-                "T/D = 0.30386·D^0.25·[(W/D³)·(V/C)²]^0.625, "
-                "obliquity via secant correction"
+                "T/D = 0.30386·D^0.25·[(W/D³)·(V/C)²]^0.625, normal impact"
             ),
             citations=[_CITATION_KRUPP],
             applicability=applicability,
             obliquity_breakdown=inputs.obliquity_breakdown,
             notes=[
-                "Krupp is normal-obliquity-only; per-projectile G.Kdos. 100 obliquity "
-                "tables were NOT consulted. Secant correction V/cos(Ob) used as a "
-                "first-order substitute. Treat off-normal results as approximate.",
-                "Krupp ignores shatter / plug physics that FACEHARD models; for thick "
-                "plates the Krupp NBL tends to be lower (more optimistic for the "
-                "projectile) than FACEHARD. Use FACEHARD for primary research.",
-                f"HBL approximated as {_HBL_TO_NBL_RATIO}×NBL per Okun convention "
-                "(Krupp does not separately model holing limit).",
+                "Krupp is a normal-impact formula; G.Kdos. 100's per-projectile "
+                "obliquity curves are not in hand, so no off-normal value is offered.",
+                "Krupp ignores the shatter / plug physics that FACEHARD models. "
+                "Use FACEHARD for primary research.",
+                "Krupp gives a single limit velocity; it has no holing limit "
+                "(HBL not modelled by this formula).",
             ],
         )
-
-
-def _bracket(inputs: ShotInputs, C: float) -> ResultBracket:
-    base = dict(
-        plate_thickness_in=inputs.plate_thickness_in,
-        diameter_in=inputs.projectile_diameter_in,
-        weight_lb=inputs.projectile_weight_lb,
-        C=C,
-    )
-    # Clamp below 90° — cos(Ob) ≤ 0 raises in the solver (deck scenarios).
-    nbl_low = krupp_v_nbl(obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base)
-    nbl_high = krupp_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base)
-    if nbl_low > nbl_high:
-        nbl_low, nbl_high = nbl_high, nbl_low
-    return ResultBracket(
-        nbl_low_fps=nbl_low,
-        nbl_high_fps=nbl_high,
-        hbl_low_fps=_HBL_TO_NBL_RATIO * nbl_low,
-        hbl_high_fps=_HBL_TO_NBL_RATIO * nbl_high,
-    )

@@ -1,6 +1,6 @@
 """Export brit_US_German cross-national validation: per-row CSV combining
 the source data with predicted NBL from FACEHARD or M79APCLC and the
-delta vs Okun's published F-formula NBL.
+deltas vs the two reference columns of the source.
 
 Run from the project root:
 
@@ -8,17 +8,32 @@ Run from the project root:
 
 Output: Docs/test_validation_data/brit_us_german_predictions_vs_published.csv
 
-Adds three columns to the source rows:
-  - predicted_NBL_fps  (FACEHARD or M79APCLC; blank when unmodeled)
-  - delta_vs_published_fps  (signed)
-  - delta_vs_published_pct  (signed)
-  - kernel_used        (facehard / m79apclc / refused-fixture)
+Adds these columns to the source rows:
+  - predicted_NBL_fps        FACEHARD (dispatched Navy limit, VLMT) or M79APCLC
+  - delta_vs_published_fps   signed, vs `NBL (fps)` - the F-formula value
+  - delta_vs_published_pct   (Thompson 1931), not a measurement
+  - delta_vs_impact_velocity_pct
+                             signed, vs `Impact Velocity (fps)`, the limit
+                             velocity found for the plate ('Under' = one-sided)
+  - kernel_used              facehard / m79apclc
+  - kernel_status            ok / kernel_error: ...
+  - fh80_nation_index, fh80_projectile_index, fh80_armor_index
+                             the FACEHARD classes used (facehard rows)
+  - m79_armor_record         the shipped armor record whose plate quality and
+                             elongation an m79apclc row is run with
 
-Same dispatch + fixture rules as tests/test_brit_us_german_armor_validation.py.
-12" Mk 18 (Alaska CB) FACEHARD rows are deliberately marked
-'refused-fixture-12in-Mk18' because the FH80 projectile_index is an
-APPROXIMATION ('nearest US SP Common entry') in the gun YAML and known
-to mis-predict by ~50% on this corpus.
+The m79apclc rows are OUTSIDE that program (it models an uncapped solid shot,
+M79apclc.bas:3-4, 13-14; these are capped Navy AP). They show what the
+application gives when it is used that way: total weight, and the shipped
+`US_STS_ClassB_WWII` record for every Class B plate ("best" and "average"
+alike) or `DE_Wotan_Hart` for Wh.
+
+Same dispatch + fixture rules as tests/test_brit_us_german_armor_validation.py:
+the projectile classes are the U.S. menu entries that name each shell and
+Mod (FH80SBM2.BAS:1337-1359) - 8-in Mk 21 Mod 3 = 19, Mod 5 = 20; 12-in
+Mk 18 Mod 1 = 20; 14-in Mk 16 Mod 8 = 20. The striking velocity given to
+FACEHARD is the row's limit velocity in whole ft/sec (the file has no
+single shots); the N1-N4 rows do not depend on it.
 """
 
 from __future__ import annotations
@@ -39,26 +54,47 @@ from alpheidae.calc.facehard.nbl_pipeline import (  # noqa: E402
     FacehardInputs,
     compute_facehard_nbl_hbl,
 )
+from alpheidae.calc.kernels import pqf_apply  # noqa: E402
 from alpheidae.calc.m79apclc import m79apclc_navy_ballistic_limit  # noqa: E402
+from alpheidae.data.loader import load_all  # noqa: E402
 
 DATA_DIR = HERE.parent / "Docs" / "test_validation_data"
 INPUT_CSV = DATA_DIR / "brit_US_German_armor_tests.csv"
 OUTPUT_CSV = DATA_DIR / "brit_us_german_predictions_vs_published.csv"
 
-# Same fixtures as tests/test_brit_us_german_armor_validation.py
+# Same fixtures as tests/test_brit_us_german_armor_validation.py:
+# (caliber_in, total_weight_lb, body_weight_lb, nation, projectile class).
+# Body weights: derived column of npg_3-47_table1_usn_ap_projectile_design_data.csv
+# (NPG Report 3-47, Table I); none for the Mk 21 Mod 3, whose rows are M79APCLC
+# rows. The classes are hard-capped, for which FACEHARD's limits do not use it.
 _PROJ_FIXTURES = {
-    "12 / Mk 18 Mod 1": (12.0, 1140.0,  970.0, 1,  2),
-    "14 / Mk 16 Mod 8": (14.0, 1500.0, 1312.5, 1, 17),
+    "8 / Mk 21 Mod 3":  (8.0,   335.0, None,   1, 19),   # "8-in Mk 21-1-4"
+    "8 / Mk 21 Mod 5":  (8.0,   335.0, 272.6,  1, 20),   # "8-in Mk 21-5"
+    "12 / Mk 18 Mod 1": (12.0, 1140.0, 1002.3, 1, 20),   # "12-in Mk 18-1"
+    "14 / Mk 16 Mod 8": (14.0, 1500.0, 1312.5, 1, 20),   # "14-in Mk 16-7-11"
 }
-_FACEHARD_PROJ_KEY_SKIPLIST = {"12 / Mk 18 Mod 1"}
 
 NEW_COLUMNS = (
     "predicted_NBL_fps",
     "delta_vs_published_fps",
     "delta_vs_published_pct",
+    "delta_vs_impact_velocity_pct",
     "kernel_used",
     "kernel_status",
+    "fh80_nation_index",
+    "fh80_projectile_index",
+    "fh80_armor_index",
+    "m79_armor_record",
 )
+
+
+def _parse_velocity(cell: str) -> float | None:
+    """Strip 'Under '/'Over ' prefixes; None for unparseable cells."""
+    s = (cell or "").replace("Under ", "").replace("Over ", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 
 def _proj_key(diameter: str, mod: str) -> str:
@@ -70,7 +106,7 @@ def _parse_thickness_in_from_desc(desc: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def _classify_plate(desc: str) -> tuple[str, int | None, float, str]:
+def _classify_plate(desc: str) -> tuple[str, int | None, float | str, str]:
     d = (desc or "").lower()
     is_best = "best plate" in d
     is_average = "average plate" in d
@@ -81,11 +117,10 @@ def _classify_plate(desc: str) -> tuple[str, int | None, float, str]:
     if "kc n/a" in d:
         return "facehard", int(FH80ArmorIndex.KCNA_2), 1.0, "Krupp KC n/A"
     if "class b" in d:
-        qa = 1.025 if is_best else 1.0
         label = "best" if is_best else ("average" if is_average else "ref")
-        return "m79apclc", None, qa, f"US Class B ({label})"
+        return "m79apclc", None, "US_STS_ClassB_WWII", f"US Class B ({label})"
     if "wh" in d:
-        return "m79apclc", None, 0.95, "Krupp Wh"
+        return "m79apclc", None, "DE_Wotan_Hart", "Krupp Wh"
     return "unknown", None, 1.0, desc or ""
 
 
@@ -95,6 +130,7 @@ def main() -> int:
         return 2
 
     deltas_by_kernel: dict[str, list[float]] = {"facehard": [], "m79apclc": []}
+    armors = load_all().armors
 
     with INPUT_CSV.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
@@ -136,35 +172,40 @@ def main() -> int:
             continue
 
         cal, total_w, body_w, nation, proj = _PROJ_FIXTURES[proj_key]
+        limit_v = _parse_velocity(raw.get("Impact Velocity (fps)", ""))
 
         predicted: float | None = None
         if kernel == "facehard":
-            if proj_key in _FACEHARD_PROJ_KEY_SKIPLIST:
-                out["kernel_used"] = "facehard"
-                out["kernel_status"] = "refused-fixture-12in-Mk18"
-                rows_out.append(out)
-                continue
+            out["fh80_nation_index"] = str(nation)
+            out["fh80_projectile_index"] = str(proj)
+            out["fh80_armor_index"] = str(armor_idx)
             try:
+                if limit_v is None:
+                    raise ValueError("row has no impact velocity to give FACEHARD")
                 fout = compute_facehard_nbl_hbl(FacehardInputs(
                     armor=armor_idx, nation=nation, projectile_index=proj,
                     plate_thickness_in=t, diameter_in=cal,
                     weight_lb=total_w, body_weight_lb=body_w,
                     obliquity_deg=ob,
+                    striking_velocity_fps=float(round(limit_v)),
                 ))
                 predicted = fout.vlmt_nbl_fps
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out["kernel_used"] = "facehard"
                 out["kernel_status"] = f"kernel_error: {exc}"
                 rows_out.append(out)
                 continue
         elif kernel == "m79apclc":
+            out["m79_armor_record"] = str(qa)
             try:
+                armor = armors[qa]
                 predicted = m79apclc_navy_ballistic_limit(
                     plate_thickness_in=t, diameter_in=cal, weight_lb=total_w,
-                    obliquity_deg=ob, plate_quality_factor=qa,
-                    pct_elongation=25.0,
+                    obliquity_deg=ob,
+                    plate_quality_factor=pqf_apply(t, armor.pqf_m79apclc),
+                    pct_elongation=armor.pct_elongation * 100.0,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out["kernel_used"] = "m79apclc"
                 out["kernel_status"] = f"kernel_error: {exc}"
                 rows_out.append(out)
@@ -175,6 +216,8 @@ def main() -> int:
         d_pct = 100 * d / pub_nbl
         out["delta_vs_published_fps"] = f"{d:+.0f}"
         out["delta_vs_published_pct"] = f"{d_pct:+.2f}"
+        if limit_v is not None:
+            out["delta_vs_impact_velocity_pct"] = f"{100 * (predicted - limit_v) / limit_v:+.2f}"
         out["kernel_used"] = kernel
         out["kernel_status"] = "ok"
         deltas_by_kernel[kernel].append(d_pct)

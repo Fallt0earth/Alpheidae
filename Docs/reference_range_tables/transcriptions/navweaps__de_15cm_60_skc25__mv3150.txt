@@ -1,0 +1,14 @@
+# source: NavWeaps (navweaps.com), page "Germany 15 cm/60 (5.9") SK C/25", table "Range of projectiles fired at 3,150 fps (960 mps)"
+# url: https://www.navweaps.com/Weapons/WNGER_59-60_skc25.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Distance | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+1.7 degrees | 5,470 yards (5,000 m) | 2,208 fps (673 mps) | 2.2
+5.3 degrees | 10,940 yards (10,000 m) | 1,460 fps (445 mps) | 8.8
+11.5 degrees | 16,400 yards (15,000 m) | 1,043 fps (318 mps) | 23.5
+21.4 degrees | 21,870 yards (20,000 m) | 1,030 fps (314 mps) | 42.0
+36.3 degrees | 27,340 yards (25,000 m) | 1,089 fps (332 mps) | 59.5
+40.0 degrees | 28,106 yards (25,700 m) | --- | ---

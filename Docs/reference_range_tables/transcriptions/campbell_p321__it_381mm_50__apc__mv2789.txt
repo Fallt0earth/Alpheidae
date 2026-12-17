@@ -1,0 +1,14 @@
+# source: John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.321: "Range and Elevation Data for 850m/s (2789f/s)", in the entry for the Italian 381 mm/50 gun
+# url: (printed book; no stable URL)
+# printed_page: 321
+# heading: Range and Elevation Data for 850m/s (2789f/s)
+# read: by eye from a page image on 2026-12-17; tabulated figures only
+# layout: decimal
+# columns: range_m | range_yd | elev_deg | aof_deg | vstrike_mps | vstrike_fps
+# conventions: angles are decimal degrees exactly as printed (this table is not in degrees and minutes)
+10,000 | 10,936 | 4.3 | 5.0 | 687 | 2254
+15,000 | 16,404 | 7.2 | 8.65 | 620 | 2034
+20,000 | 21,872 | 10.6 | 13.4 | 563 | 1847
+25,000 | 27,340 | 14.45 | 19.3 | 524 | 1719
+30,000 | 32,808 | 19.2 | 26.1 | 498 | 1634
+35,000 | 38,276 | 24.65 | 37.6 | 483 | 1585

@@ -12,8 +12,10 @@ appended columns:
 
   - source_file              acceptance / experimental
   - outcome                  parsed AA portion of the Result code
-  - predicted_NBL_fps        FACEHARD prediction at THIS row's t / ob
-  - predicted_HBL_fps        Holing-limit companion
+  - predicted_NBL_fps        FACEHARD prediction at THIS row's t / ob / velocity:
+                             the DISPATCHED Navy limit (VLMT, the row FACEHD80
+                             marks -!#- / -!-)
+  - predicted_HBL_fps        Holing-limit companion (dispatched, VHOL)
   - error_vs_velocity_fps    predicted_NBL - striking_velocity (signed)
   - error_vs_velocity_pct    same as percent of striking velocity
   - prediction_implies       'should-IP' (predicted_NBL > velocity) or
@@ -24,6 +26,15 @@ appended columns:
                              For PP/SIP we treat the actual outcome as
                              "did NOT fully transit" = should-IP territory.
   - prediction_status        'ok' or 'kernel_error: ...'
+  - fh80_armor_index / fh80_nation_index / fh80_projectile_index
+                             the FACEHARD classes that produced the row
+
+Projectile class: U.S. entry 19, which the FACEHARD menu gives as "14-in Mk
+16-1-6 (to 1943)" (FH80SBM2.BAS:1356-1357) - the shell of this corpus is the
+Mk 16 Mod 4. (Before the fh-tables audit this tool used entry 17, "8-in Mk
+19-4-6 APC".) The striking velocity given to FACEHARD is the row's recorded
+velocity, rounded to whole ft/sec as the program requires; the N1-N4 / H1-H4
+rows do not depend on it, the dispatched limits reported here can.
 
 Use the per-shot file for spreadsheet drill-down. The test
 tests/test_facehard_real_world_validation.py does its own per-plate
@@ -53,8 +64,9 @@ EXPERIMENTAL_CSV = DATA_DIR / "14inMk16Mod4_vs_ClassA_experimental.csv"
 OUTPUT_CSV = DATA_DIR / "facehard_mk16mod4_predictions_vs_observed.csv"
 
 NATION_INDEX = 1
-PROJECTILE_INDEX = 17
+PROJECTILE_INDEX = 19    # "14-in Mk 16-1-6 (to 1943)", FH80SBM2.BAS:1356-1357
 ARMOR_INDEX = 20
+CAPTURE_CSV = DATA_DIR / "facehard_mk16mod4_port_vs_fh80.csv"
 TOTAL_WEIGHT_LB = 1500.0
 BODY_WEIGHT_LB = 1312.5
 DIAMETER_IN = 14.0
@@ -73,6 +85,9 @@ NEW_COLUMNS = (
     "prediction_consistent",
     "miss_classification",   # plate_quality_variability (|err|<5%) vs kernel_failure (>=5%)
     "prediction_status",
+    "fh80_armor_index",
+    "fh80_nation_index",
+    "fh80_projectile_index",
 )
 
 # Threshold separating "close miss" (within plate-quality variability that
@@ -104,15 +119,39 @@ def _outcome(s: str) -> str:
     return (s or "").strip().split("-", 1)[0].upper()
 
 
-def _predict(thickness_in: float, obliquity_deg: float):
-    """Returns (predicted_NBL_fps, predicted_HBL_fps) or raises."""
+def _predict(thickness_in: float, obliquity_deg: float, striking_velocity_fps: float):
+    """Returns the dispatched (predicted_NBL_fps, predicted_HBL_fps) or raises.
+
+    The striking velocity is the shot's recorded one, in whole ft/sec
+    (FH80MAIN.BAS:421-427).
+    """
     out = compute_facehard_nbl_hbl(FacehardInputs(
         armor=ARMOR_INDEX, nation=NATION_INDEX, projectile_index=PROJECTILE_INDEX,
         plate_thickness_in=thickness_in, diameter_in=DIAMETER_IN,
         weight_lb=TOTAL_WEIGHT_LB, body_weight_lb=BODY_WEIGHT_LB,
         obliquity_deg=obliquity_deg,
+        striking_velocity_fps=float(round(striking_velocity_fps)),
     ))
     return out.vlmt_nbl_fps, out.vhol_hbl_fps
+
+
+def _capture_summary() -> str:
+    """What the last DOSBox capture (tools/capture_mk16mod4_fh80_validation.py)
+    recorded about port-vs-FACEHD80 agreement - read from its CSV, not assumed."""
+    if not CAPTURE_CSV.exists():
+        return f"no capture file ({CAPTURE_CSV.name}); run tools/capture_mk16mod4_fh80_validation.py"
+    with CAPTURE_CSV.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows or "identical" not in rows[0] or "fh80_projectile_index" not in rows[0]:
+        return f"{CAPTURE_CSV.name} predates the per-run comparison format; re-run the capture tool"
+    classes = sorted({r["fh80_projectile_index"] for r in rows})
+    if classes != [str(PROJECTILE_INDEX)]:
+        return (f"STALE: {CAPTURE_CSV.name} was captured with projectile class {', '.join(classes)}, "
+                f"this export uses {PROJECTILE_INDEX}; re-run the capture tool")
+    same = sum(r["identical"] == "yes" for r in rows)
+    return (f"{CAPTURE_CSV.name}: the port reproduces FACEHD80.EXE on {same} of {len(rows)} captured runs "
+            f"of this corpus (all eight N/H rows with markers, both dispatched limits, page-1 quantities; "
+            f"projectile class {PROJECTILE_INDEX})")
 
 
 def main() -> int:
@@ -141,6 +180,9 @@ def main() -> int:
                 # Pre-fill new columns blank; populate as we go
                 for col in NEW_COLUMNS:
                     out[col] = ""
+                out["fh80_armor_index"] = str(ARMOR_INDEX)
+                out["fh80_nation_index"] = str(NATION_INDEX)
+                out["fh80_projectile_index"] = str(PROJECTILE_INDEX)
                 out["source_file"] = source_label
                 out["outcome"] = _outcome(raw.get("Result", ""))
 
@@ -163,18 +205,16 @@ def main() -> int:
                     out["prediction_status"] = f"unknown_outcome: {outcome}"
                     # still try to predict for visibility
                 try:
-                    nbl, hbl = _predict(t, ob)
-                except Exception as exc:  # noqa: BLE001
+                    nbl, hbl = _predict(t, ob, velocity)
+                except Exception as exc:
                     out["prediction_status"] = f"kernel_error: {exc}"
                     rows_out.append(out)
                     continue
 
                 err_fps = nbl - velocity
                 err_pct = 100 * err_fps / velocity
-                if err_fps > 0:
-                    implies = "should-IP"  # predicted NBL > impact velocity
-                else:
-                    implies = "should-CP"
+                # predicted NBL > impact velocity: the shot should not get through
+                implies = "should-IP" if err_fps > 0 else "should-CP"
                 consistent: str
                 if outcome in _ABOVE_NBL:
                     consistent = "yes" if implies == "should-CP" else "no"
@@ -253,13 +293,7 @@ def main() -> int:
             f"n={len(errors_pct)}"
         )
 
-    print(
-        "\n  Port-vs-FH80 fidelity confirmed: "
-        "tools/capture_mk16mod4_fh80_validation.py reports the Python port "
-        "agrees with Okun's FACEHD80.EXE to within +/-0 fps on a 10-case "
-        "subset spanning the corpus (9.66-17.43 in plate at 28.5-35 deg "
-        "obliquity)."
-    )
+    print(f"\n  Port vs FACEHD80.EXE: {_capture_summary()}")
     return 0
 
 

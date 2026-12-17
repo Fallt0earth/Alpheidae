@@ -19,13 +19,36 @@ import shutil
 import sys
 from pathlib import Path
 
+#: Environment variable naming the curated data directory explicitly.
+DATA_DIR_ENV_VAR = "ALPHEIDAE_DATA_DIR"
+
 
 def data_root() -> Path:
-    """Return the absolute path to the project's curated `data/` directory.
+    """Return the path of the curated `data/` directory (armors, guns, range
+    tables, drag tables). The directory is not checked here: `load_all`
+    raises `DataRootMissingError` if it is not there.
 
-    In a PyInstaller --onefile build, data/ is unpacked into sys._MEIPASS at runtime.
-    In a dev checkout, it lives at <repo>/data alongside src/.
+    Where the data is looked for, in this order:
+
+    1. `$ALPHEIDAE_DATA_DIR`, when set and not empty: used as given.
+    2. The PyInstaller one-file build (`Alpheidae.exe`): `<_MEIPASS>/data`,
+       unpacked next to the program at start-up. The spec file
+       `build/pyinstaller_app.spec` puts it there.
+    3. A source checkout, run directly or through an editable install
+       (`pip install -e .`): `<repo>/data`, three levels above this file.
+
+    A regular, NON-editable `pip install` is not a supported way to run
+    Alpheidae: `data/` is not part of the Python package, so the wheel does
+    not contain it, and case 3 then points at a `data` folder inside the
+    Python environment that does not exist. Such an install works only with
+    `$ALPHEIDAE_DATA_DIR` set to a copy of the repository's `data/`
+    directory. (Shipping the data inside the package would mean moving
+    `data/` under `src/alpheidae/`; that has not been done.)
     """
+    override = os.environ.get(DATA_DIR_ENV_VAR)
+    if override:
+        return Path(override)
+
     if getattr(sys, "frozen", False):
         meipass = getattr(sys, "_MEIPASS", None)
         if meipass is None:
@@ -34,6 +57,15 @@ def data_root() -> Path:
 
     # src/alpheidae/data/packaging.py -> repo root is parents[3]
     return Path(__file__).resolve().parents[3] / "data"
+
+
+def describe_data_root_source() -> str:
+    """One line saying which of the `data_root()` cases applies right now."""
+    if os.environ.get(DATA_DIR_ENV_VAR):
+        return f"the environment variable {DATA_DIR_ENV_VAR}"
+    if getattr(sys, "frozen", False):
+        return "the data unpacked by the Alpheidae program at start-up"
+    return "the `data` folder of the source checkout this copy runs from"
 
 
 def find_dosbox_exe() -> Path | None:
@@ -139,15 +171,34 @@ def migrate_legacy_user_data() -> str | None:
     """One-shot copy of v1.7 user data into the new alpheidae location.
 
     Idempotent: writes a marker file under the new dir so subsequent
-    invocations do nothing. Returns a human-readable summary string when
-    a migration ran (the GUI surfaces this as a status-bar message), or
-    `None` when there was nothing to do.
+    invocations do nothing. Returns a message for the user (the GUI shows it
+    in the status bar), or `None` when there is nothing to report:
+
+    - a summary, when files were copied;
+    - the reason, when the user-data directory could not be prepared (for
+      example `%APPDATA%` points at a file, or is read-only). The migration
+      is then not finished: no marker is written, so it is tried again at
+      the next start (files already copied are left as they are). This
+      function does not raise `OSError`: a legacy-data migration must never
+      stop the program from starting.
 
     Conservative semantics: per-file `copy if missing` rather than a
     blanket `copytree` overwrite, so user edits in either dir are never
     clobbered.
     """
     new_root = user_data_root()
+    try:
+        return _migrate_legacy_user_data(new_root)
+    except OSError as e:
+        return (
+            f"The user-data folder {new_root} cannot be used "
+            f"({e.strerror or e}). Guns and armors you add cannot be saved "
+            "until that is fixed; user data from an earlier version, if "
+            "there is any, may not have been carried over."
+        )
+
+
+def _migrate_legacy_user_data(new_root: Path) -> str | None:
     legacy = _legacy_user_data_root()
     marker = new_root / _MIGRATION_MARKER
 

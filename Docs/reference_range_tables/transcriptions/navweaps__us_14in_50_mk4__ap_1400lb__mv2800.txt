@@ -1,0 +1,20 @@
+# source: NavWeaps (navweaps.com), page "USA 14"/50 (35.6 cm) Mark 4 and Mark 6", table "Early AP and AP Mark 8 Shell with MV = 2,800 fps (853 mps)"
+# url: https://www.navweaps.com/Weapons/WNUS_14-50_mk4.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps says of this table: Values for AP Mark 8 from BuOrd OP 1188 page 48.
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Angle of Fall | Time of Flight | Striking Velocity | Maximum Ordinate
+# layout: navweaps
+# columns: elev_deg | range_yd | aof_deg | tof_s | vstrike_fps | max_ord_ft
+1.53 degrees | 4,000 yards (3,658 m) | 1.67 degrees | 4.56 seconds | 2,481 fps (756 mps) | 84 ft (27 m)
+3.34 degrees | 8,000 yards (7,315 m) | 3.93 degrees | 9.72 seconds | 2,190 fps (668 mps) | 379 ft (116 m)
+4.37 degrees | 10,000 yards (9,144 m) | 5.37 degrees | 12.57 seconds | 2,058 fps (627 mps) | 633 ft (193 m)
+5.50 degrees | 12,000 yards (10,973 m) | 7.03 degrees | 15.60 seconds | 1,935 fps (590 mps) | 975 ft (297 m)
+8.09 degrees | 16,000 yards (14,630 m) | 11.17 degrees | 22.29 seconds | 1,721 fps (525 mps) | 1,997 ft (609 m)
+11.19 degrees | 20,000 yards (18,288 m) | 16.60 degrees | 29.93 seconds | 1,546 fps (471 mps) | 3,599 ft (1,097 m)
+14.97 degrees | 24,000 yards (21,946 m) | 23.43 degrees | 38.70 seconds | 1,418 fps (432 mps) | 6,025 ft (1,836 m)
+19.50 degrees | 28,000 yards (25,603 m) | 31.00 degrees | 48.50 seconds | 1,354 fps (413 mps) | 9,436 ft (2,876 m)
+22.02 degrees | 30,000 yards (27,432 m) | 34.67 degrees | 53.76 seconds | 1,347 fps (411 mps) | 11,606 ft (5,162 m)
+24.70 degrees | 32,000 yards (29,261 m) | 38.33 degrees | 59.26 seconds | 1,350 fps (411 mps) | 14,106 ft (4,300 m)
+27.52 degrees | 34,000 yards (31,090 m) | 41.67 degrees | 65.02 seconds | 1,364 fps (416 mps) | 16,936 ft (3,538 m)
+30.47 degrees | 36,000 yards (32,918 m) | 45.00 degrees | 71.06 seconds | 1,391 fps (424 mps) | 20,229 ft (6,166 m)

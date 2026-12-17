@@ -19,7 +19,7 @@ shells:
     type: APCBC
     weight_lb: 112.0
     weight_kg: 50.8
-    body_weight_lb: ~  # not separately tabulated; estimate ~83 lb (0.74×WT) if needed
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366)
     burster_lb: 3.75
     burster_type: TNT
     length_in: 27.0
@@ -32,7 +32,12 @@ shells:
     fuze: BD No.6 (typ. RN base-detonating)
     fuze_delay_s: 0.035
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # APPROXIMATION — nearest UK pre-WWII APCBC entry; mark as fallback
+    fh80_projectile_index: 11  # BAS GB #11 by class (post-WWI CPBC/SAP with hood) - see notes
+    notes: |
+      FH80 class GB #11 (FH80SBM1.BAS:691): "Average post-WWI CPBC/SAP (w/Hood & 4-6% TNT or Shellite filler) (1921-55)".
+      By class, not named by Okun: GB #11 is the menu's class for the type; no individual shell is named. GB #11 is the only post-WWI SAP class of the British menu (GB #12 is the 8-in SAPC alone).
+      Evidence: Campbell, Naval Weapons of World War Two (1985), p.7, on British SAP shell: "It was known as SAPC in 8in (203mm) and during the war as CPBC in 6in (152mm), changed in 1946 to SAPBC." and "Shells of 6in and smaller were without a true AP cap".
+      Okun's class is hooded, with no AP cap (APCAP = -1, FH80SBM1.BAS:219); this record's cap_type says hard and its type APCBC, against its own CPBC designation and Campbell - unresolved.
     _sources:
       - source: 'NavWeaps "United Kingdom / Britain 6\"/50 (15.2 cm) BL Mark XXIII" (Tony DiGiulian); Campbell, "Naval Weapons of World War Two"; Raven & Roberts, "British Cruisers of World War Two"; Brown, "Nelson to Vanguard"'
         url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
@@ -55,7 +60,8 @@ shells:
     _sources:
       - source: 'NavWeaps WNBR_6-50_mk23'
         url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
-range_table_ids: []
+range_table_ids:
+  - uk_6in_50_mk23__cpbc__mv2700
 _sources:
   - source: 'NavWeaps page WNBR_6-50_mk23 (last updated 2025-05-07)'
     url: 'http://www.navweaps.com/Weapons/WNBR_6-50_mk23.php'
@@ -64,4 +70,4 @@ notes: |
   Earlier HMS Leander used 100 lb (45.36 kg) shells; all later ships used the 112 lb (50.8 kg) projectile per design change. Leander's MV with 100 lb is higher but not given by NavWeaps.
   NavWeaps quotes armor penetration from "Nelson to Vanguard" (D.K. Brown): CPBC penetrates 3" (76 mm) NC side armor at 12,500 yd; 2.0" (51 mm) deck at 22,000 yd.
   "5/10crh" shell shape is unusual in two-radius form; treat as 5crh effective ogive with windscreen tip.
-  fh80_projectile_index = 2 is an APPROXIMATION (nearest pre-WWII UK APCBC entry); flag for sensitivity testing. Mark XXIII* (relined) is ballistically identical.
+  FH80 mapping: see the shell notes (GB #11, the BAS menu's post-WWI CPBC/SAP class). Mark XXIII* (relined) is ballistically identical.

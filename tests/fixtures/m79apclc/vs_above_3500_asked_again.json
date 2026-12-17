@@ -1,0 +1,17 @@
+{
+  "name": "vs_above_3500_asked_again",
+  "inputs": {
+    "name": "vs_above_3500_asked_again",
+    "diameter_in": 8.0,
+    "weight_lb": 300.0,
+    "plate_thickness_in": 4.0,
+    "plate_quality_factor": 1.0,
+    "obliquity_deg": 20.0,
+    "striking_velocity_fps": 3500.001,
+    "pct_elongation": 25.0
+  },
+  "expected_nbl_fps": null,
+  "printed": null,
+  "reprompt": "VS",
+  "raw_output": " NAVY BALLISTIC LIMIT, ENERGY, EXIT ANGLE, & REMAINING VELOCITY FOR PROJECTILES\n LIKE WWII U.S. ARMY 3-INCH M79 AP SHOT (TANGENT OGIVE W/1.667-CALIBER RADIUS)\n VS WWII U.S. NAVY CLASS 'B' ARMOR OR S.T.S. OF 115,000 P.S.I. TENSILE STRENGTH\n (THIS ARMOR HAS A PLATE QUALITY FACTOR OF 1.00 & A PERCENT ELONGATION OF 25%)\n\nPress RETURN with no entry to repeat previously entered value.\nThis program assumes no projectile damage ever occurs.  The projectile has no\n  AP cap, hood, or windscreen, and no explosive filler cavity, only a tracer.\n  Its nose shape is in the middle between long-point WWI & blunt WWII designs.\nAt the Navy Ballistic Limit, the hole in the plate back is always circular if\n  the impact obliquity is up to 45 degrees.  Above 45 degrees the hole becomes\n  more and more elongated along the forward direction in the obliquity plane.\nLinear interpolation is used here to be compatible with all other nose shape\n  computation formulae.  Error is negligible.\n\nProjectile Diameter (Inches): 8.0\nProjectile Total Weight (Pounds): 300.0\n\nMAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 48 INCHES\nMINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .008 INCH\n\nPlate Thickness (Inches): 4.0\nPLATE THICKNESS IN CALIBERS = .5 \nPlate Quality Factor (Dimensionless): 1.0\nObliquity (Degrees) (80 Degrees Maximum): 20.0\nStriking Velocity (Feet/Second) (3500 Feet/Second Maximum): 3500.001\nStriking Velocity (Feet/Second) (3500 Feet/Second Maximum): 25.0\nPERCENT ELONGATION (PE) MEASURES RESILIENCE. LOWER PE INCREASES SCALING EFFECTS.\nPE DECREASES NBL WITH INCREASING PROJECTILE SIZE ONLY IF PROJECTILE OVER 8 INCH.\nALSO, IF PE IS 25% OR MORE, IT HAS NO EFFECT & ONLY STANDARD SCALING IS USED.\nPercent Elongation of Armor Metal Used (10% Minimum): \nInput past end of file in module M79APCLC at address 01A3:078C\n"
+}

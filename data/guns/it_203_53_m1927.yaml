@@ -24,7 +24,10 @@ shells:
     fuze: 'Italian base fuze'
     fuze_delay_s: 0.025
     fh80_nation_index: 5
-    fh80_projectile_index: 1  # Italian 8" not specifically calibrated; APPROXIMATION
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). NavWeaps: "SAP (1924) | Granata Perforanti [Armor Piercing Grenade] da 203/50 e 203/53" with "Bursting Charge | SAP (1924): 6.96 lbs. (3.157 kg)" (2.5% of 276.2 lbs.) (https://www.navweaps.com/Weapons/WNIT_8-53_m1927.php); Campbell, Naval Weapons of World War Two (1985), p.318: "Sketch drawings show a rather thin sheath type AP cap. The burster was 2.7% TNT". No single menu entry fits: the filler is that of the APC class IT #12 (2-2.9%, but dated 1931-45 and a true APC), while the thin sheath cap and the designation 'granata perforante' point to the Common classes IT #10 / IT #11 (3-6% filler, 1931-50).
+      Candidates: IT #10 "Average Italian-design uncapped Common(SAP) (3-6% TNT filler)(1931-50)(*)"; IT #11 "Average Italian-design Hard-capped Common(SAPC)(3-6% TNT filler)(1931-50)(*)"; IT #12 "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
     _sources:
       - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
@@ -33,7 +36,7 @@ shells:
     weight_lb: 261.2
     weight_kg: 118.5
     body_weight_lb: ~
-    burster_lb: 7.5
+    burster_lb: ~  # not sourced: NavWeaps gives bursters only for "SAP (1924): 6.96 lbs. (3.157 kg) / HE: 16.5 lbs. (7.5 kg)"
     burster_type: TNT
     length_in: 33.36
     crh_external: ~
@@ -45,7 +48,10 @@ shells:
     fuze: 'Italian base fuze'
     fuze_delay_s: 0.025
     fh80_nation_index: 5
-    fh80_projectile_index: 1
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Only the weight and muzzle velocity of this lighter shell are documented - NavWeaps: "A lighter SAP shell of 261.2 lbs. (118.5 kg) was issued for the 203 mm/50 Ansaldo 1924 gun." (https://www.navweaps.com/Weapons/WNIT_8-53_m1927.php). Its cap and filler are not, so the candidates are those of the 1924 shell.
+      Candidates: IT #10 "Average Italian-design uncapped Common(SAP) (3-6% TNT filler)(1931-50)(*)"; IT #11 "Average Italian-design Hard-capped Common(SAPC)(3-6% TNT filler)(1931-50)(*)"; IT #12 "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
     _sources:
       - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929'
         url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
@@ -65,8 +71,8 @@ shells:
     avg_gun_mv_fps: 3030
     fuze: 'nose fuze'
     fuze_delay_s: 0.0
-    fh80_nation_index: 5
-    fh80_projectile_index: 1
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE (nose-fuzed): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — Italy 203 mm/53 Model 1927/1929'
         url: 'http://www.navweaps.com/Weapons/WNIT_8-53_m1927.php'
@@ -90,4 +96,5 @@ notes: |
   groups them; user spec assigns Trento+Trieste here so we list them but
   note that they actually carried the older 203/50 M1924, NOT the M1927/29.
   CORRECTION: Trento and Trieste carried 203 mm/50 M1924 (separate gun);
-  M1927/29 = Zara class + Bolzano only. FH80 projectile_index APPROXIMATION.
+  M1927/29 = Zara class + Bolzano only. FH80 mapping: none settled by the BAS
+  menu — see the shell notes for the candidate classes.

@@ -1,8 +1,8 @@
 id: BR_WWI_KC
 nation: UK
-name: "British Vickers Cemented (KC, WWI-era)"
+name: "British KC-type armor manufactured 1912-21 (average, all manufacturers)"
 type: face_hardened
-years: [1905, 1925]
+years: [1912, 1921]
 bhn_face: 600
 bhn_back: 225
 chill_depth_pct: 0.33
@@ -19,8 +19,14 @@ fh80_armor_index: 12
 _sources:
   - source: "Reference Doc §3.2 (British KC pre-1925)"
 notes: |
-  WWI-era British Vickers Cemented Armor (also called KC). Used on Dreadnought,
-  Bellerophon, Iron Duke, Queen Elizabeth, Revenge, Hood, Nelson classes.
-  SOFTSHAT=2 / THKTHN=2 in FH80 — distinct sensitivity to soft-cap projectiles
-  vs newer post-1925 British CA (idx 14). Identical recipe was supplied to
+  FH80 armor 12 (FH80SBM2.BAS:947): "British average KC-type Armor
+  manufactured 1912-21 (all manufacturers)" - the name and years follow that
+  text. British plate outside those years is a different FH80 armor: made
+  before 1911 it is armor 22, "Average of all other KC introduced before 1911
+  (including U.S. & Britain)" (FH80SBM2.BAS:962); made 1922-30 it is armor 13,
+  which Okun's data comment gives as "BRITISH AVERAGE KC USED IN HMS NELSON &
+  RODNEY (IMPROVED WWI KC)" (FH80SBM1.BAS:609).
+  SOFTSHAT=2 / THKTHN=2 in FH80 (FH80SBM1.BAS:608) — distinct sensitivity to
+  soft-cap projectiles vs the post-1930 British CA (armor 14,
+  FH80SBM2.BAS:949). Identical recipe was supplied to
   Japan pre-WWI and remained the basis of Japanese VC until 1931.

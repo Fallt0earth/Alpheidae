@@ -15,29 +15,39 @@ Solved for V_NBL:
 
     V_NBL = sqrt( T / (s · (W/D²) · cos(Ob)) )
 
-HBL is reported equal to NBL for this formula (no separate holing model).
+The formula has no holing limit; `holing_limit_fps` is NaN.
 """
 
 from __future__ import annotations
 
 import math
 
-from alpheidae.calc.kernels import PenetrationKernel, ShotInputs
+from alpheidae.calc.kernels import (
+    PenetrationKernel,
+    ShotInputs,
+    is_face_hardened,
+    obliquity_bracket,
+    shot_number_problem,
+    unsourced_pqf_reason,
+    unusable_limit_reason,
+)
 from alpheidae.calc.result import (
+    MAX_STRIKABLE_OBLIQUITY_DEG,
     Applicability,
     ApplicabilityNote,
     Result,
-    ResultBracket,
+    refused_result,
 )
 from alpheidae.citations import Citation
 
-
 _S_PRIESTLE_DEFAULT = 5.091e-7
+_NAN = float("nan")
 
 _CITATION_USN_EMPIRICAL = Citation(
-    source="Priestle, 'Reverse Engineering the Garzke-Dulin "
-    "Penetration Formula' (navweaps.com/index_tech/tech-109.php); "
-    "Garzke & Dulin battleship volumes (1976/1980/1985)",
+    source="John Priestle's reverse-engineered fit of the Garzke-Dulin "
+    "formula (navweaps.com/index_tech/tech-109.php), as given in "
+    "Docs/naval_penetration_data.md section 1.3; Garzke & Dulin battleship "
+    "volumes (1976/1980/1985)",
     url="http://www.navweaps.com/index_tech/tech-109.php",
 )
 
@@ -67,33 +77,85 @@ class UsnEmpiricalKernel(PenetrationKernel):
         self._s = s_override if s_override is not None else _S_PRIESTLE_DEFAULT
 
     def applicable(self, inputs: ShotInputs) -> ApplicabilityNote:
+        problem = shot_number_problem(inputs)
+        if problem is not None:
+            return ApplicabilityNote(Applicability.REFUSE, "USN Empirical: " + problem)
+        if not (math.isfinite(self._s) and self._s > 0):
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                "USN Empirical: the coefficient s must be a finite number "
+                f"greater than zero; got {self._s!r}",
+            )
+        # A negative angle is the mirror image of the same impact.
+        if not abs(inputs.obliquity_deg) < MAX_STRIKABLE_OBLIQUITY_DEG:
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                f"obliquity {inputs.obliquity_deg:.1f}° — the shell does not "
+                "strike this plate face",
+            )
+        unsourced = unsourced_pqf_reason(inputs.armor)
+        if unsourced is not None:
+            return ApplicabilityNote(Applicability.REFUSE, unsourced)
+        if is_face_hardened(inputs.armor):
+            # Reference §1.3, in full: "Validity: APC shells, vertical
+            # homogeneous Class B armor, normal/zero range; *not* a
+            # face-hardened formula and *not* recommended over
+            # FACEHARD/M79APCLC for serious work."
+            return ApplicabilityNote(
+                Applicability.REFUSE,
+                "the USN Empirical formula is a fit to penetration of "
+                "homogeneous (Class B) plate and takes no account of armor "
+                "type — it is not a face-hardened formula",
+            )
         return ApplicabilityNote(
             Applicability.WARN,
             "USN Empirical is a reverse-engineered fit (RMSD 1.38\" T) — "
             "use only for cross-comparison with secondary literature, "
-            "not for primary research conclusions",
+            "not for primary research conclusions. The project's reference "
+            "gives its validity as \"APC shells, vertical homogeneous Class B "
+            "armor, normal/zero range\"; the formula itself has no limit of "
+            "obliquity and none is enforced here",
         )
 
     def compute(self, inputs: ShotInputs) -> Result:
         applicability = self.applicable(inputs)
-        nbl = usn_empirical_v_nbl(
+        if applicability.level is Applicability.REFUSE:
+            return refused_result(
+                self.name, inputs.striking_velocity_fps, applicability,
+                citations=[_CITATION_USN_EMPIRICAL],
+                obliquity_breakdown=inputs.obliquity_breakdown,
+            )
+        nbl, unusable = unusable_limit_reason("USN Empirical", lambda: usn_empirical_v_nbl(
             plate_thickness_in=inputs.plate_thickness_in,
             diameter_in=inputs.projectile_diameter_in,
             weight_lb=inputs.projectile_weight_lb,
             obliquity_deg=inputs.obliquity_deg,
             s=self._s,
+        ))
+        if unusable is not None:
+            return refused_result(
+                self.name, inputs.striking_velocity_fps,
+                ApplicabilityNote(Applicability.REFUSE, unusable),
+                citations=[_CITATION_USN_EMPIRICAL],
+                obliquity_breakdown=inputs.obliquity_breakdown,
+            )
+        bracket = obliquity_bracket(
+            self, inputs,
+            lambda ob: usn_empirical_v_nbl(
+                plate_thickness_in=inputs.plate_thickness_in,
+                diameter_in=inputs.projectile_diameter_in,
+                weight_lb=inputs.projectile_weight_lb,
+                obliquity_deg=ob, s=self._s,
+            ),
         )
-        # USN Empirical does not separately model HBL; report NBL=HBL with a note.
-        hbl = nbl
-        bracket = _bracket(inputs, self._s)
 
         return Result(
             kernel=self.name,
             naval_limit_fps=nbl,
-            holing_limit_fps=hbl,
+            holing_limit_fps=_NAN,
             striking_velocity_fps=inputs.striking_velocity_fps,
             pct_nbl_of_strike=100.0 * inputs.striking_velocity_fps / nbl,
-            pct_hbl_of_strike=100.0 * inputs.striking_velocity_fps / hbl,
+            pct_hbl_of_strike=_NAN,
             bracket=bracket,
             intermediates={
                 "s_priestle": self._s,
@@ -108,28 +170,9 @@ class UsnEmpiricalKernel(PenetrationKernel):
             applicability=applicability,
             obliquity_breakdown=inputs.obliquity_breakdown,
             notes=[
-                "USN Empirical does not distinguish NBL vs HBL; reporting NBL=HBL.",
+                "USN Empirical gives one penetration limit; it has no holing "
+                "limit (HBL not modelled by this formula). The formula takes no "
+                "account of armor type or quality.",
                 "Priestle's fit RMSD across 14 WWII guns is 1.38\" T — uncertainty large.",
             ],
         )
-
-
-def _bracket(inputs: ShotInputs, s: float) -> ResultBracket:
-    base = dict(
-        plate_thickness_in=inputs.plate_thickness_in,
-        diameter_in=inputs.projectile_diameter_in,
-        weight_lb=inputs.projectile_weight_lb,
-        s=s,
-    )
-    # Clamp below 90° — cos(Ob) ≤ 0 raises in the solver (deck scenarios).
-    nbl_low = usn_empirical_v_nbl(
-        obliquity_deg=min(89.9, inputs.obliquity_deg + 2.5), **base)
-    nbl_high = usn_empirical_v_nbl(obliquity_deg=max(0.0, inputs.obliquity_deg - 2.5), **base)
-    if nbl_low > nbl_high:
-        nbl_low, nbl_high = nbl_high, nbl_low
-    return ResultBracket(
-        nbl_low_fps=nbl_low,
-        nbl_high_fps=nbl_high,
-        hbl_low_fps=nbl_low,
-        hbl_high_fps=nbl_high,
-    )

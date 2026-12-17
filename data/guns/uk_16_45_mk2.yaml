@@ -24,7 +24,10 @@ shells:
     fuze: 'No.16D type (assumed, RN APC standard)'
     fuze_delay_s: 0.025
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # closest match: UK 14"/45 KGV-class APC (Mk VIIB, 6/12 crh, Shellite); approximation
+    fh80_projectile_index: 16  # BAS GB #16 names "Projected 16-in Mark 2B (WWII LION Cl.)" - see notes
+    notes: |
+      FH80 class GB #16 (FH80SBM1.BAS:696-697): "14-in Mark 1B/8B (KING GEORGE V Cl.), 15-in Mark 13A/non-Cardonald 17B/22B, & Projected 16-in Mark 2B (WWII LION Cl.) APC (2.5% TNT filler) (1935-57)".
+      Named by Okun: "Projected 16-in Mark 2B (WWII LION Cl.)".
     _sources:
       - source: 'NavWeaps — UK 16"/45 Marks II, III and IV, Ammunition table'
         url: 'http://www.navweaps.com/Weapons/WNBR_16-45_mk2.php'
@@ -32,7 +35,8 @@ shells:
         url: ''
       - source: 'Roberts, Penultimate Battleships: The Lion Class 1937-1946'
         url: ''
-range_table_ids: []
+range_table_ids:
+  - uk_16in_45_mk2__apc__mv2400
 _sources:
   - source: 'NavWeaps — UK 16"/45 Marks II, III and IV'
     url: 'http://www.navweaps.com/Weapons/WNBR_16-45_mk2.php'
@@ -44,4 +48,4 @@ notes: |
   source disagreement; the simulator should bracket MV as
   (low=2400, central=2425, high=2483) fps.
   Mk IV was a flashless-powder redesign with heavier projectiles, never finalized.
-  FH80 projectile_index uses UK 14"/45 KGV APC as nearest analog — APPROXIMATION.
+  FH80 mapping: see the shell notes (BAS GB #16 names the projected 16-in Mark 2B of the LION class).

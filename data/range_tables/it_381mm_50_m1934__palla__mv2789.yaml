@@ -1,0 +1,36 @@
+id: it_381mm_50_m1934__palla__mv2789
+gun_id: IT_381mm_50_M1934
+shell_id: IT_381mm_palla
+mv_fps: 2789.0
+atmosphere: unknown
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.321: \"Range and Elevation Data for 850m/s (2789f/s)\""
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Range with 1,951 lbs. (885 kg) APC\" - NavWeaps: \"The APC range table shown above is from 'Naval Weapons of World War Two.'\" (cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNIT_15-50_m1934.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.321, read from a page image. The rows
+  as printed (metres and yards, decimal degrees, m/s and f/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p321__it_381mm_50__apc__mv2789.txt; the
+  CSV holds the yard and f/s figures and the angles as printed (this table is in decimal
+  degrees, not degrees and minutes). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell prints neither time of flight nor maximum ordinate.
+
+  Six rows (10,000 to 35,000 m; the yard figures are the metre figures converted to the
+  nearest yard). The angle of fall rises from 26.1 at 30,000 m to 37.6 at 35,000 m, a larger
+  step than the rows before it; that is what Campbell prints.
+
+  Muzzle velocity basis: Campbell heads the table 850 m/s (2,789 f/s), the velocity NavWeaps
+  gives for the APC ("originally 2,854 fps (870 mps) but this was reduced to 2,789 fps (850
+  mps)"); the shell record carries 2,854 as new-gun and 2,789 as average-gun velocity.
+
+  NavWeaps cross-check: NavWeaps gives the same six rows but rounds three angles to one
+  decimal: angle of fall 8.7 at 15,000 m (Campbell 8.65), elevation 14.5 at 25,000 m (14.45)
+  and 24.7 at 35,000 m (24.65). Its rows for 35.0 degrees (46,216 yards / 42,260 m) and 36.0
+  degrees (46,807 yards / 42,800 m) have no striking velocity or angle of fall and are not in
+  this table. Details in Docs/range_table_verification.md.
+
+  The 884.8 kg shell this table is for is the APC, which NavWeaps names 'Palla da 381/50'; the
+  shell record's id calls it 'granata perforante', the name NavWeaps gives ('Granata
+  Perforanti da 381/50') to the 824.3 kg SAPCBC shell.

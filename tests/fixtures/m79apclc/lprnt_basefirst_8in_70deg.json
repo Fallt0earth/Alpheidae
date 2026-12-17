@@ -1,0 +1,26 @@
+{
+  "name": "lprnt_basefirst_8in_70deg",
+  "inputs": {
+    "name": "lprnt_basefirst_8in_70deg",
+    "diameter_in": 8.0,
+    "weight_lb": 300.0,
+    "plate_thickness_in": 1.2,
+    "plate_quality_factor": 1.0,
+    "pct_elongation": 25.0,
+    "obliquity_deg": 70.0
+  },
+  "expected_nbl_fps": 1110,
+  "printed": {
+    "thickness_in": 1.2,
+    "t_over_d": 0.15,
+    "nbl_fps": 1110,
+    "energy_density": 95182,
+    "energy_normal": 11134,
+    "nbl_nf_fps": 1120,
+    "energy_nf": 96906,
+    "energy_nf_normal": 11336,
+    "nbl_over_3500": false
+  },
+  "reprompt": null,
+  "raw_output": "   BALLISTIC LIMIT COMPUTATION FOR A NON-DEFORMING MONOBLOC AP SHOT WITH WWII\n       U.S. ARMY 3-INCH M79 1.667-CALIBER-RADIUS TANGENT-OGIVE NOSE SHAPE\n VS U.S. NAVY CLASS 'B' ARMOR OR STS OF 225 BRINELL/115,000 PSI TENSILE STRENGTH\n   (THIS ARMOR HAS A QUALITY FACTOR OF 1.00 AND A PERCENT ELONGATION OF 25%)\n [PLATE THICKNESS RANGE VERSUS NAVY B.L., ENERGY DENSITY, & N.B.L.(NOSE-FIRST)]\n\nPress RETURN with no entry to repeat previously entered value.\nExit hole in plate back at NBL is circular at OB <= 45 deg; oval above this OB.\nLinear interpolation used here to be compatible with other nose shape formulae.\nMaximum NBL allowed is 3500 feet/second; program terminates printout next pass.\nPlate Thickness T & Projectile Diameter D in inches. NBL/NBLNF in Feet/Second.\nObliquity Angle OB in Degrees (0 Degree=Normal=Right-Angles to Plate Surface).\nNBLNF is Nose-First Penetration NBL and is sometimes greater than regular NBL.\n  NBLNF > NBL when Base-First Penetration happens at the NBL, which occurs for\n  thin plates (under 0.25 caliber) hit at OB > 67.5 degrees for T/D < 0.1 or\n  hit at OB > 65 degrees for T/D = 0.1-0.2499. Otherwise, ALL penetrations are\n  Nose-First Penetrations. NBLNF is an estimate based on limited data.\nENERGY is projectile's regular NBL kinetic energy divided by the volume of a\n  cylindrical hole of projectile diameter entirely through the plate (minimum\n  possible hole size); what is called that NBL's 'Actual Energy Density'.\nECOSOB^2 is the A.E.D. times the square of COS(OB), where OB=Obliquity Angle--\n  that is, using the NBL component that is 'normal' to the plate surface--and\n  it is called the 'Normal Energy Density'.  It is convenient for graphing.\nENERGY and ECOSOB^2 are in Foot-Pounds/Cubic Inch (= Work/Volume).\nProjectile Diameter (Inches): 8.0\nProjectile Total Weight (Pounds): 300.0\n\nMAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 48 INCHES\nMINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .008 INCH\n\nMinimum Plate Thickness (Inches): 1.2\nMaximum Plate Thickness (Inches): 1.2\nThickness Step = 0 inches\nPlate Quality Factor (Dimensionless): 1.0\nPlate Percent Elongation (10% Minimum): 25.0\nObliquity (Degrees) (80 Degrees Maximum): 70.0\n\n Steel Monobloc AP Shot Projectile with 1.667-Caliber-Radius Tangent-Ogive Nose\n of WWII U.S. Army 3-Inch M79 AP Projectile Vs US Navy WWII Class 'B' Armor or\n    STS of 225 Brinell/115,000 PSI Tensile Stength (No Projectile Damage)\n\nPlate Quality is 1.00 for Above Armor -- Plate Quality Used Here is 1 \nPlate Percent Elongation is 25% for Above Armor -- P.E. Used Here is 25 \n\nPlate Thickness T & Projectile Diameter D in inches. NBL/NBLNF in Feet/Second.\nObliquity Angle OB in Degrees (0 Degree=Normal=Right-Angles to Plate Surface).\nNBLNF is Nose-First Penetration NBL and is sometimes greater than regular NBL.\n  NBLNF > NBL when Base-First Penetration happens at the NBL, which occurs for\n  thin plates (under 0.25 caliber) hit at OB > 67.5 degrees for T/D < 0.1 or\n  hit at OB > 65 degrees for T/D = 0.1-0.2499. Otherwise, ALL penetrations are\n  Nose-First Penetrations. NBLNF is an estimate based on limited data.\nENERGY is projectile's regular NBL kinetic energy divided by the volume of a\n  cylindrical hole of projectile diameter entirely through the plate (minimum\n  possible hole size); what is called that NBL's 'Actual Energy Density'.\nECOSOB^2 is the A.E.D. times the square of COS(OB), where OB=Obliquity Angle--\n  that is, using the NBL component that is 'normal' to the plate surface--and\n  it is called the 'Normal Energy Density'.  It is convenient for graphing.\nENERGY and ECOSOB^2 are in Foot-Pounds/Cubic Inch (= Work/Volume).\n\nProjectile Diameter = 8 inches -- Projectile Total Weight = 300 pounds\nImpact Obliquity Angle = 70 degrees\nPlate Actual Thickness Range is 1.2 to 1.2 inches(= .15 to .15 cal)\nStep is 0 inch (= 0 cal)\n\n    T     T/D       NBL    ENERGY    ECOSOB^2     NBLNF   ENRGNF    ENFCOB^2\n\n 1.2000  0.1500    1110     95182      11134      1120     96906      11336\n\nFinished!\n\nY or N answer will start NEW PAGE on printer; P answer stays on same page.\nAnother run? (Y=Yes/N=No/P=Yes but only projectile & run data) No\n\f\n"
+}

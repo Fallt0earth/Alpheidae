@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -29,6 +30,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
     QTabWidget,
     QVBoxLayout,
@@ -53,9 +55,21 @@ def _open_in_default_editor(path: Path) -> None:
 
 
 class ManageUserEntriesDialog(QDialog):
-    """List/export/delete/open-in-editor for user-saved guns and armors."""
+    """List/export/delete/open-in-editor for user-saved guns and armors.
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    `load_warnings` are the problems the loader found in the user data
+    (`RegistryBundle.user_data_warnings`). A file listed here may not be in
+    the registry at all — it failed to load — and this is where its reason
+    is shown next to it. The list is as of the last load: after fixing a
+    file, reload (F5) and reopen this dialog.
+    """
+
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        load_warnings: Sequence[str] = (),
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Manage User Entries")
         self.resize(640, 520)
@@ -72,6 +86,27 @@ class ManageUserEntriesDialog(QDialog):
         )
         header.setWordWrap(True)
         layout.addWidget(header)
+
+        self._warnings_box = QPlainTextEdit()
+        self._warnings_box.setReadOnly(True)
+        self._warnings_box.setMaximumHeight(110)
+        self._warnings_box.setVisible(bool(load_warnings))
+        if load_warnings:
+            warnings_label = QLabel(
+                f"{len(load_warnings)} problem(s) found when the user data "
+                "was last loaded. An entry named here is not used, or not "
+                "used as written, until it is fixed:"
+            )
+            warnings_label.setWordWrap(True)
+            # A text colour is only ever set together with its own background
+            # (red on the window colour is unreadable on a dark theme).
+            warnings_label.setStyleSheet(
+                "background:#fee; color:#900; border:1px solid #c66; "
+                "padding:6px; font-weight:600;"
+            )
+            layout.addWidget(warnings_label)
+            self._warnings_box.setPlainText("\n".join(f"• {w}" for w in load_warnings))
+        layout.addWidget(self._warnings_box)
 
         self._tabs = QTabWidget()
         self._guns_list = QListWidget()

@@ -1,18 +1,24 @@
 """Form-factor and quadrant-elevation solvers via scipy.optimize.brentq.
 
-Two inverse problems on top of `integrate_trajectory`:
+Two inverse problems on top of `integrate_trajectory`. Neither exists in
+Jurens's listing, which only flies one shot per run; the article fits a
+form factor by hand (pp. 61-62: run at form factor 1.00, run again at .95,
+interpolate linearly to .9868, re-run to check). They are port conveniences
+around the same trajectory:
 
-1. `solve_form_factor_for_range(proj_template, fire, drag, target_range_m)` —
-   given a known range produced by a known QE / MV, find the form factor
-   that reproduces it. Used to fit form factors against published range
-   tables (8 in the v1.7 corpus: Iowa, Bismarck, Yamato, KGV, Hood/QE,
-   Richelieu, Nagato, Scharnhorst).
+1. `solve_form_factor_for_range(proj_template, fire, drag, target_range_m)` -
+   given a known range produced by a known elevation and muzzle velocity,
+   find the form factor that reproduces it. Used by tools/fit_form_factor.py
+   against the published range tables in data/range_tables/.
 
-2. `solve_qe_for_range(proj, fire_template, drag, target_range_m)` —
-   given a fixed projectile + fixed MV, find the departure-angle QE that
-   produces the target range. Used in the GUI fallback path to estimate
-   AoF + V_strike when the range table doesn't cover the requested range.
-   Returns the LOW-ANGLE solution (QE < ~45°).
+2. `solve_qe_for_range(proj, fire_template, drag, target_range_m)` -
+   given a fixed projectile and muzzle velocity, find the departure angle
+   that produces the target range. Used by the GUI estimator when no range
+   table covers the requested range. Returns the LOW-ANGLE solution.
+
+Form factors found here belong to THIS solver. One fitted with the original
+program in its usual auto-set-interval mode is about 1-2 % higher for the
+same range-table row (see the kd_solver module docstring).
 """
 
 from __future__ import annotations
@@ -23,18 +29,23 @@ from alpheidae.ballistics.kd.kd_solver import integrate_trajectory
 from alpheidae.ballistics.kd.models import (
     DragTable,
     FiringConditions,
+    KdOutOfRange,
     Projectile,
 )
 
-
-# Realistic naval-AP envelope. Outside this brentq returns immediately
-# with a clear error rather than chasing a numerical ghost.
+# Search envelopes. Outside them the solvers refuse (KdOutOfRange) rather
+# than extrapolate.
 _FORM_FACTOR_BRACKET = (0.5, 2.0)
-_QE_BRACKET_DEG = (0.05, 45.0)  # >0 lower edge: QE=0 yields a degenerate zero-range impact that brentq cannot bracket against
+# Lower edge > 0: a shot from altitude 0 at zero elevation has no flight.
+# Upper edge 45 deg: only the ascending (low-angle) leg of range-vs-elevation
+# is searched, so a range the gun only reaches above 45 deg is refused.
+_QE_BRACKET_DEG = (0.05, 45.0)
 
-
-class FormFactorOutOfRange(ValueError):
-    """Raised when brentq cannot bracket a solution in the allowed envelope."""
+# The original name of the refusal type. It is the same class as
+# KdOutOfRange (not a subclass), so `except FormFactorOutOfRange` in existing
+# callers catches every typed KD refusal, including the ones raised by the
+# trajectory solver and the drag-table lookup.
+FormFactorOutOfRange = KdOutOfRange
 
 
 def _set_form_factor(proj: Projectile, ff: float) -> Projectile:
@@ -67,9 +78,17 @@ def solve_form_factor_for_range(
 ) -> float:
     """Find FF such that the trajectory lands at target_range_m.
 
-    Range monotonically DECREASES as FF increases (more drag = shorter
-    range), so we look for a sign change in (range_at_ff - target).
+    Range decreases as FF increases (more drag), so the target must lie
+    strictly between the range at the low and at the high end of `bracket`.
+    Raises KdOutOfRange when it does not - which includes a target range of
+    zero or less: there is no form factor to find for a shot that goes
+    nowhere, and returning a bracket end for it would be a made-up fit.
     """
+    if not target_range_m > 0.0:
+        raise KdOutOfRange(
+            f"target range {target_range_m!r} m: a form factor can only be fitted "
+            f"to a range greater than zero"
+        )
     lo, hi = bracket
 
     def err(ff: float) -> float:
@@ -79,13 +98,13 @@ def solve_form_factor_for_range(
 
     err_lo = err(lo)
     err_hi = err(hi)
-    if err_lo * err_hi > 0:
-        raise FormFactorOutOfRange(
+    if not err_lo * err_hi < 0:
+        raise KdOutOfRange(
             f"target range {target_range_m:.0f} m not bracketed by FF in {bracket} "
             f"(range@FF={lo}: {target_range_m + err_lo:.0f} m, "
             f"range@FF={hi}: {target_range_m + err_hi:.0f} m). "
             f"Either MV/QE is wrong or the projectile shape is outside the "
-            f"realistic envelope for the assigned KD table."
+            f"envelope for the assigned KD table."
         )
 
     return float(scipy.optimize.brentq(err, lo, hi, xtol=xtol))
@@ -100,12 +119,22 @@ def solve_qe_for_range(
     bracket_deg: tuple[float, float] = _QE_BRACKET_DEG,
     xtol: float = 1e-3,
 ) -> float:
-    """Find QE in degrees that lands at target_range_m. Low-angle solution.
+    """Find the elevation in degrees that lands at target_range_m. Low-angle solution.
 
-    Range monotonically INCREASES with QE in [0°, ~45°], then decreases
-    again. We bracket only the ascending leg, so the result is the
-    direct-fire / level solution.
+    Range increases with elevation from 0 up to the maximum-range elevation
+    and decreases beyond it. Only `bracket_deg` is searched, so the result
+    is the direct-fire solution, and a range shorter than the lower-edge
+    shot or longer than the upper-edge shot raises KdOutOfRange (as does
+    anything the trajectory solver itself refuses, e.g. a muzzle velocity
+    above the drag table).
+
+    `xtol` is in degrees; 0.001 deg moves the point of fall by a few yards
+    at most.
     """
+    if not target_range_m > 0.0:
+        raise KdOutOfRange(
+            f"target range {target_range_m!r} m: must be greater than zero"
+        )
     lo, hi = bracket_deg
 
     def err(qe_deg: float) -> float:
@@ -115,8 +144,8 @@ def solve_qe_for_range(
 
     err_lo = err(lo)
     err_hi = err(hi)
-    if err_lo * err_hi > 0:
-        raise FormFactorOutOfRange(
+    if not err_lo * err_hi < 0:
+        raise KdOutOfRange(
             f"target range {target_range_m:.0f} m not reachable in QE {bracket_deg} "
             f"with MV={fire_template.muzzle_velocity_mps:.0f} m/s; "
             f"range@QE={lo}deg: {target_range_m + err_lo:.0f} m, "

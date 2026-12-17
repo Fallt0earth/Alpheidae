@@ -1,0 +1,36 @@
+{
+  "name": "row10_3in_t10p5",
+  "inputs": {
+    "name": "row10_3in_t10p5",
+    "diameter_in": 3.0,
+    "weight_lb": 15.0,
+    "plate_thickness_in": 10.5,
+    "plate_quality_factor": 1.0,
+    "obliquity_deg": 0.0,
+    "striking_velocity_fps": 3500.0,
+    "pct_elongation": 25.0
+  },
+  "expected_nbl_fps": 3527,
+  "printed": {
+    "max_thickness_in": 18,
+    "min_thickness_in": 0.003,
+    "t_over_d": 3.5,
+    "nbl_fps": 3527,
+    "energy_density": 39057,
+    "energy_normal": 39057,
+    "nbl_nf_fps": null,
+    "nbl_nf_ratio": 1,
+    "vs_nbl_ratio": 0.9923,
+    "regime": "nose_first_le_45",
+    "energy_nbl_fps": null,
+    "energy_nbl_ratio": null,
+    "vs_fps": 3500,
+    "ob_deg": 0,
+    "outcome": "no_penetration",
+    "ex_deg": null,
+    "df_deg": null,
+    "vr_fps": null
+  },
+  "reprompt": null,
+  "raw_output": " NAVY BALLISTIC LIMIT, ENERGY, EXIT ANGLE, & REMAINING VELOCITY FOR PROJECTILES\n LIKE WWII U.S. ARMY 3-INCH M79 AP SHOT (TANGENT OGIVE W/1.667-CALIBER RADIUS)\n VS WWII U.S. NAVY CLASS 'B' ARMOR OR S.T.S. OF 115,000 P.S.I. TENSILE STRENGTH\n (THIS ARMOR HAS A PLATE QUALITY FACTOR OF 1.00 & A PERCENT ELONGATION OF 25%)\n\nPress RETURN with no entry to repeat previously entered value.\nThis program assumes no projectile damage ever occurs.  The projectile has no\n  AP cap, hood, or windscreen, and no explosive filler cavity, only a tracer.\n  Its nose shape is in the middle between long-point WWI & blunt WWII designs.\nAt the Navy Ballistic Limit, the hole in the plate back is always circular if\n  the impact obliquity is up to 45 degrees.  Above 45 degrees the hole becomes\n  more and more elongated along the forward direction in the obliquity plane.\nLinear interpolation is used here to be compatible with all other nose shape\n  computation formulae.  Error is negligible.\n\nProjectile Diameter (Inches): 3.0\nProjectile Total Weight (Pounds): 15.0\n\nMAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 18 INCHES\nMINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .003 INCH\n\nPlate Thickness (Inches): 10.5\nPLATE THICKNESS IN CALIBERS = 3.5 \nPlate Quality Factor (Dimensionless): 1.0\nObliquity (Degrees) (80 Degrees Maximum): 0.0\nStriking Velocity (Feet/Second) (3500 Feet/Second Maximum): 3500.0\nPERCENT ELONGATION (PE) MEASURES RESILIENCE. LOWER PE INCREASES SCALING EFFECTS.\nPE DECREASES NBL WITH INCREASING PROJECTILE SIZE ONLY IF PROJECTILE OVER 8 INCH.\nALSO, IF PE IS 25% OR MORE, IT HAS NO EFFECT & ONLY STANDARD SCALING IS USED.\nPercent Elongation of Armor Metal Used (10% Minimum): 25.0\n\nNavy Ballistic Limit = 3527 feet/second\nEnergy/Unit Hole Volume      = 39057 ft-lbs/in^3 (Actual Energy Density)\nEnergy Density X COS(OB)^2   = 39057 ft-lbs/in^3 (Normal Energy Density)\n\nBASE-FIRST PENETRATIONS OCCUR AT THE NAVY B.L. IF T/D UNDER 0.25 CALIBER AND\nOB > 67.5 DEG FOR T/D <= 0.1 CALIBER OR OB > 65 DEG FOR T/D < 0.25 CALIBER.\nTHIS OCCURS ONLY IF THE STRIKING VELOCITY IS BETWEEN THE TRUE NBL & NBL(N.F.).\nNavy B.L. (Nose-First Penetration) = NAVY B.L. (Always Nose-First)\nNBL(N.F.)/TRUE NBL RATIO = 1 --- VS/TRUE NBL RATIO = .9923 \nSHARPLY POINTED PROJECTILES DO NOT PUNCH OUT ARMOR MATERIAL DURING PENETRATION.\nALL PENETRATIONS NOSE-FIRST AT OB <= 45 SO VR = EX = 0 & ENERGY NBL = TRUE NBL.\nREMAINING VELOCITY VR = [COS(OB - EX)]SQRT[VS^2 - (TRUE NBL)^2].\n\nStriking Velocity (VS) = 3500 feet/second\nObliquity Angle   (OB) = 0 degree\n\nNo complete penetration.  EX & VR are UNDEFINED.\n\nPrint Copy of Results on Printer (Y or N)? No\nPrint A Header-Only Introduction Page on Printer (Y or N)? No\n\nAnother Run (Y or N)? No\n"
+}

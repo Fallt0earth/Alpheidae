@@ -11,16 +11,20 @@ shells:
     type: APCBC
     weight_lb: 1590.0
     weight_kg: 721.0
-    body_weight_lb: 1180.0
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366). An earlier 0.74 x total-weight placeholder was removed
     burster_lb: 39.8
     length_in: 56.0
     crh_external: 6.0
     cap_type: hard
     windscreen: true
-    new_gun_mv_fps: 2475.0
+    new_gun_mv_fps: 2475.0  # mounting-handbook nominal (IWM; NavWeaps note); NavWeaps records "Ships (new gun): 2,483 fps (757 mps)"
     avg_gun_mv_fps: 2400.0
     fh80_nation_index: 2
-    fh80_projectile_index: 16
+    fh80_projectile_index: 16  # BAS GB #16 names the 14-in KING GEORGE V class APC - see notes
+    notes: |
+      FH80 class GB #16 (FH80SBM1.BAS:696-697): "14-in Mark 1B/8B (KING GEORGE V Cl.), 15-in Mark 13A/non-Cardonald 17B/22B, & Projected 16-in Mark 2B (WWII LION Cl.) APC (2.5% TNT filler) (1935-57)".
+      Named by Okun: "14-in Mark 1B/8B (KING GEORGE V Cl.)".
+      Okun calls the King George V class 14-in APC "Mark 1B/8B" (his penetration table: "14"/45 gun, Mk 1B", https://www.navweaps.com/index_nathan/Penetration_Britain.php); this record calls it Mk VIIB. NavWeaps lists both designations for this gun - "APC Mark VIIb (6crh): 1,590.0 lbs. (721.2 kg)" and the dyed "APC Mark 1b N.T., heavy (6crh with dye): 1,595.4 lbs. (723.7 kg)" (https://www.navweaps.com/Weapons/WNBR_14-45_mk7.php). The mapping rests on the ship class named in the menu.
     _sources:
       - source: "navweaps.com/Weapons/WNBR_14-45_mk7.php"
         url: "http://navweaps.com/Weapons/WNBR_14-45_mk7.php"

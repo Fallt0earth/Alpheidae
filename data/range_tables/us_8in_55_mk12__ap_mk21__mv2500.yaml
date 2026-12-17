@@ -1,0 +1,37 @@
+id: us_8in_55_mk12__ap_mk21__mv2500
+gun_id: US_8_55_mk12_15
+shell_id: US_AP_Mk21_8in
+mv_fps: 2500.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.28: \"8-IN. 55-CAL. GUN / 335-Lb. A. P. Projectile / I. V. 2500 f. s. / (Service Charge)\"; page footer \"Data from O. P. 807\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.28 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p28__us_8in_55__ap_335lb__mv2500.txt; the
+  CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  17 rows, all that the page prints (to 30,500 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 2500 f. s. (Service Charge) for the 335-lb
+  projectile (AP Mark 21).
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps prints a time of flight of 32.77 s at 20,000 yd where OP 1188
+  has 37.22; its other cells at shared ranges agree. Its 15,000-yd row is not on the OP 1188
+  page (NavWeaps also cites "Naval Ordnance and Gunnery, Volume 2, Fire Control - 1950" for
+  this table) and is not used. Details in Docs/range_table_verification.md.

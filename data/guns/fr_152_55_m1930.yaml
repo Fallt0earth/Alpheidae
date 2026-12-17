@@ -28,7 +28,11 @@ shells:
     fuze: BD (Modèle ~1930s base-detonating)
     fuze_delay_s: 0.030
     fh80_nation_index: 4
-    fh80_projectile_index: 4  # APPROXIMATION — nearest French APC entry
+    fh80_projectile_index: 5  # BAS FR #5 by class (hard-capped SAPC c.1909-1945) - see notes
+    notes: |
+      FH80 class FR #5 (FH80SBM1.BAS:823): "Ave SAPC(SAP w/Hard cap) (4% Melanite/Shellite filler) (c.1909-1945)".
+      By class, not named by Okun: FR #5 is the French menu's hard-capped SAP class for c.1909-1945; Okun's note (1) to the menu (FH80SBM1.BAS:829-834) says the French used capped SAP instead of APC before their last 38cm APC shell.
+      Evidence: NavWeaps types the shell SAPC - "SAPC M1937 with dye | OPfK RC Mle 1937" (https://www.navweaps.com/Weapons/WNFR_6-55_m1930.php); the page does not describe the cap.
     _sources:
       - source: 'NavWeaps "France 152 mm/55 (6\") Model 1930"; Campbell, "Naval Weapons of World War Two"; Jordan & Dumas'
         url: 'http://www.navweaps.com/Weapons/WNFR_6-55_m1930.php'
@@ -54,4 +58,4 @@ notes: |
   Bursters not separately tabulated by NavWeaps for these projectiles — set is_sourced=false in those fields.
   USN-supplied AP (post-1943, for Richelieu) was 129.6 lb (58.8 kg) — different round, not modeled here.
   Richelieu's DP mounting was a failure; Gloire's "simplified" 1938 ammunition supply gave 9 rpm vs typical 4–5 rpm.
-  fh80_projectile_index = 4 (APPROXIMATION, FR APC entry). The simulator should also bracket against penetration uncertainty since neither NavWeaps nor Campbell publishes a French-source vertical armor table for OPF Mle 1937.
+  FH80 mapping: see the shell notes (FR #5, the BAS menu's hard-capped SAPC class). The simulator should also bracket against penetration uncertainty since neither NavWeaps nor Campbell publishes a French-source vertical armor table for OPF Mle 1937.

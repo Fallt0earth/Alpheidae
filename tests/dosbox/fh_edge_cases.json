@@ -1,0 +1,2032 @@
+[
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 697",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 697,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 700",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 700,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 705",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 705,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 711",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 711,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 715",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 715,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 719",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 719,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 720",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 720,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 725",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 725,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 734",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 734,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 735",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 735,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, compound plate vs US 6, VS 760",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 800.0,
+   "vs": 760,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "negative-energy corner, soft cap on thin plate",
+  "run": {
+   "ta": 2.5,
+   "armor": 12,
+   "nation": 1,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1050.0,
+   "vs": 440,
+   "ob": 15.0
+  }
+ },
+ {
+  "label": "VS = NBL tie K6 (CRTAPR = OB - 15)",
+  "run": {
+   "ta": 5.0,
+   "armor": 4,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 870.0,
+   "vs": 905,
+   "ob": 20.0
+  }
+ },
+ {
+  "label": "VS = NBL tie K1 (NDAP = OB - 15)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1291,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "VS = NBL tie K2",
+  "run": {
+   "ta": 10.0,
+   "armor": 10,
+   "nation": 3,
+   "proj": 15,
+   "d": 14.96,
+   "wt": 1764.0,
+   "wb": 1300.0,
+   "vs": 1268,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "EBL ceiling a",
+  "run": {
+   "ta": 9.0,
+   "armor": 7,
+   "nation": 2,
+   "proj": 10,
+   "d": 10.0,
+   "wt": 500.0,
+   "wb": 400.0,
+   "vs": 2000,
+   "ob": 36.0
+  }
+ },
+ {
+  "label": "EBL ceiling b",
+  "run": {
+   "ta": 15.0,
+   "armor": 19,
+   "nation": 4,
+   "proj": 9,
+   "d": 15.0,
+   "wt": 1688.0,
+   "wb": 1350.0,
+   "vs": 2000,
+   "ob": 48.0
+  }
+ },
+ {
+  "label": "EBL ceiling c",
+  "run": {
+   "ta": 8.0,
+   "armor": 20,
+   "nation": 4,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1372.0,
+   "wb": 1098.0,
+   "vs": 2000,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "EBL ceiling d",
+  "run": {
+   "ta": 4.0,
+   "armor": 25,
+   "nation": 1,
+   "proj": 15,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 208.0,
+   "vs": 2294,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "Mk 8 DAMCHK tie (32.175)",
+  "run": {
+   "ta": 14.3,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 2000,
+   "ob": 36.0
+  }
+ },
+ {
+  "label": "TRUTHIN tie",
+  "run": {
+   "ta": 5.25,
+   "armor": 13,
+   "nation": 2,
+   "proj": 7,
+   "d": 13.5,
+   "wt": 1400.0,
+   "wb": 1250.0,
+   "vs": 1500,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "THIN tie",
+  "run": {
+   "ta": 11.0,
+   "armor": 24,
+   "nation": 4,
+   "proj": 1,
+   "d": 18.0,
+   "wt": 3001.0,
+   "wb": 2175.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "TRUTHIN+.05 tie, OB 30",
+  "run": {
+   "ta": 4.8,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1500,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "TRUTHIN+.05 tie, OB 50",
+  "run": {
+   "ta": 4.8,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "TRUTHIN+.05 tie, OB 60",
+  "run": {
+   "ta": 4.8,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 2000,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "INT cascade",
+  "run": {
+   "ta": 5.55,
+   "armor": 5,
+   "nation": 3,
+   "proj": 6,
+   "d": 6.0,
+   "wt": 147.0,
+   "wb": 116.0,
+   "vs": 2000,
+   "ob": 26.6
+  }
+ },
+ {
+  "label": "THIN tie 6 x .9 / 12 (hooded)",
+  "run": {
+   "ta": 6.0,
+   "armor": 13,
+   "nation": 2,
+   "proj": 11,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 800.0,
+   "vs": 2000,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "THIN tie 6 x .9 / 12 (base slap)",
+  "run": {
+   "ta": 6.0,
+   "armor": 13,
+   "nation": 2,
+   "proj": 8,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 2600,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "lower-mid step",
+  "run": {
+   "ta": 1.97,
+   "armor": 9,
+   "nation": 3,
+   "proj": 11,
+   "d": 5.91,
+   "wt": 100.3,
+   "wb": 90.0,
+   "vs": 2000,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "TOTHNFLG tie",
+  "run": {
+   "ta": 1.5,
+   "armor": 25,
+   "nation": 1,
+   "proj": 3,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1500,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "TOOTHICK tie",
+  "run": {
+   "ta": 10.05,
+   "armor": 25,
+   "nation": 3,
+   "proj": 8,
+   "d": 15.0,
+   "wt": 1653.0,
+   "wb": 1250.0,
+   "vs": 1800,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "TOOTHICK tie .67 (HARD 3)",
+  "run": {
+   "ta": 9.38,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1140.0,
+   "vs": 2000,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "bayern fixture N3 rounding",
+  "run": {
+   "ta": 12.0,
+   "armor": 12,
+   "nation": 3,
+   "proj": 8,
+   "d": 14.96,
+   "wt": 1653.0,
+   "wb": 1250.0,
+   "vs": 1800,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "57.29578 vs pi/180 at OB 70",
+  "run": {
+   "ta": 9.28,
+   "armor": 22,
+   "nation": 2,
+   "proj": 1,
+   "d": 16.0,
+   "wt": 2185.2,
+   "wb": 2185.2,
+   "vs": 2800,
+   "ob": 70.0
+  }
+ },
+ {
+  "label": "zone of mixed results, cap works",
+  "run": {
+   "ta": 12.0,
+   "armor": 8,
+   "nation": 2,
+   "proj": 7,
+   "d": 15.0,
+   "wt": 1920.0,
+   "wb": 1750.0,
+   "vs": 1800,
+   "ob": 18.0
+  }
+ },
+ {
+  "label": "zone of mixed results, cap fails",
+  "run": {
+   "ta": 12.0,
+   "armor": 8,
+   "nation": 2,
+   "proj": 7,
+   "d": 15.0,
+   "wt": 1920.0,
+   "wb": 1750.0,
+   "vs": 1800,
+   "ob": 18.0,
+   "zomr_works": false
+  }
+ },
+ {
+  "label": "zone of mixed results, cap fails (SHATMULT)",
+  "run": {
+   "ta": 10.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1300.0,
+   "vs": 1800,
+   "ob": 18.0,
+   "zomr_works": false
+  }
+ },
+ {
+  "label": "zone of mixed results vs armor 19, cap fails",
+  "run": {
+   "ta": 10.0,
+   "armor": 19,
+   "nation": 1,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1300.0,
+   "vs": 1800,
+   "ob": 18.0,
+   "zomr_works": false
+  }
+ },
+ {
+  "label": "windscreen only removed",
+  "run": {
+   "ta": 10.0,
+   "armor": 19,
+   "nation": 1,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1100.0,
+   "vs": 2000,
+   "ob": 10.0,
+   "wind_removed": true,
+   "wwt": 50.0
+  }
+ },
+ {
+  "label": "JP 10 cap head removed (WT = WB swap)",
+  "run": {
+   "ta": 6.0,
+   "armor": 16,
+   "nation": 6,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 277.5,
+   "wb": 210.0,
+   "vs": 2000,
+   "ob": 20.0,
+   "caphd_removed": true
+  }
+ },
+ {
+  "label": "JP 10 cap head in place",
+  "run": {
+   "ta": 6.0,
+   "armor": 16,
+   "nation": 6,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 277.5,
+   "wb": 210.0,
+   "vs": 2000,
+   "ob": 20.0
+  }
+ },
+ {
+  "label": "JP 9 cap head removed, OB 50 (CAPHDLOSS cos^2)",
+  "run": {
+   "ta": 12.0,
+   "armor": 16,
+   "nation": 6,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1485.0,
+   "wb": 1250.0,
+   "vs": 1800,
+   "ob": 50.0,
+   "caphd_removed": true,
+   "wchwt": 60.0
+  }
+ },
+ {
+  "label": "JP 8 cap removed entirely",
+  "run": {
+   "ta": 8.0,
+   "armor": 16,
+   "nation": 6,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1485.0,
+   "wb": 1250.0,
+   "vs": 1500,
+   "ob": 20.0,
+   "cap_removed": true
+  }
+ },
+ {
+  "label": "soft cap, body weight low",
+  "run": {
+   "ta": 4.0,
+   "armor": 19,
+   "nation": 6,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 277.4,
+   "wb": 249.7,
+   "vs": 2000,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "soft cap, body weight ~ total",
+  "run": {
+   "ta": 4.0,
+   "armor": 19,
+   "nation": 6,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 277.4,
+   "wb": 277.3,
+   "vs": 2000,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "hooded, hood removed",
+  "run": {
+   "ta": 3.0,
+   "armor": 14,
+   "nation": 2,
+   "proj": 11,
+   "d": 6.0,
+   "wt": 112.0,
+   "wb": 100.0,
+   "vs": 1500,
+   "ob": 30.0,
+   "cap_removed": true
+  }
+ },
+ {
+  "label": "OB 72, thin plate",
+  "run": {
+   "ta": 2.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 250.0,
+   "vs": 2500,
+   "ob": 72.0
+  }
+ },
+ {
+  "label": "OB 75, thick plate (MSHATTHKMAX)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 3000,
+   "ob": 75.0
+  }
+ },
+ {
+  "label": "OB 76, thick plate (refused)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 3000,
+   "ob": 76.0
+  }
+ },
+ {
+  "label": "OB 80, thin plate",
+  "run": {
+   "ta": 2.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 250.0,
+   "vs": 3000,
+   "ob": 80.0
+  }
+ },
+ {
+  "label": "OB 80.5, thin plate (refused)",
+  "run": {
+   "ta": 2.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 250.0,
+   "vs": 3000,
+   "ob": 80.5
+  }
+ },
+ {
+  "label": "OB 70 exactly (MO = 8)",
+  "run": {
+   "ta": 6.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 3000,
+   "ob": 70.0
+  }
+ },
+ {
+  "label": "BRK=10 rule from 0/0",
+  "run": {
+   "ta": 10.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 19,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1125.0,
+   "vs": 1200,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "BRK=10 rule, Littorio",
+  "run": {
+   "ta": 12.0,
+   "armor": 15,
+   "nation": 5,
+   "proj": 12,
+   "d": 15.0,
+   "wt": 1950.0,
+   "wb": 1450.0,
+   "vs": 1300,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "PENTYP 3 (holed, damaged projectile rejected)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1150,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "PENTYP 1 (brittle plate splinters)",
+  "run": {
+   "ta": 10.0,
+   "armor": 1,
+   "nation": 1,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1100.0,
+   "vs": 600,
+   "ob": 20.0
+  }
+ },
+ {
+  "label": "curved plate rule in force",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 2550,
+   "ob": 60.0,
+   "curved": true
+  }
+ },
+ {
+  "label": "VTOTAL case",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1592,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "Cardonald below VSCRIT",
+  "run": {
+   "ta": 12.0,
+   "armor": 14,
+   "nation": 2,
+   "proj": 17,
+   "d": 15.0,
+   "wt": 1938.0,
+   "wb": 1450.0,
+   "vs": 1500,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "metal backing, brittle plate, no hole",
+  "run": {
+   "ta": 10.0,
+   "armor": 1,
+   "nation": 1,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1100.0,
+   "vs": 600,
+   "ob": 20.0,
+   "metal": 2.0,
+   "metal_type": 3,
+   "nplates": 2
+  }
+ },
+ {
+  "label": "EBL branch: NOTEFLAG 1 soft cap (NSSHAT=1)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1500.0,
+   "wb": 1100.0,
+   "vs": 2300,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "EBL branch: NOTEFLAG 1 hood (NSSHAT=4)",
+  "run": {
+   "ta": 4.0,
+   "armor": 16,
+   "nation": 1,
+   "proj": 13,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 235.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: MINEV1 = VHOL (NSSHAT=2)",
+  "run": {
+   "ta": 6.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 850.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: LTCASE=2 MINEV2 ceiling",
+  "run": {
+   "ta": 4.0,
+   "armor": 20,
+   "nation": 8,
+   "proj": 8,
+   "d": 12.0,
+   "wt": 1038.0,
+   "wb": 900.0,
+   "vs": 1000,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "EBL branch: LTCASE=1 MINEV2 = VLMT + NOTE5A",
+  "run": {
+   "ta": 4.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 260.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: MINEV3 arm C (MTMPNS)",
+  "run": {
+   "ta": 5.0,
+   "armor": 16,
+   "nation": 1,
+   "proj": 10,
+   "d": 12.0,
+   "wt": 975.0,
+   "wb": 800.0,
+   "vs": 2500,
+   "ob": 16.0
+  }
+ },
+ {
+  "label": "EBL branch: MINEV3 arm D + NOTE5",
+  "run": {
+   "ta": 8.0,
+   "armor": 16,
+   "nation": 2,
+   "proj": 10,
+   "d": 15.0,
+   "wt": 1938.0,
+   "wb": 1450.0,
+   "vs": 1000,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "EBL branch: VITRU = VLND swap",
+  "run": {
+   "ta": 8.0,
+   "armor": 16,
+   "nation": 2,
+   "proj": 7,
+   "d": 15.0,
+   "wt": 1920.0,
+   "wb": 1750.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: NSBRK=8 exit",
+  "run": {
+   "ta": 6.0,
+   "armor": 4,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 850.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: MINEV5 = VHOL (compound)",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 850.0,
+   "vs": 1000,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "EBL branch: >4000",
+  "run": {
+   "ta": 12.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 3,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 850.0,
+   "vs": 1000,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "EBL branch: NOTEFLAG 3 (curved)",
+  "run": {
+   "ta": 8.0,
+   "armor": 18,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 1000,
+   "ob": 50.0,
+   "curved": true
+  }
+ },
+ {
+  "label": "EBL branch: NSSHAT -> 3 (curved)",
+  "run": {
+   "ta": 7.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1200.0,
+   "vs": 1800,
+   "ob": 55.0,
+   "curved": true
+  }
+ },
+ {
+  "label": "EBL branch: NOTE4 breakup via MINEV3 = -1 (curved)",
+  "run": {
+   "ta": 3.0,
+   "armor": 2,
+   "nation": 2,
+   "proj": 11,
+   "d": 6.0,
+   "wt": 112.0,
+   "wb": 100.0,
+   "vs": 1000,
+   "ob": 48.0,
+   "curved": true
+  }
+ },
+ {
+  "label": "dispatch branch: :998 SHAT1/HARD2  VHTRU>=VHSHAT:0 VHSHAT=MAX:1",
+  "run": {
+   "ta": 2.0,
+   "armor": 18,
+   "nation": 6,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "dispatch branch: :998 SHAT1/HARD2  VHTRU>=VHSHAT:1 VHSHAT=MAX:0",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 6,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: :998 SHAT1/HARD2  VHTRU>=VHSHAT:1 VHSHAT=MAX:1",
+  "run": {
+   "ta": 2.0,
+   "armor": 18,
+   "nation": 6,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     EQ(:1034)   :1054 NBL lid->VLSHATMAX",
+  "run": {
+   "ta": 2.0,
+   "armor": 3,
+   "nation": 1,
+   "proj": 8,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     EQ(:1034)   :1100 HBL lid (OB<=45) XDAM=0",
+  "run": {
+   "ta": 2.0,
+   "armor": 13,
+   "nation": 1,
+   "proj": 8,
+   "d": 15.0,
+   "wt": 1938.0,
+   "wb": 1450.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     EQ(:1034)   :1146 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 1,
+   "proj": 8,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     EQ(:1034)   no lid (OB>45|BEND)",
+  "run": {
+   "ta": 2.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1066 NBL lid->VLSHAT  VLSHAT=MAX:0",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1066 NBL lid->VLSHAT  VLSHAT=MAX:1",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 1,
+   "proj": 10,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1116 HBL lid (OB<=45) VHSHAT=MAX:0",
+  "run": {
+   "ta": 2.0,
+   "armor": 9,
+   "nation": 3,
+   "proj": 10,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 650.0,
+   "vs": 587,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1160 HBL lid (OB>45|BEND) VHSHAT=MAX:0",
+  "run": {
+   "ta": 4.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1160 HBL lid (OB>45|BEND) VHSHAT=MAX:1",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 4,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1054 NBL lid->VLSHATMAX",
+  "run": {
+   "ta": 4.0,
+   "armor": 3,
+   "nation": 2,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1060 NBL lid->VLSHAT/-#-VLSHATMAX",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3091,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1110 HBL lid (OB<=45) XDAM=2",
+  "run": {
+   "ta": 2.0,
+   "armor": 9,
+   "nation": 3,
+   "proj": 10,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 650.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1146 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 7,
+   "proj": 8,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3228,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1146 HBL lid (OB>45|BEND) XDAM=1",
+  "run": {
+   "ta": 4.0,
+   "armor": 2,
+   "nation": 2,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1146 HBL lid (OB>45|BEND) XDAM=2",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 2,
+   "proj": 6,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3792,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1154 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 3,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3300,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1154 HBL lid (OB>45|BEND) XDAM=1",
+  "run": {
+   "ta": 6.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3050,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1154 HBL lid (OB>45|BEND) XDAM=2",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 3,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3164,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  no lid (OB>45|BEND)",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 3,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 3219,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=0      EQ(:1034)   :1146 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 8.0,
+   "armor": 3,
+   "nation": 2,
+   "proj": 11,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 650.0,
+   "vs": 1500,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=0      VSCHKFLG=3  :1146 HBL lid (OB>45|BEND) XDAM=1",
+  "run": {
+   "ta": 4.0,
+   "armor": 3,
+   "nation": 2,
+   "proj": 14,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=0      VSCHKFLG=3  :1146 HBL lid (OB>45|BEND) XDAM=2",
+  "run": {
+   "ta": 4.0,
+   "armor": 3,
+   "nation": 2,
+   "proj": 12,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=0      VSCHKFLG=3  no lid (OB>45|BEND)",
+  "run": {
+   "ta": 12.0,
+   "armor": 2,
+   "nation": 2,
+   "proj": 11,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=9999   EQ(:1034)   :1146 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 11,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=9999   EQ(:1034)   no lid (OB>45|BEND)",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 11,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=9999   VSCHKFLG=0  no lid (OB>45|BEND)",
+  "run": {
+   "ta": 8.0,
+   "armor": 2,
+   "nation": 2,
+   "proj": 11,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT EQ(:1034)   :1146 HBL lid (OB>45|BEND) XDAM=0",
+  "run": {
+   "ta": 2.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT VSCHKFLG=0  :1160 HBL lid (OB>45|BEND) VHSHAT=MAX:1",
+  "run": {
+   "ta": 6.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT VSCHKFLG=0  no lid (OB>45|BEND)",
+  "run": {
+   "ta": 8.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT VSCHKFLG=2  :1146 HBL lid (OB>45|BEND) XDAM=1",
+  "run": {
+   "ta": 6.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1647,
+   "ob": 60.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT VSCHKFLG=2  :1146 HBL lid (OB>45|BEND) XDAM=2",
+  "run": {
+   "ta": 6.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1531,
+   "ob": 55.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=VSCRIT VSCHKFLG=2  no lid (OB>45|BEND)",
+  "run": {
+   "ta": 6.0,
+   "armor": 1,
+   "nation": 2,
+   "proj": 17,
+   "d": 8.0,
+   "wt": 256.0,
+   "wb": 200.0,
+   "vs": 1500,
+   "ob": 50.0
+  }
+ },
+ {
+  "label": "shatter state: NSSHAT=2 (VS<MINSHVEL, :566)",
+  "run": {
+   "ta": 4.0,
+   "armor": 7,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 950,
+   "ob": 15.0
+  }
+ },
+ {
+  "label": "shatter state: same, VS=1000 (>=MINSHVEL)",
+  "run": {
+   "ta": 4.0,
+   "armor": 7,
+   "nation": 1,
+   "proj": 5,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1000,
+   "ob": 15.0
+  }
+ },
+ {
+  "label": "shatter state: NSSHAT=1 (:527) soft cap vs SOFTSHAT=1, OB=10",
+  "run": {
+   "ta": 6.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 8,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1280.0,
+   "vs": 1500,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "shatter state: soft cap vs SOFTSHAT=2 at OB=10 -> SHAT=0 (:513 needs SOFTSHAT=1), so NSSHAT=1 and SHATMULT 1.2 (FH80SBM2.BAS:1184; nbl_pipeline.py:524) cannot arise",
+  "run": {
+   "ta": 6.0,
+   "armor": 12,
+   "nation": 2,
+   "proj": 6,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 780.0,
+   "vs": 1500,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "shatter state: NSSHAT=4 (:530) hood vs SOFTSHAT=0, OB=10",
+  "run": {
+   "ta": 5.0,
+   "armor": 19,
+   "nation": 1,
+   "proj": 13,
+   "d": 8.0,
+   "wt": 260.0,
+   "wb": 240.0,
+   "vs": 2000,
+   "ob": 10.0
+  }
+ },
+ {
+  "label": "shatter state: SHATPRT=1 plate too thin (:473)",
+  "run": {
+   "ta": 1.0,
+   "armor": 19,
+   "nation": 1,
+   "proj": 3,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1500,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "shatter state: SHATPRT=3 compound vs steel (:494-496)",
+  "run": {
+   "ta": 10.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 3,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1500,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "shatter state: compound vs uncapped cast iron -> SHAT=1 (:487)",
+  "run": {
+   "ta": 10.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 1,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1500,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "shatter state: compound vs soft-capped cast iron OB=18: ZOMR via SKIPSHTR=2, answer Y",
+  "run": {
+   "ta": 10.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 780.0,
+   "vs": 1500,
+   "ob": 18.0
+  }
+ },
+ {
+  "label": "shatter state: same, answer N",
+  "run": {
+   "ta": 10.0,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 780.0,
+   "vs": 1500,
+   "ob": 18.0,
+   "zomr_works": false
+  }
+ },
+ {
+  "label": "shatter state: Harvey vs BRAIK=2 steel -> inner IF false -> regular logic SHAT=1 (:478 falls through)",
+  "run": {
+   "ta": 8.0,
+   "armor": 3,
+   "nation": 1,
+   "proj": 3,
+   "d": 12.0,
+   "wt": 850.0,
+   "wb": 700.0,
+   "vs": 1500,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "shatter state: HARD=3 & SOFTSHAT=1 & TD/D>=.67 & OB>30 -> SHAT=1 (:517)",
+  "run": {
+   "ta": 11.0,
+   "armor": 25,
+   "nation": 3,
+   "proj": 8,
+   "d": 15.0,
+   "wt": 1653.0,
+   "wb": 1250.0,
+   "vs": 2000,
+   "ob": 35.0
+  }
+ },
+ {
+  "label": "shatter state: same but OB=30 (not >30) -> SHAT=0",
+  "run": {
+   "ta": 11.0,
+   "armor": 25,
+   "nation": 3,
+   "proj": 8,
+   "d": 15.0,
+   "wt": 1653.0,
+   "wb": 1250.0,
+   "vs": 2000,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1110 HBL lid (OB<=45) XDAM=1 (:1092-1093, :1112-1114; nbl_pipeline.py:1045-1046, 1066-1069), compound",
+  "run": {
+   "ta": 6.406,
+   "armor": 2,
+   "nation": 1,
+   "proj": 2,
+   "d": 8.0,
+   "wt": 282.0,
+   "wb": 226.0,
+   "vs": 2750,
+   "ob": 45.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1110 HBL lid (OB<=45) XDAM=1 (:1092-1093, :1112-1114; nbl_pipeline.py:1045-1046, 1066-1069), Harvey + wood backing",
+  "run": {
+   "ta": 0.66,
+   "armor": 3,
+   "nation": 3,
+   "proj": 10,
+   "d": 14.0,
+   "wt": 1509.0,
+   "wb": 1358.0,
+   "vs": 186,
+   "ob": 45.0,
+   "wood": 2.02
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1100 HBL lid (OB<=45) XDAM=2 with N4$=-#- & VLSHAT=MAX (:1102-1103; nbl_pipeline.py:1055): VHOL -> VHSHATMAX, markers stay, compound",
+  "run": {
+   "ta": 9.314,
+   "armor": 2,
+   "nation": 7,
+   "proj": 6,
+   "d": 14.0,
+   "wt": 1509.0,
+   "wb": 1358.0,
+   "vs": 1195,
+   "ob": 42.5
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=1  :1100 HBL lid (OB<=45) XDAM=2 with N4$=-#- & VLSHAT=MAX (:1102-1103; nbl_pipeline.py:1055): VHOL -> VHSHATMAX, markers stay, Harvey",
+  "run": {
+   "ta": 6.257,
+   "armor": 3,
+   "nation": 2,
+   "proj": 8,
+   "d": 8.0,
+   "wt": 282.0,
+   "wb": 254.0,
+   "vs": 2294,
+   "ob": 40.0
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VSCHKFLG=0  :1116 HBL lid (OB<=45) VHSHAT=MAX:1 (:1122-1123; nbl_pipeline.py:1078), compound (the plate above, VS 1 lower)",
+  "run": {
+   "ta": 9.314,
+   "armor": 2,
+   "nation": 7,
+   "proj": 6,
+   "d": 14.0,
+   "wt": 1509.0,
+   "wb": 1358.0,
+   "vs": 1194,
+   "ob": 42.5
+  }
+ },
+ {
+  "label": "dispatch branch: SHAT0 VSCHECK=-1     VITRU=-1    :1116 HBL lid (OB<=45) VHSHAT=MAX:1 (:1122-1123; nbl_pipeline.py:1078), Harvey",
+  "run": {
+   "ta": 5.088,
+   "armor": 3,
+   "nation": 1,
+   "proj": 13,
+   "d": 14.0,
+   "wt": 1509.0,
+   "wb": 1403.0,
+   "vs": 701,
+   "ob": 22.5
+  }
+ },
+ {
+  "label": "NOSEBROKE last rule: OB > 45 -> NSBRK = 7 (FH80SBM2.BAS:596-597; damage.py:572): holing, NDAP not exceeded, armor 4 vs nation 1 projectile 20",
+  "run": {
+   "ta": 12.67,
+   "armor": 4,
+   "nation": 1,
+   "proj": 20,
+   "d": 18.1,
+   "wt": 4140.8,
+   "wb": 3422.9,
+   "vs": 1090,
+   "ob": 46.0
+  }
+ },
+ {
+  "label": "NOSEBROKE last rule: OB > 45 -> NSBRK = 7 (FH80SBM2.BAS:596-597; damage.py:572): armor 2 vs nation 2 projectile 15",
+  "run": {
+   "ta": 1.8,
+   "armor": 2,
+   "nation": 2,
+   "proj": 15,
+   "d": 12.0,
+   "wt": 772.9,
+   "wb": 672.1,
+   "vs": 325,
+   "ob": 46.0
+  }
+ },
+ {
+  "label": "NOSEBROKE last rule: OB > 45 -> NSBRK = 7 (FH80SBM2.BAS:596-597; damage.py:572): armor 2 (CMPND re-entered as 1) vs nation 4 projectile 9, OB 50",
+  "run": {
+   "ta": 0.7,
+   "armor": 2,
+   "nation": 4,
+   "proj": 9,
+   "d": 14.0,
+   "wt": 1656.8,
+   "wb": 1474.4,
+   "vs": 132,
+   "ob": 50.0,
+   "cmpnd": 1
+  }
+ },
+ {
+  "label": "FACECALC: Gruson plate at the 33.07 in ceiling -> UB = 67 (FH80SBM2.BAS:266-267; face_calc.py:36)",
+  "run": {
+   "ta": 33.07,
+   "armor": 1,
+   "nation": 1,
+   "proj": 1,
+   "d": 18.1,
+   "wt": 3900.0,
+   "wb": 3500.0,
+   "vs": 2650,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "FACECALC: Gruson 33.06 in, the last interpolated value UB = 66 (FH80SBM2.BAS:269-270)",
+  "run": {
+   "ta": 33.06,
+   "armor": 1,
+   "nation": 1,
+   "proj": 1,
+   "d": 18.1,
+   "wt": 3900.0,
+   "wb": 3500.0,
+   "vs": 2650,
+   "ob": 0.0
+  }
+ },
+ {
+  "label": "FACECALC: Gruson 50 in -> UB = 67, not the interpolated 88 (FH80SBM2.BAS:266-267; face_calc.py:36)",
+  "run": {
+   "ta": 50.0,
+   "armor": 1,
+   "nation": 5,
+   "proj": 12,
+   "d": 18.1,
+   "wt": 3900.0,
+   "wb": 3500.0,
+   "vs": 2100,
+   "ob": 20.0
+  }
+ },
+ {
+  "label": "nose questions: cap-head answer for a shell with no cap head: :323 is not asked (nbl_pipeline.py:1432 ignores it)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 2000,
+   "ob": 30.0,
+   "caphd_removed": true,
+   "wchwt": 50.0
+  }
+ },
+ {
+  "label": "nose questions: windscreen answer after 'AP Cap removed' = Y: :320 GOTO CAPGONE skips :364 (nbl_pipeline.py:1432 ignores it)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2000.0,
+   "vs": 2000,
+   "ob": 30.0,
+   "cap_removed": true,
+   "wind_removed": true,
+   "wwt": 100.0
+  }
+ },
+ {
+  "label": "nose questions: answers given with WT = WB: :300-304 asks nothing (nbl_pipeline.py:1432 ignores them)",
+  "run": {
+   "ta": 6.0,
+   "armor": 8,
+   "nation": 2,
+   "proj": 7,
+   "d": 15.0,
+   "wt": 1920.0,
+   "wb": 1920.0,
+   "vs": 1500,
+   "ob": 20.0,
+   "cap_removed": true,
+   "wind_removed": true,
+   "wwt": 10.0
+  }
+ },
+ {
+  "label": "MAXOB at a THIN tie: 4.2 in / 12 in, Q = 1: stored TPCAL = THIN (.35) though TP / D is below it; :434 calls it thick, OB 78 refused",
+  "run": {
+   "ta": 4.2,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 700.0,
+   "vs": 3000,
+   "ob": 78.0
+  }
+ },
+ {
+  "label": "MAXOB at a THIN tie: the same plate at OB 75, thick-plate MSHATTHKMAX (FH80SBM1.BAS:1340-1341)",
+  "run": {
+   "ta": 4.2,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 700.0,
+   "vs": 3000,
+   "ob": 75.0
+  }
+ },
+ {
+  "label": "MAXOB beside the tie: 4.199 in / 12 in is thin, OB 78 accepted",
+  "run": {
+   "ta": 4.199,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 12.0,
+   "wt": 870.0,
+   "wb": 700.0,
+   "vs": 3000,
+   "ob": 78.0
+  }
+ },
+ {
+  "label": "MAXOB at a THIN tie: 7.0 in x .9 / 14 in vs THIN .45 (THKTHN = 2), OB 76 refused",
+  "run": {
+   "ta": 7.0,
+   "armor": 13,
+   "nation": 2,
+   "proj": 7,
+   "d": 14.0,
+   "wt": 1400.0,
+   "wb": 1250.0,
+   "vs": 3000,
+   "ob": 76.0
+  }
+ },
+ {
+  "label": "hard cap, WB = .55 WT: same eight rows as the next case (WB only matters for a soft cap or hood; nbl_pipeline.py:1204)",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 1485.0,
+   "vs": 2000,
+   "ob": 30.0
+  }
+ },
+ {
+  "label": "hard cap, WB = .95 WT: same eight rows as the previous case",
+  "run": {
+   "ta": 12.0,
+   "armor": 20,
+   "nation": 1,
+   "proj": 20,
+   "d": 16.0,
+   "wt": 2700.0,
+   "wb": 2565.0,
+   "vs": 2000,
+   "ob": 30.0
+  }
+ }
+]

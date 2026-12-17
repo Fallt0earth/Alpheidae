@@ -5,15 +5,30 @@ mv_fps: 2559.0
 drag_curve: "Drag Type 7 (US KD7) per Jurens (forum analysis, not primary)"
 atmosphere: unknown
 _sources:
-  - source: "navweaps.com/Weapons/WNJAP_18-45_t94.php (NavWeaps short-form, 4 rows)"
-    url: "http://www.navweaps.com/Weapons/WNJAP_18-45_t94.php"
-  - source: "USNTMJ O-19 + O-45(N) — primary, NOT retrieved"
-  - source: "Lundgren & Worth navweaps Penetration_Japan.php — implied range/V_strike"
+  - source: "NavWeaps gun page, table \"Ranges of APC projectiles fired at 2,559 fps (780 mps)\" - NavWeaps: \"a merging of two data sets from 'Naval Weapons of World War Two'\""
+    url: "https://www.navweaps.com/Weapons/WNJAP_18-45_t94.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.180: the two tables for Type 91 AP at 780 m/s (2,559 f/s) (cross-check, all rows, from a page image)"
 notes: |
-  Provenance: navweaps_short_form (SHORT_FORM_4_ROWS_VERY_SPARSE).
-  Underlying primary source is Kamegakubi proving-ground tables (not retrieved).
-  MV 2,559 fps = 780 m/s. Type 91 APC weight 3,219 lb (Type 1 = 3,215 lb).
-  Time-of-flight to 18,410 yd (16,830 m) = 26.05 s is from O-45(N) firing-cycle
-  table — that row carries an elev/tof but no V_strike, so it's omitted here.
-  Lundgren/Worth penetration table extends to 44 kyd implying a much denser
-  underlying table; not in this short-form transcription.
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 5,000 m steps, velocities in m/s; the yards are
+  rounded to 10). Nothing is interpolated.
+
+  Cross-check: Campbell p.180, read from a page image, agrees with NavWeaps in every figure
+  except one: NavWeaps prints "10,840 yards (10,000 m)" where Campbell prints 10,940 yd
+  (10,000 m = 10,936 yd). This table carried the 10,840 until 2026-12; it now has 10,940.
+
+  Six rows (5,000 to 30,000 m); the three for 20,000, 25,000 and 30,000 m were missing before
+  2026-12. The source's seven elevation / range / time-of-flight rows (10, 20, 30, 40, 45, 48
+  and 50 degrees) have no striking velocity or angle of fall and cannot be held in this table;
+  they are listed in Docs/range_table_verification.md.
+
+  Muzzle velocity basis: 780 m/s (2,559 fps), the velocity in both sources' headings and in
+  the shell record. NavWeaps: "USNTMJ report O-45(N) says that no range tables for this gun
+  were found and that the Japanese officers interviewed claimed that all such documents were
+  destroyed in August 1945."
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__jp_46cm_45_t94__type91_apc__mv2559.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

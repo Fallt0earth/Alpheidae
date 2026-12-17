@@ -1,0 +1,24 @@
+id: ru_305mm_52_m1907__apc_m1911__mv2500
+gun_id: RU_305mm_52_M1907
+shell_id: RU_305mm_m1907_apc_1911
+mv_fps: 2500.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Range with 1,038 lbs. (470.9 kg) mod 1911 with MV of 2,500 fps (762 mps)\" - NavWeaps names no source for this table"
+    url: "https://www.navweaps.com/Weapons/WNRussian_12-52_m1907.php"
+    retrieved: 2026-12-17
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 2,000 m steps to 22,000 m and 23,300 m, velocities in
+  m/s; NavWeaps' yards are rounded to 10). Nothing is interpolated.
+
+  Not cross-checked: NavWeaps does not say where this table comes from and no second source
+  was found. Twelve rows, all that the page prints.
+
+  Muzzle velocity basis: 2,500 fps (762 mps) is the velocity in NavWeaps' caption and in the
+  shell record.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__ru_305mm_52_m1907__apc_m1911__mv2500.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

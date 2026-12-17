@@ -22,43 +22,142 @@
     raw FF=1.0:   V_strike   6.00%   AoF 0.91deg   ToF   0.46%
     fitted FF:    V_strike   2.14%   AoF 0.31deg   ToF   0.85%
 
-=== br_15in_42_mk1__apc_mkxviib_6crh__mv2458 ===
-  15"/42 Mk I (BR_15in_42_Mk1)  /  BR_15in_42_mk1_apc_mkxviib_6crh (APCBC)
-  caliber=381.0 mm  mass=879.0 kg  MV=2458.0 fps  atm=british
+=== br_15in_42_mk1__apc_4crh__mv2400 ===
+  15"/42 Mk I (BR_15in_42_Mk1)  /  BR_15in_42_mk1_apc_4crh_legacy (APC)
+  caliber=381.0 mm  mass=871.0 kg  MV=2400.0 fps  atm=british
 
-  Fitted FF: (insufficient data)
+  Fitted FF (median across long-range rows): 1.2277
+  FF scatter across rows: 0.4%
 
   Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
    rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
   --------------------------------------------------------------------------------------
-          0    0.00         2458       n/a        n/a         n/a         n/a 
+       5000    2.65         2074      +2.44      -0.22      -0.08deg      -0.03deg
+      10000    5.95         1776      +4.83      -0.48      -0.26deg      -0.02deg
+      15000   10.12         1537      +6.14      -1.40      -0.50deg      +0.15deg
+      20000   15.50         1377      +5.98      -2.94      -0.86deg      +0.40deg
+      25000   22.48         1317      +4.25      -4.86      -0.82deg      +1.06deg
+      29000   30.07         1326      +3.84      -4.95      -0.51deg      +1.69deg
 
   Median |error|:
-    raw FF=1.0:   V_strike   (n/a)   AoF   (n/a)   ToF   (n/a)
-    fitted FF:    V_strike   (n/a)   AoF   (n/a)   ToF   (n/a)
+    raw FF=1.0:   V_strike   4.54%   AoF 0.51deg   ToF   2.38%
+    fitted FF:    V_strike   2.17%   AoF 0.27deg   ToF   0.64%
+
+=== br_15in_42_mk1__apc_4crh__mv2450 ===
+  15"/42 Mk I (BR_15in_42_Mk1)  /  BR_15in_42_mk1_apc_4crh_legacy (APC)
+  caliber=381.0 mm  mass=871.0 kg  MV=2450.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 1.1864
+  FF scatter across rows: 10.1%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.55         2109      +2.96      +0.78      -0.04deg      +0.00deg
+      10000    5.71         1810      +5.26      +0.90      -0.25deg      -0.06deg
+      15000    9.68         1549      +7.86      +1.54      -1.29deg      -0.78deg
+      20000   14.62         1414      +5.78      -1.62      -0.98deg      -0.00deg
+      24500   20.05         1354      +3.80      -3.92      -1.34deg      +0.09deg
+      25000   20.72         1352      +3.53      -4.19      -1.36deg      +0.12deg
+      30000   28.13         1384      +0.24      -7.11      -1.77deg      +0.05deg
+      31100   30.03         1402      -0.48      -7.73      -1.84deg      +0.03deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.66%   AoF 1.32deg   ToF   1.61%
+    fitted FF:    V_strike   2.77%   AoF 0.06deg   ToF   0.28%
+
+=== br_15in_42_mk1__apc_6crh__mv2400 ===
+  15"/42 Mk I (BR_15in_42_Mk1)  /  BR_15in_42_mk1_apc_mkxviib_6crh (APCBC)
+  caliber=381.0 mm  mass=879.0 kg  MV=2400.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 0.9668
+  FF scatter across rows: 0.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.60         2144      -0.59      -0.21      -0.02deg      -0.02deg
+      10000    5.66         1909      -1.24      -0.51      +0.06deg      +0.03deg
+      15000    9.33         1709      -2.15      -1.12      +0.17deg      +0.09deg
+      20000   13.77         1556      -3.12      -1.87      +0.31deg      +0.16deg
+      25000   19.24         1461      -3.91      -2.54      +0.77deg      +0.53deg
+      30000   26.15         1433      -4.30      -2.92      +1.00deg      +0.69deg
+      32500   30.55         1446      -4.25      -2.90      +1.20deg      +0.87deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.12%   AoF 0.31deg   ToF   0.26%
+    fitted FF:    V_strike   1.87%   AoF 0.16deg   ToF   0.59%
+
+=== br_15in_42_mk1__apc_6crh__mv2575 ===
+  15"/42 Mk I (BR_15in_42_Mk1)  /  BR_15in_42_mk1_apc_mkxviib_6crh (APCBC)
+  caliber=381.0 mm  mass=879.0 kg  MV=2575.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 0.9674
+  FF scatter across rows: 1.0%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.25         2312      -0.52      -0.17      -0.00deg      -0.01deg
+      10000    4.87         2063      -0.90      -0.20      -0.00deg      -0.03deg
+      15000    7.99         1852      -1.84      -0.84      +0.04deg      -0.03deg
+      20000   11.68         1683      -2.83      -1.61      +0.24deg      +0.11deg
+      25000   16.11         1560      -3.47      -2.10      +0.53deg      +0.32deg
+      28800   20.04         1506      -3.75      -2.33      +1.21deg      +0.94deg
+      30000   21.40         1497      -3.85      -2.42      +0.81deg      +0.52deg
+      35000   27.93         1496      -3.95      -2.52      +1.04deg      +0.70deg
+      36500   30.27         1507      -3.83      -2.42      +1.06deg      +0.72deg
+      42000   44.60         1634      -2.94      -1.63      +1.03deg      +0.71deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.20%   AoF 0.67deg   ToF   0.15%
+    fitted FF:    V_strike   1.86%   AoF 0.42deg   ToF   0.43%
+
+=== br_16in_45_mk1__apc_mkib__mv2525 ===
+  16"/45 Mk I (BR_16in_45_Mk1)  /  BR_16in_45_mk1_apc_mkib (APCBC)
+  caliber=406.4 mm  mass=929.0 kg  MV=2525.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 0.9623
+  FF scatter across rows: 6.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.34         2248      -0.66      -0.22      +0.02deg      +0.02deg
+      10000    5.12         1996      -1.67      -0.81      +0.21deg      +0.17deg
+      15000    8.43         1778      -2.74      -1.52      +0.63deg      +0.54deg
+      20000   12.52         1606      -4.00      -2.51      +0.78deg      +0.60deg
+      25000   17.49         1486      -4.51      -2.86      +0.65deg      +0.37deg
+      30000   23.73         1431      -4.40      -2.70      +1.05deg      +0.68deg
+      35000   32.40         1453      -3.75      -2.11      +1.30deg      +0.88deg
+      37500   39.22         1503      -2.91      -1.30      +0.92deg      +0.51deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.33%   AoF 0.71deg   ToF   0.25%
+    fitted FF:    V_strike   1.81%   AoF 0.52deg   ToF   0.56%
 
 === de_28cm_skc34__pzgr_l44__mv2920 ===
   28 cm SK C/34 (DE_28cm_SK_C34)  /  DE_283mm_skc34_L44_apc (APCBC)
   caliber=283.0 mm  mass=330.0 kg  MV=2920.0 fps  atm=icao
 
-  Fitted FF (median across long-range rows): 0.8801
+  Fitted FF (median across long-range rows): 0.8943
   FF scatter across rows: 1.2%
 
   Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
    rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
   --------------------------------------------------------------------------------------
-       5470    2.00         2513      -2.06      -0.13      -0.26deg      -0.29deg
-      10940    4.30         2139      -2.98      +0.68      -0.30deg      -0.44deg
-      16400    7.40         1824      -5.48      -0.27      +0.19deg      -0.18deg
-      21870   11.30         1578      -7.35      -1.09      +0.58deg      -0.17deg
-      27340   16.20         1430      -8.94      -2.24      +1.49deg      +0.27deg
-      32810   22.00         1371      -8.99      -2.39      +1.81deg      +0.21deg
-      38280   29.20         1404      -9.13      -2.63      +2.58deg      +0.75deg
-      43740   38.20         1509      -8.83      -2.32      +2.57deg      +0.74deg
+       5470    2.00         2513      -1.67      +0.04      -0.26deg      -0.29deg
+      10940    4.30         2139      -2.68      +0.56      -0.30deg      -0.42deg
+      16400    7.40         1824      -5.26      -0.67      +0.20deg      -0.13deg
+      21870   11.30         1578      -7.19      -1.69      +0.60deg      -0.06deg
+      27340   16.20         1430      -8.78      -2.91      +1.53deg      +0.45deg
+      32810   22.00         1371      -8.81      -3.03      +1.86deg      +0.44deg
+      38280   29.20         1404      -8.91      -3.20      +2.60deg      +0.99deg
+      43740   38.20         1509      -8.54      -2.80      +2.56deg      +0.94deg
 
   Median |error|:
-    raw FF=1.0:   V_strike   8.09%   AoF 1.03deg   ToF   (n/a)
-    fitted FF:    V_strike   1.67%   AoF 0.28deg   ToF   (n/a)
+    raw FF=1.0:   V_strike   7.86%   AoF 1.07deg   ToF   (n/a)
+    fitted FF:    V_strike   2.24%   AoF 0.43deg   ToF   (n/a)
 
 === de_38cm_skc34__pzgr_l44__mv2690 ===
   38 cm SK C/34 (DE_38cm_SK_C34)  /  DE_380mm_skc34_L44_apc (APCBC)
@@ -74,13 +173,34 @@
       10940    4.90         2103      -1.93      +0.65      +0.05deg      -0.05deg
       16400    8.10         1864      -3.33      +0.36      +0.16deg      -0.10deg
       21870   12.10         1677      -5.11      -0.59      +0.66deg      +0.14deg
-      27340   16.80         1552      -6.11      -1.15      +1.09deg      +0.27deg
+      27340   16.80         1552      -6.11      -1.14      +1.09deg      +0.27deg
       32810   22.40         1499      -6.66      -1.57      +1.63deg      +0.54deg
       38280   29.10         1516      -6.79      -1.79      +1.81deg      +0.55deg
 
   Median |error|:
     raw FF=1.0:   V_strike   5.11%   AoF 0.66deg   ToF   1.63%
     fitted FF:    V_strike   0.65%   AoF 0.14deg   ToF   0.31%
+
+=== fr_330mm_50_m1931__opfk_mle1935__mv2854 ===
+  330 mm/50 Modèle 1931 (FR_330mm_50_M1931)  /  FR_330mm_m1931_opfk_m1935_apc (APCBC)
+  caliber=330.0 mm  mass=560.0 kg  MV=2854.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 0.8690
+  FF scatter across rows: 11.0%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+      10936    4.30         2261      -3.72      -0.48      -0.05deg      -0.16deg
+      16404    7.20         2005      -6.10      -1.46      +0.39deg      +0.09deg
+      21872   10.20         1755      -4.55      +1.25      +0.29deg      -0.26deg
+      27340   14.80         1614      -7.72      -1.21      +1.25deg      +0.27deg
+      32808   19.60         1529      -8.02      -1.24      +1.78deg      +0.43deg
+      38276   25.40         1512      -7.79      -1.00      +2.11deg      +0.47deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   6.91%   AoF 0.82deg   ToF   (n/a)
+    fitted FF:    V_strike   1.22%   AoF 0.26deg   ToF   (n/a)
 
 === fr_380mm_45_m1935__opfk_mle1936__mv2723 ===
   380 mm/45 Modèle 1935 (FR_380mm_45_M1935)  /  FR_380mm_m1935_opfk_m1936_apc (APCBC)
@@ -103,62 +223,783 @@
     raw FF=1.0:   V_strike   4.84%   AoF 0.86deg   ToF   (n/a)
     fitted FF:    V_strike   2.00%   AoF 0.11deg   ToF   (n/a)
 
-=== jp_41cm_45_3yt__type91_apc__mv2645 ===
-  41 cm/45 3rd Year Type (JP_41cm_45_3YT)  /  JP_41cm_45_3yt_t91_apc (APCBC)
-  caliber=410.0 mm  mass=1000.0 kg  MV=2645.0 fps  atm=icao
+=== it_381mm_50_m1934__palla__mv2789 ===
+  381 mm/50 Ansaldo M1934 (IT_381mm_50_M1934)  /  IT_381mm_palla (APCBC)
+  caliber=381.0 mm  mass=884.8 kg  MV=2789.0 fps  atm=icao
 
-  Fitted FF: (insufficient data)
+  Fitted FF (median across long-range rows): 0.8781
+  FF scatter across rows: 8.0%
 
   Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
    rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
   --------------------------------------------------------------------------------------
-          0    0.00         2645       n/a        n/a         n/a         n/a 
+      10936    4.30         2254      -1.32      +1.27      -0.00deg      -0.09deg
+      16404    7.20         2034      -3.39      +0.38      +0.43deg      +0.20deg
+      21872   10.60         1847      -5.02      -0.26      +0.97deg      +0.51deg
+      27340   14.45         1719      -6.55      -1.18      +1.34deg      +0.61deg
+      32808   19.20         1634      -7.22      -1.51      +2.08deg      +1.03deg
+      38276   24.65         1585      -5.77      +0.09      -1.74deg      -3.04deg
 
   Median |error|:
-    raw FF=1.0:   V_strike   (n/a)   AoF   (n/a)   ToF   (n/a)
-    fitted FF:    V_strike   (n/a)   AoF   (n/a)   ToF   (n/a)
+    raw FF=1.0:   V_strike   5.40%   AoF 1.16deg   ToF   (n/a)
+    fitted FF:    V_strike   0.78%   AoF 0.56deg   ToF   (n/a)
+
+=== jp_155_60_3ns__type91_ap__mv3018 ===
+  15.5 cm/60 (6.1") 3rd Year Type (JP_155_60_3ns)  /  JP_AP_Type91_155mm (AP)
+  caliber=155.0 mm  mass=55.87 kg  MV=3018.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 1.0469
+  FF scatter across rows: 4.2%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5470    2.30         2175      -1.02      -2.44      -0.11deg      -0.09deg
+      10940    5.40         1526      -0.32      -2.78      +0.84deg      +0.99deg
+      16400   11.20         1115      -1.91      -3.20      +5.75deg      +6.05deg
+      21870   20.00         1050      +1.94      +0.96      +6.05deg      +6.12deg
+      27340   35.00         1148      -2.94      -3.49      +1.27deg      +1.05deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.91%   AoF 1.27deg   ToF   (n/a)
+    fitted FF:    V_strike   2.78%   AoF 1.05deg   ToF   (n/a)
+
+=== jp_203_50_3ns_no2__type91_ap__mv2740 ===
+  50 caliber 3rd Year Type No. 2 20 cm gun (JP_203_50_3ns_no2)  /  JP_AP_T91_8in (APC)
+  caliber=203.2 mm  mass=125.85 kg  MV=2740.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 0.9539
+  FF scatter across rows: 21.7%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5470    2.40         2133      +0.21      +1.27      -0.17deg      -0.19deg
+      10940    5.30         1634      +2.70      +4.68      -0.16deg      -0.25deg
+      16400   10.50         1299      -3.50      -0.97      +1.78deg      +1.48deg
+      21870   18.00         1194      -7.54      -6.49      +3.67deg      +3.31deg
+      27340   30.00         1247      -9.30      -8.54      +2.74deg      +2.58deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.50%   AoF 1.78deg   ToF   (n/a)
+    fitted FF:    V_strike   4.68%   AoF 1.48deg   ToF   (n/a)
+
+=== jp_36cm_45_t41__type91_apc__mv2526 ===
+  36 cm/45 41st Year Type (JP_36cm_45_T41)  /  JP_36cm_45_t41_t91_apc (APCBC)
+  caliber=356.0 mm  mass=673.5 kg  MV=2526.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 0.9314
+  FF scatter across rows: 33.6%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5470    2.60         2198      -0.44      +0.51      -0.64deg      -0.66deg
+      10940    6.10         1890      -1.82      +0.08      -0.01deg      -0.11deg
+      16400    9.90         1673      -3.52      -0.95      +0.90deg      +0.67deg
+      21870   14.40         1506      -4.21      -1.20      +1.83deg      +1.41deg
+      27340   20.00         1378      -2.49      +0.78      +2.31deg      +1.69deg
+      32810   28.70         1358      -2.02      +1.23      +5.86deg      +5.06deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.26%   AoF 1.36deg   ToF   (n/a)
+    fitted FF:    V_strike   0.87%   AoF 1.04deg   ToF   (n/a)
+
+=== jp_41cm_45_3yt__type91_apc__mv2559 ===
+  41 cm/45 3rd Year Type (JP_41cm_45_3YT)  /  JP_41cm_45_3yt_t91_apc (APCBC)
+  caliber=410.0 mm  mass=1020.0 kg  MV=2559.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 0.9722
+  FF scatter across rows: 21.4%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5470    2.50         2247      +0.64      +0.97      -0.69deg      -0.69deg
+      10940    5.70         2001      -1.62      -0.96      -0.71deg      -0.74deg
+      16400    9.20         1768      -1.51      -0.58      +0.06deg      -0.01deg
+      21870   13.50         1624      -3.75      -2.65      +1.11deg      +0.98deg
+      27340   18.80         1526      -4.91      -3.72      +2.47deg      +2.25deg
+      32810   25.50         1516      -6.61      -5.42      +2.45deg      +2.17deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.69%   AoF 0.91deg   ToF   (n/a)
+    fitted FF:    V_strike   1.81%   AoF 0.86deg   ToF   (n/a)
 
 === jp_46cm_45_t94__type91_apc__mv2559 ===
   46 cm/45 Type 94 (JP_46cm_45_Type94)  /  JP_46cm_type91_apc (APCBC)
-  caliber=460.0 mm  mass=1460.0 kg  MV=2559.0 fps  atm=icao
+  caliber=460.0 mm  mass=1458.3 kg  MV=2559.0 fps  atm=icao
 
-  Fitted FF (median across long-range rows): 0.8939
-  FF scatter across rows: 61.5%
+  Fitted FF (median across long-range rows): 0.9192
+  FF scatter across rows: 12.1%
 
   Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
    rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
   --------------------------------------------------------------------------------------
-       5470    2.40         2264      +1.75      +2.86      -0.73deg      -0.74deg
-      10840    5.40         2034      +0.72      +2.97      -0.94deg      -1.03deg
-      16400    8.60         1844      +0.09      +3.28      -0.83deg      -1.05deg
+       5470    2.40         2264      +1.74      +2.58      -0.73deg      -0.74deg
+      10940    5.40         2034      +0.69      +2.40      -0.94deg      -1.01deg
+      16400    8.60         1844      +0.06      +2.47      -0.83deg      -0.99deg
+      21870   12.60         1709      -2.18      +0.75      +0.14deg      -0.18deg
+      27340   17.20         1608      -3.22      +0.08      +0.66deg      +0.15deg
+      32810   23.20         1558      -3.77      -0.38      +0.85deg      +0.15deg
 
   Median |error|:
-    raw FF=1.0:   V_strike   0.72%   AoF 0.83deg   ToF   (n/a)
-    fitted FF:    V_strike   2.97%   AoF 1.03deg   ToF   (n/a)
+    raw FF=1.0:   V_strike   1.96%   AoF 0.78deg   ToF   (n/a)
+    fitted FF:    V_strike   1.57%   AoF 0.46deg   ToF   (n/a)
+
+=== ru_305mm_52_m1907__apc_m1911__mv2500 ===
+  305 mm/52 Pattern 1907 (Obukhov) (RU_305mm_52_M1907)  /  RU_305mm_m1907_apc_1911 (APC)
+  caliber=305.0 mm  mass=470.9 kg  MV=2500.0 fps  atm=icao
+
+  Fitted FF (median across long-range rows): 1.2601
+  FF scatter across rows: 0.4%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       2190    1.02         2320      +1.46      -0.08      -0.01deg      +0.00deg
+       4370    2.15         2142      +3.11      -0.00      -0.05deg      +0.00deg
+       6560    3.41         1975      +4.58      -0.09      -0.12deg      +0.00deg
+       8750    4.83         1814      +6.19      -0.06      -0.24deg      +0.00deg
+      10940    6.43         1667      +7.54      -0.18      -0.40deg      +0.01deg
+      13120    8.25         1529      +9.10      -0.04      -0.65deg      -0.00deg
+      15310   10.33         1411     +10.19      -0.12      -0.96deg      -0.01deg
+      17500   12.72         1306     +11.55      +0.24      -1.33deg      -0.01deg
+      19690   15.46         1227     +12.33      +0.49      -1.78deg      -0.05deg
+      21870   18.63         1178     +12.21      +0.49      -2.20deg      -0.09deg
+      24060   22.29         1155     +11.76      +0.76      -2.55deg      -0.15deg
+      25480   25.00         1155     +11.25      +0.74      -2.71deg      -0.19deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   9.64%   AoF 0.80deg   ToF   (n/a)
+    fitted FF:    V_strike   0.15%   AoF 0.01deg   ToF   (n/a)
+
+=== uk_16in_45_mk2__apc__mv2400 ===
+  BL 16"/45 Mark II / III / IV (UK_16_45_mk2)  /  UK_APC_MkII_16in (APCBC)
+  caliber=406.4 mm  mass=1080.0 kg  MV=2400.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 0.9147
+  FF scatter across rows: 3.6%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.56         2187      -1.58      -0.69      +0.04deg      +0.02deg
+      10000    5.50         1982      -2.77      -1.07      +0.12deg      +0.05deg
+      15000    8.95         1804      -4.12      -1.69      +0.35deg      +0.16deg
+      20000   13.08         1647      -4.60      -1.58      +0.58deg      +0.23deg
+      25000   18.06         1544      -5.16      -1.82      +0.82deg      +0.27deg
+      30000   24.16         1498      -5.36      -1.90      +1.15deg      +0.42deg
+      35000   32.05         1517      -5.27      -1.88      +1.35deg      +0.51deg
+      38000   39.47         1573      -5.00      -1.80      +1.57deg      +0.74deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   4.80%   AoF 0.70deg   ToF   0.37%
+    fitted FF:    V_strike   1.74%   AoF 0.25deg   ToF   0.31%
+
+=== uk_6in_50_mk23__cpbc__mv2700 ===
+  6"/50 (15.2 cm) BL Mark XXIII (UK_6_50_mk23)  /  UK_CPBC_MkXXVB (APCBC)
+  caliber=152.4 mm  mass=50.8 kg  MV=2700.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 1.0166
+  FF scatter across rows: 1.3%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.38         1939      +0.42      -0.07      -0.04deg      -0.03deg
+      10000    6.25         1371      -3.19      -4.05      +0.07deg      +0.13deg
+      15000   13.10         1098      -4.30      -4.66      +1.24deg      +1.30deg
+      20000   24.12         1087      -2.64      -3.03      +2.31deg      +2.33deg
+      24500   41.07         1159      -4.16      -4.36      +2.69deg      +2.66deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.19%   AoF 1.24deg   ToF   1.86%
+    fitted FF:    V_strike   4.05%   AoF 1.30deg   ToF   1.47%
+
+=== uk_8in_50_mk8__sapc_mk1b__mv2725 ===
+  BL 8"/50 Mark VIII (Mark VIII* and Mark VIII**) (UK_8_50_mk8)  /  UK_SAPC_Mk8_8in (SAP)
+  caliber=203.2 mm  mass=116.1 kg  MV=2725.0 fps  atm=british
+
+  Fitted FF (median across long-range rows): 0.9659
+  FF scatter across rows: 4.9%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       5000    2.18         2154      -0.85      -0.09      +0.05deg      +0.04deg
+      10000    5.24         1683      -3.30      -1.87      +0.12deg      +0.05deg
+      15000    9.79         1322      -6.43      -4.62      +0.67deg      +0.46deg
+      20000   16.57         1169      -6.72      -6.02      +1.89deg      +1.67deg
+      25000   26.73         1164      -4.75      -4.33      +2.62deg      +2.58deg
+      29000   41.47         1240      -6.58      -5.92      +3.69deg      +3.70deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   5.59%   AoF 1.28deg   ToF   0.60%
+    fitted FF:    V_strike   4.48%   AoF 1.06deg   ToF   1.04%
+
+=== us_12in_50_mk7__ap_mk15__mv2900 ===
+  12"/50 (30.5 cm) Mark 7 (US_12_50_mk7)  /  US_AP_Mk15_12in (AP)
+  caliber=305.0 mm  mass=394.6 kg  MV=2900.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.1484
+  FF scatter across rows: 6.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.34         2796      +1.10      +0.69      -0.01deg      -0.01deg
+       2000    0.69         2694      +1.85      +0.97      -0.02deg      -0.01deg
+       4000    1.45         2500      +3.07      +1.30      -0.04deg      -0.03deg
+       6000    2.30         2318      +4.04      +1.35      -0.07deg      -0.02deg
+       8000    3.23         2150      +4.65      +1.06      -0.11deg      -0.02deg
+      10000    4.28         1995      +4.97      +0.53      -0.16deg      -0.01deg
+      12000    5.43         1853      +5.07      -0.17      -0.23deg      +0.02deg
+      14000    6.71         1728      +4.74      -1.22      -0.27deg      +0.10deg
+      16000    8.12         1618      +4.19      -2.37      -0.32deg      +0.19deg
+      18000    9.68         1523      +3.47      -3.56      -0.37deg      +0.33deg
+      20000   11.40         1445      +2.54      -4.83      -0.38deg      +0.51deg
+      22000   13.34         1379      +1.77      -5.81      -0.32deg      +0.80deg
+      24000   15.51         1323      +1.46      -6.16      -0.22deg      +1.12deg
+      26000   17.95         1285      +1.15      -6.31      -0.11deg      +1.44deg
+      28000   20.68         1268      +0.67      -6.51      -0.01deg      +1.70deg
+      30000   23.68         1268      +0.30      -6.65      +0.10deg      +1.94deg
+      32000   26.95         1280      +0.28      -6.58      +0.21deg      +2.14deg
+      34000   30.49         1303      +0.54      -6.42      +0.28deg      +2.29deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.19%   AoF 0.19deg   ToF   2.13%
+    fitted FF:    V_strike   2.97%   AoF 0.26deg   ToF   0.80%
+
+=== us_14in_45_mk1__ap_1400lb__mv2600 ===
+  14"/45 Mk 1-10 (US_14in_45_Mk1)  /  US_14in_45_mk1_ap_wwi (APC)
+  caliber=355.6 mm  mass=635.0 kg  MV=2600.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.0664
+  FF scatter across rows: 7.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.42         2523      +0.36      +0.18      -0.01deg      -0.01deg
+       2000    0.85         2448      +0.67      +0.32      -0.02deg      -0.01deg
+       4000    1.78         2303      +1.21      +0.50      -0.02deg      -0.01deg
+       6000    2.78         2165      +1.60      +0.54      -0.04deg      -0.02deg
+       8000    3.88         2033      +1.92      +0.51      -0.07deg      -0.02deg
+      10000    5.08         1910      +2.10      +0.37      -0.09deg      -0.02deg
+      12000    6.41         1797      +2.07      +0.01      -0.11deg      -0.00deg
+      14000    7.85         1695      +1.86      -0.48      -0.14deg      +0.02deg
+      16000    9.44         1604      +1.55      -1.04      -0.17deg      +0.05deg
+      18000   11.17         1525      +1.12      -1.67      -0.18deg      +0.12deg
+      20000   13.08         1457      +0.76      -2.19      -0.12deg      +0.25deg
+      22000   15.17         1401      +0.49      -2.58      -0.02deg      +0.44deg
+      24000   17.45         1364      -0.13      -3.25      +0.08deg      +0.63deg
+      26000   19.92         1344      -0.93      -4.05      +0.19deg      +0.82deg
+      28000   22.63         1337      -1.63      -4.69      +0.36deg      +1.05deg
+      30000   25.61         1341      -2.09      -5.10      +0.56deg      +1.31deg
+      32000   28.90         1356      -2.34      -5.31      +0.73deg      +1.52deg
+      34000   32.72         1385      -2.55      -5.48      +0.89deg      +1.69deg
+      36000   37.35         1427      -2.45      -5.39      +0.95deg      +1.76deg
+      37000   40.41         1457      -2.31      -5.19      +0.96deg      +1.74deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.62%   AoF 0.13deg   ToF   1.05%
+    fitted FF:    V_strike   1.93%   AoF 0.18deg   ToF   0.44%
+
+=== us_14in_50_mkb__ap_mk16__mv2700 ===
+  14"/50 Mk 7 / Mk B (US_14in_50_MkB)  /  US_14in_50_mkb_ap_mk16 (APC)
+  caliber=355.6 mm  mass=680.4 kg  MV=2700.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.0237
+  FF scatter across rows: 8.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.39         2625      +0.40      +0.35      -0.02deg      -0.02deg
+       2000    0.79         2551      +0.82      +0.70      -0.02deg      -0.02deg
+       4000    1.64         2409      +1.50      +1.27      -0.02deg      -0.02deg
+       6000    2.56         2275      +1.99      +1.65      -0.02deg      -0.02deg
+       8000    3.55         2149      +2.32      +1.85      -0.07deg      -0.06deg
+      10000    4.62         2031      +2.50      +1.92      -0.11deg      -0.09deg
+      12000    5.78         1924      +2.44      +1.76      -0.13deg      -0.10deg
+      14000    7.02         1829      +2.08      +1.30      -0.14deg      -0.09deg
+      16000    8.36         1745      +1.52      +0.65      -0.08deg      -0.01deg
+      18000    9.79         1672      +0.83      -0.11      +0.01deg      +0.09deg
+      20000   11.31         1611      -0.03      -1.03      +0.14deg      +0.24deg
+      22000   12.93         1559      -0.84      -1.88      +0.26deg      +0.39deg
+      24000   14.65         1515      -1.46      -2.54      +0.32deg      +0.48deg
+      26000   16.53         1481      -2.12      -3.22      +0.36deg      +0.54deg
+      28000   18.65         1453      -2.53      -3.64      +0.44deg      +0.65deg
+      30000   21.00         1435      -2.80      -3.93      +0.58deg      +0.82deg
+      32000   23.55         1426      -2.82      -3.94      +0.68deg      +0.93deg
+      34000   26.35         1429      -2.79      -3.90      +0.73deg      +1.00deg
+      36000   29.52         1442      -2.57      -3.67      +0.72deg      +1.00deg
+      38000   33.23         1467      -2.19      -3.27      +0.63deg      +0.91deg
+      40000   38.03         1507      -1.46      -2.55      +0.51deg      +0.80deg
+      41600   45.87         1598      -1.47      -2.50      +0.68deg      +0.93deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.04%   AoF 0.20deg   ToF   0.72%
+    fitted FF:    V_strike   1.90%   AoF 0.32deg   ToF   0.51%
+
+=== us_16in_45_mk5__ap_mk3__mv2600 ===
+  16"/45 Mk 5/Mk 8 (US_16in_45_Mk5)  /  US_16in_45_mk5_ap_mk3 (APC)
+  caliber=406.4 mm  mass=957.1 kg  MV=2600.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.0884
+  FF scatter across rows: 3.7%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.42         2532      +0.36      +0.16      -0.01deg      -0.01deg
+       2000    0.85         2466      +0.67      +0.26      -0.01deg      -0.01deg
+       4000    1.76         2337      +1.24      +0.43      -0.01deg      +0.00deg
+       6000    2.74         2214      +1.70      +0.48      -0.03deg      -0.01deg
+       8000    3.81         2097      +2.02      +0.40      -0.05deg      -0.00deg
+      10000    4.95         1987      +2.27      +0.26      -0.09deg      -0.01deg
+      12000    6.18         1883      +2.48      +0.09      -0.13deg      -0.01deg
+      14000    7.53         1789      +2.45      -0.30      -0.16deg      +0.01deg
+      16000    8.98         1706      +2.20      -0.84      -0.19deg      +0.04deg
+      18000   10.55         1630      +2.03      -1.28      -0.25deg      +0.06deg
+      20000   12.25         1566      +1.67      -1.87      -0.19deg      +0.21deg
+      22000   14.09         1511      +1.37      -2.33      -0.14deg      +0.35deg
+      24000   16.12         1465      +1.15      -2.69      -0.09deg      +0.50deg
+      26000   18.34         1430      +0.97      -2.95      -0.07deg      +0.61deg
+      28000   20.71         1410      +0.65      -3.31      -0.14deg      +0.64deg
+      30000   23.32         1400      +0.47      -3.48      -0.08deg      +0.78deg
+      32000   26.18         1405      +0.12      -3.80      +0.05deg      +0.97deg
+      34000   29.42         1419      +0.02      -3.83      -0.02deg      +0.94deg
+      36000   33.22         1450      -0.26      -4.02      +0.05deg      +1.03deg
+      38000   38.07         1500      -0.51      -4.20      +0.13deg      +1.10deg
+      39600   45.25         1559      +0.61      -2.87      +0.19deg      +1.07deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.15%   AoF 0.09deg   ToF   0.98%
+    fitted FF:    V_strike   1.87%   AoF 0.21deg   ToF   0.32%
+
+=== us_16in_45_mk5__ap_mk5__mv2520 ===
+  16"/45 Mk 5/Mk 8 (US_16in_45_Mk5)  /  US_16in_45_mk5_ap_mk5 (APC)
+  caliber=406.4 mm  mass=1016.0 kg  MV=2520.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9778
+  FF scatter across rows: 2.3%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.44         2466      -0.03      +0.02      -0.02deg      -0.02deg
+       2000    0.90         2412      -0.04      +0.05      -0.03deg      -0.03deg
+       4000    1.85         2305      -0.05      +0.15      -0.00deg      -0.01deg
+       6000    2.87         2200      -0.04      +0.25      +0.02deg      +0.01deg
+       8000    3.95         2101      -0.16      +0.22      +0.03deg      +0.02deg
+      10000    5.11         2007      -0.33      +0.14      +0.04deg      +0.02deg
+      12000    6.34         1918      -0.51      +0.05      +0.03deg      +0.00deg
+      14000    7.67         1835      -0.76      -0.12      +0.05deg      +0.01deg
+      16000    9.11         1758      -1.02      -0.30      +0.09deg      +0.04deg
+      18000   10.64         1689      -1.30      -0.52      +0.12deg      +0.04deg
+      20000   12.30         1629      -1.67      -0.83      +0.21deg      +0.12deg
+      22000   14.08         1579      -2.12      -1.23      +0.28deg      +0.17deg
+      24000   15.98         1538      -2.50      -1.58      +0.34deg      +0.20deg
+      26000   18.05         1507      -2.90      -1.97      +0.42deg      +0.26deg
+      28000   20.30         1485      -3.23      -2.27      +0.54deg      +0.36deg
+      30000   22.73         1472      -3.41      -2.46      +0.71deg      +0.51deg
+      32000   25.37         1469      -3.53      -2.57      +0.83deg      +0.61deg
+      34000   28.32         1477      -3.63      -2.68      +0.94deg      +0.71deg
+      36000   31.67         1496      -3.66      -2.73      +0.96deg      +0.73deg
+      38000   35.78         1528      -3.57      -2.65      +0.99deg      +0.75deg
+      40000   41.93         1586      -3.35      -2.49      +1.05deg      +0.83deg
+      40600   46.42         1625      -2.89      -2.03      +0.51deg      +0.30deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.89%   AoF 0.25deg   ToF   0.24%
+    fitted FF:    V_strike   1.03%   AoF 0.14deg   ToF   0.42%
+
+=== us_16in_45_mk6__ap_mk8__mv2300 ===
+  16"/45 Mk 6 (US_16in_45_Mk6)  /  US_16in_45_mk6_ap_mk8 (APC)
+  caliber=406.4 mm  mass=1224.7 kg  MV=2300.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9584
+  FF scatter across rows: 0.9%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.53         2257      -0.04      +0.04      +0.00deg      -0.00deg
+       2000    1.07         2215      -0.12      +0.04      +0.01deg      +0.01deg
+       4000    2.20         2131      -0.23      +0.09      +0.03deg      +0.03deg
+       6000    3.39         2050      -0.38      +0.09      +0.04deg      +0.02deg
+       8000    4.65         1973      -0.59      +0.03      +0.04deg      +0.02deg
+      10000    5.99         1900      -0.84      -0.07      +0.04deg      +0.00deg
+      12000    7.41         1831      -1.14      -0.22      +0.07deg      +0.02deg
+      14000    8.93         1764      -1.29      -0.25      +0.10deg      +0.02deg
+      16000   10.55         1704      -1.53      -0.38      +0.14deg      +0.04deg
+      18000   12.29         1650      -1.78      -0.51      +0.18deg      +0.05deg
+      20000   14.15         1604      -2.12      -0.76      +0.22deg      +0.06deg
+      22000   16.15         1565      -2.39      -0.97      +0.26deg      +0.06deg
+      24000   18.33         1533      -2.62      -1.14      +0.38deg      +0.15deg
+      26000   20.72         1509      -2.78      -1.27      +0.51deg      +0.25deg
+      28000   23.32         1495      -2.97      -1.43      +0.62deg      +0.32deg
+      30000   26.23         1490      -3.07      -1.54      +0.74deg      +0.40deg
+      32000   29.57         1494      -3.02      -1.50      +0.82deg      +0.46deg
+      34000   33.62         1512      -3.00      -1.50      +0.88deg      +0.51deg
+      36000   39.42         1551      -2.85      -1.42      +1.03deg      +0.66deg
+      36900   45.37         1600      -2.79      -1.46      +1.03deg      +0.69deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.95%   AoF 0.20deg   ToF   0.10%
+    fitted FF:    V_strike   0.63%   AoF 0.05deg   ToF   0.15%
 
 === us_16in_50_mk7__ap_mk8__mv2500 ===
   16"/50 Mark 7 (US_16in_50_Mk7)  /  US_AP_Mk8 (APCBC)
   caliber=406.4 mm  mass=1224.7 kg  MV=2500.0 fps  atm=us_pre_1945
 
-  Fitted FF (median across long-range rows): 0.9937
-  FF scatter across rows: 2.2%
+  Fitted FF (median across long-range rows): 0.9920
+  FF scatter across rows: 2.1%
 
   Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
    rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
   --------------------------------------------------------------------------------------
-       5000    2.36         2279      -0.11      -0.05      +0.01deg      +0.01deg
-      10000    5.05         2074      -0.36      -0.25      +0.72deg      +0.72deg
-      15000    8.16         1892      -0.70      -0.53      +0.08deg      +0.07deg
-      20000   11.77         1740      -1.01      -0.81      +0.10deg      +0.08deg
-      25000   16.03         1632      -1.56      -1.32      +0.19deg      +0.16deg
-      30000   21.11         1567      -1.76      -1.52      +0.34deg      +0.30deg
-      35000   27.37         1556      -1.86      -1.61      +0.39deg      +0.33deg
-      40000   36.08         1607      -1.75      -1.51      -1.78deg      -1.84deg
-      42345   45.00         1686      -1.20      -0.98      +2.48deg      +2.43deg
+       1000    0.45         2454      +0.02      +0.04      +0.00deg      +0.00deg
+       2000    0.91         2409      +0.02      +0.05      +0.01deg      +0.01deg
+       4000    1.86         2322      -0.06      +0.00      +0.00deg      +0.00deg
+       5000    2.35         2279      -0.09      -0.02      +0.01deg      +0.01deg
+       6000    2.87         2237      -0.15      -0.07      +0.00deg      +0.00deg
+       8000    3.93         2154      -0.26      -0.14      +0.01deg      +0.01deg
+      10000    5.05         2074      -0.35      -0.21      +0.03deg      +0.02deg
+      12000    6.24         1997      -0.42      -0.25      +0.02deg      +0.02deg
+      14000    7.50         1926      -0.59      -0.40      +0.04deg      +0.03deg
+      15000    8.15         1892      -0.68      -0.47      +0.07deg      +0.05deg
+      16000    8.84         1859      -0.76      -0.54      +0.08deg      +0.07deg
+      18000   10.26         1796      -0.87      -0.63      +0.09deg      +0.07deg
+      20000   11.78         1740      -1.02      -0.77      +0.12deg      +0.09deg
+      22000   13.39         1692      -1.26      -0.98      +0.13deg      +0.10deg
+      24000   15.12         1650      -1.44      -1.15      +0.17deg      +0.13deg
+      25000   16.03         1632      -1.55      -1.26      +0.19deg      +0.15deg
+      26000   16.97         1615      -1.61      -1.31      +0.23deg      +0.18deg
+      28000   18.96         1587      -1.71      -1.40      +0.30deg      +0.24deg
+      30000   21.11         1567      -1.77      -1.45      +0.35deg      +0.29deg
+      32000   23.44         1556      -1.82      -1.51      +0.38deg      +0.32deg
+      34000   25.99         1554      -1.87      -1.56      +0.39deg      +0.33deg
+      35000   27.37         1556      -1.86      -1.55      +0.39deg      +0.32deg
+      36000   28.85         1560      -1.81      -1.50      +0.39deg      +0.32deg
+      38000   32.17         1577      -1.76      -1.46      +0.45deg      +0.37deg
+      40000   36.08         1607      -1.74      -1.44      +0.48deg      +0.41deg
+      42000   42.38         1666      -1.61      -1.32      +0.62deg      +0.55deg
+      42345   45.00         1686      -1.20      -0.92      +0.48deg      +0.41deg
 
   Median |error|:
-    raw FF=1.0:   V_strike   1.20%   AoF 0.34deg   ToF   0.15%
-    fitted FF:    V_strike   0.98%   AoF 0.30deg   ToF   0.16%
+    raw FF=1.0:   V_strike   1.20%   AoF 0.13deg   ToF   0.10%
+    fitted FF:    V_strike   0.92%   AoF 0.10deg   ToF   0.16%
+
+=== us_6in_47_mk16__ap_mk35__mv2500 ===
+  6"/47 (15.2 cm) Mark 16 / Mark 16DP (US_6_47_mk16)  /  US_AP_Mk35_6in (AP)
+  caliber=152.4 mm  mass=59.0 kg  MV=2500.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9276
+  FF scatter across rows: 3.7%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.46         2374      -0.25      +0.13      -0.01deg      -0.01deg
+       2000    0.95         2252      -0.53      +0.24      -0.01deg      -0.02deg
+       4000    2.04         2019      -1.30      +0.22      +0.03deg      +0.00deg
+       6000    3.33         1799      -2.12      +0.12      +0.06deg      -0.01deg
+       8000    4.84         1600      -3.19      -0.30      +0.16deg      +0.03deg
+      10000    6.65         1428      -4.80      -1.39      +0.30deg      +0.07deg
+      12000    8.82         1289      -6.84      -3.21      +0.65deg      +0.28deg
+      14000   11.41         1189      -7.20      -4.73      +1.13deg      +0.69deg
+      16000   14.48         1129      -5.27      -3.86      +1.42deg      +1.08deg
+      18000   18.10         1102      -3.61      -2.39      +1.42deg      +1.23deg
+      20000   22.33         1102      -2.72      -1.73      +1.39deg      +1.35deg
+      22000   27.28         1119      -2.72      -1.86      +1.37deg      +1.47deg
+      24000   33.50         1149      -3.65      -2.76      +1.53deg      +1.69deg
+      26000   44.40         1209      -6.16      -4.94      +2.06deg      +2.11deg
+      26118   47.48         1222      -6.54      -5.30      +2.27deg      +2.26deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.61%   AoF 1.13deg   ToF   0.37%
+    fitted FF:    V_strike   1.86%   AoF 0.69deg   ToF   0.91%
+
+=== us_6in_47_mk16__common_mk28__mv2800 ===
+  6"/47 (15.2 cm) Mark 16 / Mark 16DP (US_6_47_mk16)  /  US_Common_Mk28_6in (Common)
+  caliber=152.4 mm  mass=47.6 kg  MV=2800.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.8996
+  FF scatter across rows: 9.1%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.37         2627      +0.14      +0.76      +0.00deg      -0.00deg
+       2000    0.77         2462      +0.11      +1.35      +0.01deg      -0.00deg
+       4000    1.69         2155      -0.44      +2.06      +0.01deg      -0.02deg
+       6000    2.79         1882      -1.76      +1.92      +0.04deg      -0.05deg
+       8000    4.12         1647      -3.96      +0.73      +0.15deg      -0.04deg
+      10000    5.72         1447      -6.70      -1.25      +0.41deg      +0.07deg
+      12000    7.67         1285      -9.31      -3.77      +0.91deg      +0.35deg
+      14000   10.02         1166      -7.90      -4.83      +1.44deg      +0.83deg
+      16000   12.86         1106      -6.09      -3.77      +1.64deg      +1.22deg
+      18000   16.28         1078      -4.84      -2.53      +1.52deg      +1.26deg
+      20000   20.33         1072      -3.76      -1.38      +1.41deg      +1.27deg
+      22000   24.97         1083      -2.89      -0.51      +1.37deg      +1.30deg
+      24000   30.45         1107      -2.46      -1.11      +1.38deg      +1.50deg
+      26000   37.38         1150      -4.59      -3.36      +1.68deg      +1.97deg
+      27520   48.50         1210      -7.85      -6.28      +2.32deg      +2.41deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.96%   AoF 1.37deg   ToF   0.40%
+    fitted FF:    V_strike   1.92%   AoF 0.83deg   ToF   1.04%
+
+=== us_6in_47_mk16__hc_mk34__mv2665 ===
+  6"/47 (15.2 cm) Mark 16 / Mark 16DP (US_6_47_mk16)  /  US_HC_Mk34_6_47 (HC)
+  caliber=152.4 mm  mass=47.6 kg  MV=2665.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.0273
+  FF scatter across rows: 2.4%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.41         2496      +0.10      -0.07      -0.01deg      -0.01deg
+       2000    0.85         2328      +0.32      -0.02      -0.00deg      -0.00deg
+       4000    1.88         2002      +0.92      +0.23      -0.02deg      -0.01deg
+       6000    3.15         1702      +1.33      +0.31      -0.03deg      -0.01deg
+       8000    4.77         1435      +1.35      +0.03      -0.08deg      -0.02deg
+      10000    6.83         1214      +0.67      -0.80      -0.14deg      -0.03deg
+      12000    9.49         1079      +0.34      -0.40      -0.02deg      +0.11deg
+      14000   12.82         1028      +0.75      +0.11      +0.04deg      +0.12deg
+      16000   16.82         1015      +0.54      -0.09      +0.20deg      +0.25deg
+      18000   21.55         1025      +0.32      -0.31      +0.32deg      +0.34deg
+      20000   27.15         1050      +0.33      -0.34      +0.35deg      +0.37deg
+      22000   34.30         1082      +0.35      -0.04      +0.48deg      +0.52deg
+      23483   46.60         1112      -0.24      -0.56      +0.73deg      +0.73deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   0.35%   AoF 0.08deg   ToF   0.67%
+    fitted FF:    V_strike   0.23%   AoF 0.11deg   ToF   0.14%
+
+=== us_6in_53_mk12__hc_mk34__mv3000 ===
+  6"/53 (15.2 cm) Marks 12, 14, 15 and 18 (US_6_53_mk12)  /  US_HC_Mk34_6_53 (HC)
+  caliber=152.0 mm  mass=47.6 kg  MV=3000.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 1.0676
+  FF scatter across rows: 2.3%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.32         2825      +0.67      +0.33      -0.00deg      -0.00deg
+       2000    0.67         2650      +1.01      +0.22      +0.00deg      +0.01deg
+       4000    1.46         2307      +1.55      -0.04      -0.01deg      +0.01deg
+       6000    2.43         1977      +2.40      +0.02      -0.02deg      +0.03deg
+       8000    3.62         1674      +3.27      +0.14      -0.11deg      +0.00deg
+      10000    5.13         1410      +3.49      -0.27      -0.28deg      -0.07deg
+      12000    7.09         1201      +2.21      -1.74      -0.31deg      +0.05deg
+      14000    9.57         1073      +1.51      -0.39      -0.16deg      +0.21deg
+      16000   12.65         1026      +1.94      +0.34      -0.20deg      +0.04deg
+      18000   16.32         1021      +1.33      -0.22      -0.04deg      +0.10deg
+      20000   20.57         1032      +1.25      -0.32      +0.19deg      +0.25deg
+      22000   25.38         1057      +1.20      -0.42      +0.52deg      +0.54deg
+      24000   31.17         1087      +0.25      -0.54      +0.90deg      +0.76deg
+      26000   39.12         1105      +0.08      -0.69      +1.29deg      +1.03deg
+      26746   45.00         1113      +0.22      -0.67      +1.34deg      +1.15deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   1.33%   AoF 0.19deg   ToF   1.57%
+    fitted FF:    V_strike   0.33%   AoF 0.07deg   ToF   0.23%
+
+=== us_6in_53_mk12__sp_common_mk27__mv3000 ===
+  6"/53 (15.2 cm) Marks 12, 14, 15 and 18 (US_6_53_mk12)  /  US_SP_Common_Mk27 (SAP)
+  caliber=152.0 mm  mass=47.6 kg  MV=3000.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9584
+  FF scatter across rows: 7.0%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.32         2824      +0.71      +0.92      -0.00deg      -0.00deg
+       2000    0.67         2655      +0.82      +1.32      -0.01deg      -0.02deg
+       4000    1.46         2339      +0.30      +1.28      -0.00deg      -0.01deg
+       6000    2.39         2055      -0.97      +0.48      +0.02deg      -0.01deg
+       8000    3.52         1801      -2.78      -0.91      +0.10deg      +0.03deg
+      10000    4.88         1580      -5.20      -3.02      +0.29deg      +0.17deg
+      12000    6.54         1394      -8.05      -5.66      +0.64deg      +0.44deg
+      14000    8.61         1248     -10.01      -8.17      +1.20deg      +0.92deg
+      16000   11.16         1147      -7.52      -6.55      +1.65deg      +1.43deg
+      18000   14.21         1090      -4.80      -3.86      +1.66deg      +1.51deg
+      20000   17.82         1073      -3.43      -2.48      +1.63deg      +1.54deg
+      22000   21.99         1080      -2.66      -1.68      +1.67deg      +1.63deg
+      24000   26.63         1098      -1.99      -1.40      +1.66deg      +1.70deg
+      26000   31.70         1128      -3.28      -2.80      +1.90deg      +2.04deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   3.03%   AoF 0.92deg   ToF   0.60%
+    fitted FF:    V_strike   2.08%   AoF 0.68deg   ToF   1.16%
+
+=== us_8in_55_mk12__ap_mk19__mv2700 ===
+  8"/55 (20.3 cm) Marks 12 and 15 (US_8_55_mk12_15)  /  US_AP_Mk19_8in (AP)
+  caliber=203.0 mm  mass=118.0 kg  MV=2700.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9054
+  FF scatter across rows: 1.5%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.39         2586      -0.24      +0.18      +0.00deg      +0.00deg
+       2000    0.81         2476      -0.55      +0.30      +0.01deg      +0.00deg
+       4000    1.71         2267      -1.38      +0.29      +0.02deg      -0.00deg
+       6000    2.73         2071      -2.48      +0.00      +0.07deg      +0.01deg
+       8000    3.90         1890      -3.76      -0.52      +0.13deg      +0.02deg
+      10000    5.22         1724      -5.17      -1.28      +0.26deg      +0.06deg
+      12000    6.75         1576      -6.78      -2.33      +0.46deg      +0.15deg
+      14000    8.51         1447      -8.42      -3.54      +0.73deg      +0.27deg
+      16000   10.55         1340      -9.90      -4.90      +1.14deg      +0.49deg
+      18000   12.91         1256     -10.07      -5.95      +1.65deg      +0.86deg
+      20000   15.64         1197      -8.35      -5.67      +2.02deg      +1.26deg
+      22000   18.78         1169      -6.74      -4.93      +2.17deg      +1.56deg
+      24000   22.39         1165      -5.88      -4.47      +2.26deg      +1.84deg
+      26000   26.62         1178      -5.82      -4.55      +2.38deg      +2.15deg
+      28000   31.77         1203      -6.40      -4.83      +2.64deg      +2.50deg
+      30000   39.03         1250      -7.83      -6.06      +3.17deg      +3.12deg
+      30500   41.92         1268      -8.42      -5.77      +3.22deg      +3.05deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   6.40%   AoF 1.14deg   ToF   0.52%
+    fitted FF:    V_strike   4.47%   AoF 0.49deg   ToF   0.63%
+
+=== us_8in_55_mk12__ap_mk21__mv2500 ===
+  8"/55 (20.3 cm) Marks 12 and 15 (US_8_55_mk12_15)  /  US_AP_Mk21_8in (AP)
+  caliber=203.0 mm  mass=152.0 kg  MV=2500.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9686
+  FF scatter across rows: 1.1%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.46         2412      -0.15      -0.03      -0.02deg      -0.02deg
+       2000    0.93         2325      -0.26      -0.03      -0.00deg      -0.01deg
+       4000    1.95         2156      -0.51      -0.05      +0.01deg      +0.01deg
+       6000    3.09         1995      -0.86      -0.19      +0.03deg      +0.02deg
+       8000    4.37         1843      -1.33      -0.44      +0.05deg      +0.02deg
+      10000    5.81         1702      -1.88      -0.80      +0.08deg      +0.02deg
+      12000    7.43         1574      -2.54      -1.28      +0.17deg      +0.08deg
+      14000    9.27         1463      -3.41      -2.02      +0.31deg      +0.18deg
+      16000   11.35         1371      -4.49      -2.99      +0.52deg      +0.34deg
+      18000   13.73         1298      -5.48      -3.97      +0.81deg      +0.58deg
+      20000   16.45         1248      -6.30      -4.93      +1.19deg      +0.91deg
+      22000   19.57         1221      -6.44      -5.43      +1.59deg      +1.31deg
+      24000   23.17         1211      -6.06      -5.27      +1.92deg      +1.66deg
+      26000   27.42         1219      -5.86      -5.21      +2.25deg      +2.03deg
+      28000   32.65         1244      -6.13      -5.55      +2.56deg      +2.38deg
+      30000   40.72         1294      -5.86      -4.81      +2.82deg      +2.63deg
+      30500   45.28         1325      -5.21      -4.05      +2.76deg      +2.59deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   4.49%   AoF 0.52deg   ToF   0.19%
+    fitted FF:    V_strike   2.99%   AoF 0.34deg   ToF   0.44%
+
+=== us_8in_55_mk12__hc_mk24__mv2700 ===
+  8"/55 (20.3 cm) Marks 12 and 15 (US_8_55_mk12_15)  /  US_HC_Mk24_8in (HC)
+  caliber=203.0 mm  mass=118.0 kg  MV=2700.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9361
+  FF scatter across rows: 3.1%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.39         2591      -0.42      -0.13      +0.00deg      +0.00deg
+       2000    0.80         2484      -0.85      -0.28      +0.00deg      +0.00deg
+       4000    1.70         2273      -1.58      -0.46      +0.03deg      +0.01deg
+       6000    2.72         2066      -2.09      -0.43      +0.04deg      +0.01deg
+       8000    3.88         1868      -2.53      -0.34      +0.06deg      -0.01deg
+      10000    5.23         1686      -3.07      -0.42      +0.10deg      -0.03deg
+      12000    6.79         1521      -3.65      -0.58      +0.21deg      +0.00deg
+      14000    8.61         1376      -4.20      -0.80      +0.37deg      +0.05deg
+      16000   10.75         1256      -4.60      -1.13      +0.53deg      +0.09deg
+      18000   13.26         1169      -3.95      -1.34      +0.72deg      +0.20deg
+      20000   16.20         1120      -2.29      -0.68      +0.71deg      +0.24deg
+      22000   19.62         1107      -1.46      -0.35      +0.61deg      +0.27deg
+      24000   23.57         1113      -1.19      -0.29      +0.61deg      +0.41deg
+      26000   28.22         1131      -1.44      -0.60      +0.77deg      +0.69deg
+      28000   33.90         1157      -2.00      -0.89      +1.24deg      +1.21deg
+      30000   42.10         1203      -3.43      -1.76      +1.84deg      +1.78deg
+      30360   45.00         1221      -3.78      -1.46      +1.90deg      +1.77deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.29%   AoF 0.53deg   ToF   0.73%
+    fitted FF:    V_strike   0.58%   AoF 0.09deg   ToF   0.23%
+
+=== us_8in_55_mk9__ap_mk19__mv2800 ===
+  8"/55 (20.3 cm) Marks 9, 11, 13 and 14 (US_8_55_mk9)  /  US_AP_Mk19_8in_55 (AP)
+  caliber=203.2 mm  mass=118.0 kg  MV=2800.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9085
+  FF scatter across rows: 2.7%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.37         2690      -0.47      -0.06      -0.01deg      -0.01deg
+       2000    0.75         2580      -0.84      -0.04      -0.00deg      -0.01deg
+       4000    1.58         2367      -1.61      -0.03      +0.01deg      -0.01deg
+       6000    2.50         2166      -2.35      -0.02      +0.03deg      -0.02deg
+       8000    3.55         1977      -3.28      -0.25      +0.08deg      -0.02deg
+      10000    4.78         1800      -4.55      -0.83      +0.20deg      +0.04deg
+      12000    6.20         1639      -5.87      -1.56      +0.36deg      +0.09deg
+      14000    7.82         1498      -7.21      -2.45      +0.61deg      +0.21deg
+      16000    9.65         1381      -8.56      -3.52      +0.90deg      +0.33deg
+      18000   11.77         1290      -9.66      -4.82      +1.34deg      +0.59deg
+      20000   14.23         1227      -9.31      -5.88      +1.83deg      +1.01deg
+      22000   17.10         1191      -8.08      -5.85      +2.17deg      +1.44deg
+      24000   20.37         1176      -6.88      -5.27      +2.37deg      +1.80deg
+      26000   24.10         1177      -6.14      -4.79      +2.51deg      +2.10deg
+      28000   28.45         1193      -6.22      -4.79      +2.65deg      +2.35deg
+      30000   33.83         1226      -7.16      -5.57      +3.02deg      +2.80deg
+      32000   42.03         1283      -8.97      -5.78      +3.50deg      +3.06deg
+      32330   45.00         1301      -8.79      -5.10      +3.39deg      +2.91deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   6.55%   AoF 1.12deg   ToF   0.83%
+    fitted FF:    V_strike   4.16%   AoF 0.46deg   ToF   0.99%
+
+=== us_8in_55_mk9__hc_mk24__mv2800 ===
+  8"/55 (20.3 cm) Marks 9, 11, 13 and 14 (US_8_55_mk9)  /  US_HC_Mk24_8in_55 (HC)
+  caliber=203.2 mm  mass=118.0 kg  MV=2800.0 fps  atm=us_pre_1945
+
+  Fitted FF (median across long-range rows): 0.9311
+  FF scatter across rows: 4.0%
+
+  Per-row deltas (RAW = FF=1.0; FIT = FF fitted to table median):
+   rng (yd)      QE  V published   V raw d%   V fit d%   AoF d raw   AoF d fit
+  --------------------------------------------------------------------------------------
+       1000    0.36         2692      -0.48      -0.18      +0.01deg      +0.01deg
+       2000    0.74         2584      -0.91      -0.32      +0.01deg      +0.00deg
+       4000    1.57         2370      -1.63      -0.44      +0.01deg      -0.00deg
+       6000    2.51         2160      -2.19      -0.44      +0.03deg      -0.01deg
+       8000    3.58         1960      -2.68      -0.38      +0.07deg      -0.00deg
+      10000    4.80         1772      -3.19      -0.37      +0.13deg      +0.01deg
+      12000    6.22         1599      -3.63      -0.34      +0.21deg      +0.00deg
+      14000    7.86         1447      -4.19      -0.53      +0.31deg      -0.00deg
+      16000    9.78         1317      -4.68      -0.78      +0.47deg      +0.03deg
+      18000   12.03         1215      -4.75      -1.12      +0.67deg      +0.10deg
+      20000   14.63         1147      -3.36      -0.95      +0.76deg      +0.16deg
+      22000   17.65         1115      -1.90      -0.34      +0.68deg      +0.18deg
+      24000   21.13         1109      -1.11      +0.04      +0.63deg      +0.26deg
+      26000   25.13         1121      -1.17      -0.17      +0.61deg      +0.36deg
+      28000   29.82         1143      -1.73      -0.59      +0.82deg      +0.64deg
+      30000   35.67         1175      -2.55      -1.31      +1.36deg      +1.25deg
+      31982   45.00         1235      -3.92      -1.10      +2.04deg      +1.73deg
+
+  Median |error|:
+    raw FF=1.0:   V_strike   2.55%   AoF 0.47deg   ToF   1.02%
+    fitted FF:    V_strike   0.44%   AoF 0.03deg   ToF   0.36%
 
 ==========================================================================================
 OVERALL SUMMARY across all tables
@@ -166,14 +1007,43 @@ OVERALL SUMMARY across all tables
   table                                            V raw %   V fit %  AoF raw deg  AoF fit deg
   --------------------------------------------------------------------------------------
   br_14in_45_mk7__apc_mkviib__mv2400                 6.00%     2.14%    0.91deg    0.31deg
-  br_15in_42_mk1__apc_mkxviib_6crh__mv2458           (n/a)     (n/a)      (n/a)      (n/a)
-  de_28cm_skc34__pzgr_l44__mv2920                    8.09%     1.67%    1.03deg    0.28deg
+  br_15in_42_mk1__apc_4crh__mv2400                   4.54%     2.17%    0.51deg    0.27deg
+  br_15in_42_mk1__apc_4crh__mv2450                   3.66%     2.77%    1.32deg    0.06deg
+  br_15in_42_mk1__apc_6crh__mv2400                   3.12%     1.87%    0.31deg    0.16deg
+  br_15in_42_mk1__apc_6crh__mv2575                   3.20%     1.86%    0.67deg    0.42deg
+  br_16in_45_mk1__apc_mkib__mv2525                   3.33%     1.81%    0.71deg    0.52deg
+  de_28cm_skc34__pzgr_l44__mv2920                    7.86%     2.24%    1.07deg    0.43deg
   de_38cm_skc34__pzgr_l44__mv2690                    5.11%     0.65%    0.66deg    0.14deg
+  fr_330mm_50_m1931__opfk_mle1935__mv2854            6.91%     1.22%    0.82deg    0.26deg
   fr_380mm_45_m1935__opfk_mle1936__mv2723            4.84%     2.00%    0.86deg    0.11deg
-  jp_41cm_45_3yt__type91_apc__mv2645                 (n/a)     (n/a)      (n/a)      (n/a)
-  jp_46cm_45_t94__type91_apc__mv2559                 0.72%     2.97%    0.83deg    1.03deg
-  us_16in_50_mk7__ap_mk8__mv2500                     1.20%     0.98%    0.34deg    0.30deg
+  it_381mm_50_m1934__palla__mv2789                   5.40%     0.78%    1.16deg    0.56deg
+  jp_155_60_3ns__type91_ap__mv3018                   1.91%     2.78%    1.27deg    1.05deg
+  jp_203_50_3ns_no2__type91_ap__mv2740               3.50%     4.68%    1.78deg    1.48deg
+  jp_36cm_45_t41__type91_apc__mv2526                 2.26%     0.87%    1.36deg    1.04deg
+  jp_41cm_45_3yt__type91_apc__mv2559                 2.69%     1.81%    0.91deg    0.86deg
+  jp_46cm_45_t94__type91_apc__mv2559                 1.96%     1.57%    0.78deg    0.46deg
+  ru_305mm_52_m1907__apc_m1911__mv2500               9.64%     0.15%    0.80deg    0.01deg
+  uk_16in_45_mk2__apc__mv2400                        4.80%     1.74%    0.70deg    0.25deg
+  uk_6in_50_mk23__cpbc__mv2700                       3.19%     4.05%    1.24deg    1.30deg
+  uk_8in_50_mk8__sapc_mk1b__mv2725                   5.59%     4.48%    1.28deg    1.06deg
+  us_12in_50_mk7__ap_mk15__mv2900                    2.19%     2.97%    0.19deg    0.26deg
+  us_14in_45_mk1__ap_1400lb__mv2600                  1.62%     1.93%    0.13deg    0.18deg
+  us_14in_50_mkb__ap_mk16__mv2700                    2.04%     1.90%    0.20deg    0.32deg
+  us_16in_45_mk5__ap_mk3__mv2600                     1.15%     1.87%    0.09deg    0.21deg
+  us_16in_45_mk5__ap_mk5__mv2520                     1.89%     1.03%    0.25deg    0.14deg
+  us_16in_45_mk6__ap_mk8__mv2300                     1.95%     0.63%    0.20deg    0.05deg
+  us_16in_50_mk7__ap_mk8__mv2500                     1.20%     0.92%    0.13deg    0.10deg
+  us_6in_47_mk16__ap_mk35__mv2500                    3.61%     1.86%    1.13deg    0.69deg
+  us_6in_47_mk16__common_mk28__mv2800                3.96%     1.92%    1.37deg    0.83deg
+  us_6in_47_mk16__hc_mk34__mv2665                    0.35%     0.23%    0.08deg    0.11deg
+  us_6in_53_mk12__hc_mk34__mv3000                    1.33%     0.33%    0.19deg    0.07deg
+  us_6in_53_mk12__sp_common_mk27__mv3000             3.03%     2.08%    0.92deg    0.68deg
+  us_8in_55_mk12__ap_mk19__mv2700                    6.40%     4.47%    1.14deg    0.49deg
+  us_8in_55_mk12__ap_mk21__mv2500                    4.49%     2.99%    0.52deg    0.34deg
+  us_8in_55_mk12__hc_mk24__mv2700                    2.29%     0.58%    0.53deg    0.09deg
+  us_8in_55_mk9__ap_mk19__mv2800                     6.55%     4.16%    1.12deg    0.46deg
+  us_8in_55_mk9__hc_mk24__mv2800                     2.55%     0.44%    0.47deg    0.03deg
   --------------------------------------------------------------------------------------
-  cross-table median                                 4.97%     1.84%      0.84deg      0.29deg
+  cross-table median                                 3.20%     1.87%      0.78deg      0.31deg
 
-Wrote 8 table reports to Docs/v1.7-kd-validation-report.json
+Wrote 37 table reports to Docs/v1.7-kd-validation-report.json

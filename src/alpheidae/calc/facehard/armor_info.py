@@ -10,9 +10,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import IntEnum
 
+from alpheidae.calc.facehard.qb import f32
+
 
 class FH80ArmorIndex(IntEnum):
-    """1-based armor index, matching FH80MAIN.BAS ON ARMR GOTO ordering."""
+    """1-based armor index, in the order of `ON ARMOR GOTO` (FH80SBM1.BAS:579)."""
 
     GRUSON = 1
     COMPOUND = 2
@@ -180,17 +182,25 @@ def harvey_q_modifier(plate_thickness_in: float) -> float:
     Harvey, so any consumer of `get_armor_params(HARVEY_*)` must apply
     BOTH this Q modifier and the 0.864 QDAM rule (the BL pipeline does
     this when building its runtime armor params).
+
+    TA, THARVEYMAX, QVELHTHICK, QVELHTHIN and QVELHMULT are SINGLE; the
+    returned factor `.982 * QVELHMULT ^ (1 / 1.21)` is the unrounded
+    sub-expression of BAS:587/593 (the caller multiplies by QBASE and stores
+    the SINGLE Q). `1 / 1.21` divides by the SINGLE constant 1.21.
     """
-    tharveymax = min(plate_thickness_in, 20.0)
-    qvelhthick = -0.027917 * tharveymax + 1.2525
-    qvelhthin = (-0.035 * tharveymax + 1.28) * qvelhthick
-    qvelhmult = qvelhthin if plate_thickness_in < 8.0 else qvelhthick
-    return 0.982 * (qvelhmult ** (1.0 / 1.21))
+    ta = f32(plate_thickness_in)
+    tharveymax = ta if ta <= 20 else 20.0
+    qvelhthick = f32(f32(-0.027917) * tharveymax + f32(1.2525))
+    qvelhthin = f32((f32(-0.035) * tharveymax + f32(1.28)) * qvelhthick)
+    qvelhmult = qvelhthin if ta < 8 else qvelhthick
+    return f32(0.982) * (qvelhmult ** (1.0 / f32(1.21)))
 
 
 def kcaa_1911_q_for_thickness(plate_thickness_in: float) -> float:
-    """KCAA1911 Q is 0.877 if TA < 8.11", else 0.828 (BAS line 603)."""
-    return 0.877 if plate_thickness_in < 8.11 else 0.828
+    """KCAA1911 Q is 0.877 if TA < 8.11", else 0.828 (BAS line 603).
+
+    TA, the literal 8.11 and Q are SINGLE."""
+    return f32(0.877) if f32(plate_thickness_in) < f32(8.11) else f32(0.828)
 
 
 def harvey_thnchl_for_ub(ub: float) -> int:

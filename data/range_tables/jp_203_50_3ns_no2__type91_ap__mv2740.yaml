@@ -1,0 +1,30 @@
+id: jp_203_50_3ns_no2__type91_ap__mv2740
+gun_id: JP_203_50_3ns_no2
+shell_id: JP_AP_T91_8in
+mv_fps: 2740.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Range with 277 lbs. (125.6 kg) AP\" - the caption gives no muzzle velocity"
+    url: "https://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.186: range and elevation table for Type 91 AP at 835 m/s (cross-check, all rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 5,000 m steps, velocities in m/s; the yard figures are
+  rounded to 10 yd). Nothing is interpolated.
+
+  Cross-check: Campbell p.186 prints the same five rows under a heading for Type 91 AP at 835
+  m/s (2,740 f/s); read from a page image, every figure agrees with NavWeaps.
+
+  Five rows (5,000 to 25,000 m). NavWeaps' rows for 40.0 degrees (31,600 yards / 28,900 m) and
+  45.0 degrees (32,150 yards / 29,400 m) have no striking velocity or angle of fall and are
+  left out.
+
+  Muzzle velocity basis: 835 m/s (2,740 fps) is the velocity Campbell's table is headed with.
+  NavWeaps lists the muzzle velocity of the gun as 2,756 fps (840 mps), which is the figure in
+  the shell record; the published range table is for the slightly lower velocity.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__jp_203_50_3ns_no2__type91_ap__mv2740.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

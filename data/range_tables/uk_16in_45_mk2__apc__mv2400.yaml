@@ -1,0 +1,31 @@
+id: uk_16in_45_mk2__apc__mv2400
+gun_id: UK_16_45_mk2
+shell_id: UK_APC_MkII_16in
+mv_fps: 2400.0
+atmosphere: unknown
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.24: entry \"16in (406mm) Marks II, III\", range and elevation table for APC shell at 2,400 f/s (731.5 m/s)"
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Range of AP projectiles\" (the same rows in decimal degrees; cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNBR_16-45_mk2.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.24, read from a page image. The rows as
+  printed (yards and metres, degrees and minutes, seconds, f/s and m/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p24__br_16in_45_mk2__apc__mv2400.txt;
+  the CSV holds the yard and f/s figures with the angles converted to decimal degrees (degrees
+  + minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell does not print a maximum ordinate.
+
+  Muzzle velocity basis: Campbell heads the table 2,400 f/s, the average-gun velocity in the
+  shell record; NavWeaps lists 2,450 fps for the APC and its 40-degree row quotes maximum
+  ranges for 2,483, 2,450 and 2,400 fps from three sources. The gun did not go beyond
+  prototypes.
+
+  NavWeaps cross-check: NavWeaps gives the same eight rows to 0.1 degree and without a muzzle
+  velocity in the caption (2.5 at 5,000 yd for Campbell's 2 deg 33.9' = 2.57, 6.2 at 10,000 yd
+  for 6 deg 15' = 6.25); it omits Campbell's time-of-flight column. Details in
+  Docs/range_table_verification.md.
+
+  Not in this table: NavWeaps' 40-degree maximum-range row (no striking velocity or angle of
+  fall).

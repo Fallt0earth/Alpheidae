@@ -1,0 +1,20 @@
+# source: NavWeaps (navweaps.com), page "Russia / USSR 12"/52 (30.5 cm) Pattern 1907", table "Range with 1,038 lbs. (470.9 kg) mod 1911 with MV of 2,500 fps (762 mps)"
+# url: https://www.navweaps.com/Weapons/WNRussian_12-52_m1907.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Distance | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+1.02 degrees | 2,190 yards (2,000 m) | 2,320 fps (707 mps) | 1.07
+2.15 degrees | 4,370 yards (4,000 m) | 2,142 fps (653 mps) | 2.38
+3.41 degrees | 6,560 yards (6,000 m) | 1,975 fps (602 mps) | 3.99
+4.83 degrees | 8,750 yards (8,000 m) | 1,814 fps (553 mps) | 5.98
+6.43 degrees | 10,940 yards (10,000 m) | 1,667 fps (508 mps) | 8.42
+8.25 degrees | 13,120 yards (12,000 m) | 1,529 fps (466 mps) | 11.43
+10.33 degrees | 15,310 yards (14,000 m) | 1,411 fps (430 mps) | 15.08
+12.72 degrees | 17,500 yards (16,000 m) | 1,306 fps (398 mps) | 19.44
+15.46 degrees | 19,690 yards (18,000 m) | 1,227 fps (374 mps) | 24.52
+18.63 degrees | 21,870 yards (20,000 m) | 1,178 fps (359 mps) | 30.18
+22.29 degrees | 24,060 yards (22,000 m) | 1,155 fps (352 mps) | 36.20
+25.00 degrees | 25,480 yards (23,300 m) | 1,155 fps (352 mps) | 40.21

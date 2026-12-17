@@ -1,0 +1,39 @@
+id: us_14in_45_mk1__ap_1400lb__mv2600
+gun_id: US_14in_45_Mk1
+shell_id: US_14in_45_mk1_ap_wwi
+mv_fps: 2600.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.44: \"14-IN. 45 & 50-CAL. GUNS / 1400-Lb. A. P. Projectile / I. V. 2600 f. s. / (Special Charge)\"; page footer \"Data from O. P. 267\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.44 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p44__us_14in_45_50__ap_1400lb__mv2600.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  20 rows, all that the page prints (to 37,000 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 2600 f. s. (Special Charge) for the 1,400-lb
+  projectile in both 14-inch/45 and 14-inch/50 guns; NavWeaps gives the 14-inch/45 2,600 fps
+  with its original charge and 2,700 fps with the enlarged charge. The 1,400-lb table at 2,700
+  f.s. (OP 1188 p.41, service charge) and the 1,500-lb table at 2,600 f.s. (p.42) are kept
+  under Docs/reference_range_tables/ because the gun record has no shell entry or velocity for
+  them.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps' seven rows for this table agree with OP 1188 in every cell.
+  Details in Docs/range_table_verification.md.

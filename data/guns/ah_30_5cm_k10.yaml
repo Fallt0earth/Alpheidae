@@ -17,7 +17,11 @@ shells:
     new_gun_mv_fps: 2687.0
     avg_gun_mv_fps: 2625.0
     fh80_nation_index: 7
-    fh80_projectile_index: 8
+    fh80_projectile_index: 8  # BAS AH #8 names the "Skoda APC (P.Gr.) with Tough AP cap" - see notes
+    notes: |
+      FH80 class AH #8 (FH80SBM1.BAS:644): "Skoda APC (P.Gr.) with Tough AP cap (2-3.5% block-TNT filler) (1909-18)".
+      Named by Okun: "Skoda APC (P.Gr.) with Tough AP cap".
+      Evidence: NavWeaps gives the designation "30,5 cm Panzergranate L/3,4" (https://www.navweaps.com/Weapons/WNAust_12-45.php).
     _sources:
       - source: "navweaps.com/Weapons/WNAust_12-45.php"
         url: "http://navweaps.com/Weapons/WNAust_12-45.php"

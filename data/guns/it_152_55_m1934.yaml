@@ -28,7 +28,11 @@ shells:
     fuze: BD (base)
     fuze_delay_s: 0.030
     fh80_nation_index: 5
-    fh80_projectile_index: 5  # APPROXIMATION — nearest IT APC entry
+    fh80_projectile_index: 12  # BAS IT #12 by class (Italian-design 15-38cm APC) - see notes
+    notes: |
+      FH80 class IT #12 (FH80SBM1.BAS:912): "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
+      By class, not named by Okun: IT #12 is the menu's only Italian-design APC class, and the calibre range it names (15-38cm) includes this gun.
+      Evidence: NavWeaps: "APC | Palla [Ball] da 152/55" (https://www.navweaps.com/Weapons/WNIT_6-55_m1936.php); Campbell, Naval Weapons of World War Two (1985), p.318: "In 152mm (6in) guns a return was made to 'shot' with a 1.86% burster.". The burster is just under the menu's 2-2.9%.
     _sources:
       - source: 'NavWeaps "Italy 152 mm/55 (6\") Models 1934 and 1936"; Direttive e norme per l\u0027impiego della Squadra Navale (primary); Bagnasco & de Toro, "The Littorio Class"; Campbell, "Naval Weapons of World War Two"'
         url: 'http://www.navweaps.com/Weapons/WNIT_6-55_m1936.php'
@@ -54,4 +58,4 @@ notes: |
   NavWeaps publishes Mariperman vertical-armor-penetration table for the Palla APC: 86 mm @ 14 km / 90°, 65 mm @ 18 km / 90°, 58 mm @ 20 km / 90° (homogeneous armor). These figures are also valid for the older 152/53 since both fired the same Palla projectile.
   Model 1934 (Ansaldo, monobloc) and Model 1936 (OTO, two-tube + loose liner) are ballistically identical.
   HE new-gun MV is 3,133 fps (995 mps) per NavWeaps note.
-  fh80_projectile_index = 5 (APPROXIMATION, nearest IT APC entry).
+  FH80 mapping: see the shell notes (IT #12, the BAS menu's Italian-design 15-38cm APC class).

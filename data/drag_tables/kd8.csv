@@ -1,64 +1,93 @@
-# KD8 drag function — Mach number vs zero-yaw drag coefficient.
+# KD8 drag function: the M()/K() arrays of Jurens's 1984 listing, slot for slot.
 #
-# Source: W. R. Jurens, "Exterior Ballistics with MICROCOMPUTERS",
-#   Warship International No. 1, 1984, p. 67 (column "MACH NO VS KD8 FUNCTION").
-# Source (cross-check): BAS DIM array M(0..46)/K(0..46) at lines 140-200 of
-#   Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS — byte-for-byte
-#   identical to the article column EXCEPT entries at Mach 2.55, 2.60, 2.65, 2.70
-#   (BAS array slots M(37..40) are uninitialized in the original, defaulting to 0;
-#   the article tabulates 0.109, 0.108, 0.106, 0.105 at those Mach numbers).
-#   Values below are taken from the article tabulation, which we treat as
-#   authoritative; this fixes a latent bug in Jurens 1984 BAS that would have
-#   produced negative or zero Cd at supersonic Mach 2.55-2.70.
-# Use:    modern AP / hood-cap streamlined shells (most US/UK/JP capital-ship
-#         WWII AP rounds — Mk 8, Type 91, Iowa Mk 7, etc.).
+# Source of record: Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS,
+#   lines 130-200 - the listing printed in W. J. Jurens, "Exterior Ballistics
+#   with MICROCOMPUTERS", Warship International No. 1, 1984, p. 69 (PDF page 21):
+#       130 DIM M(50): DIM K(50)
+#       140 M(0) = 0.3:K(0) = 0.0825:M(1) = 0.5:K(1) = 0.0825: ...
+#       190 ... M(35) = 2.45:K(35)= 0.112:M(36) = 2.5:K(36) = 0.111
+#       200 M(41) = 2.75:K(41) = 0.104: ... M(46) = 4.40:K(46) = 0.0735
+#   Row n of this file is array slot n: mach = M(n), kd = K(n).
+#   tests/test_kd_drag_tables.py parses the listing and compares all 51 slots.
 #
-# Transcribed from the scanned PDF page 18 (PDF index) / journal page 67.
-mach,cd
-0.3,0.0825
-0.5,0.0825
-0.7,0.0825
-0.8,0.0825
-0.9,0.0825
-0.95,0.094
-1.0,0.14
-1.05,0.172
-1.1,0.175
-1.15,0.175
-1.2,0.1725
-1.25,0.169
-1.3,0.166
-1.35,0.1625
-1.4,0.1605
-1.45,0.157
-1.5,0.1535
-1.55,0.151
-1.6,0.149
-1.65,0.146
-1.7,0.143
-1.75,0.14
-1.8,0.138
-1.85,0.136
-1.9,0.1335
-1.95,0.132
-2.0,0.129
-2.05,0.127
-2.1,0.125
-2.15,0.123
-2.2,0.121
-2.25,0.119
-2.3,0.1175
-2.35,0.116
-2.4,0.1145
-2.45,0.112
-2.5,0.111
-2.55,0.109
-2.6,0.108
-2.65,0.106
-2.7,0.105
-2.75,0.104
-2.8,0.103
-3.25,0.09
-3.8,0.08
-4.15,0.075
-4.4,0.0735
+# SLOTS 37-40 ARE NOT ASSIGNED BY THE LISTING. Line 190 ends at M(36) and
+#   line 200 starts at M(41). Applesoft leaves unassigned array slots at 0, so
+#   the program holds M(37..40) = K(37..40) = 0. They are written below as
+#   "0,0" on purpose; do not fill them in.
+#   What the program then does (lines 940-970):
+#       940 FOR X = 1 TO 50
+#       950 IF KK = < M(X) THEN GOTO 970
+#       960 NEXT X
+#       970 KD = (KK - M(X - 1)) / (M(X) - M(X-1)) * (K(X) - K(X-1)) + K(X-1)
+#   For 2.5 < Mach <= 2.75 the test at 950 fails for X = 37..40 (Mach <= 0 is
+#   never true), the loop stops at X = 41, and line 970 interpolates between
+#   slot 40 (0, 0) and slot 41 (2.75, 0.104):
+#       KD = 0.104 * Mach / 2.75
+#   i.e. 0.0946 just above Mach 2.5 (a step down from 0.111 at Mach 2.5) rising
+#   to 0.104 at Mach 2.75. It is positive throughout - not zero, not negative -
+#   and up to 14.8 % below a straight line from 0.111 to 0.104.
+#   The article's printed table (p. 67, PDF page 19, column "MACH NO VS KD8
+#   FUNCTION") does list values at those Mach numbers - 2.55 .109, 2.6 .108,
+#   2.65 .106, 2.7 .105 - but the listing never loads them. Project rule: the
+#   port reproduces the listing, documented bugs included, so those four article
+#   values are NOT used here.
+#
+# Other difference from the article column: the listing has an extra first anchor
+#   M(0) = 0.3 (the article column starts at Mach .5). The remaining 42 assigned
+#   anchors are identical to the article column.
+#
+# Range: the listing accepts Mach <= 4.4 (slot 46). Slots 47-50 are unassigned
+#   too (the rest of DIM 50), so above Mach 4.4 the loop runs off its end and
+#   the program stops with ?BAD SUBSCRIPT ERROR at line 970; the port raises
+#   KdOutOfRange there. Below slot 0, line 970 at X = 1 extrapolates the first
+#   segment, which is flat at 0.0825 for KD8.
+#
+# Use: the GUI estimator's drag function for every shell (form factor 1.0).
+slot,mach,kd
+0,0.3,0.0825
+1,0.5,0.0825
+2,0.7,0.0825
+3,0.8,0.0825
+4,0.9,0.0825
+5,0.95,0.094
+6,1,0.14
+7,1.05,0.172
+8,1.1,0.175
+9,1.15,0.175
+10,1.2,0.1725
+11,1.25,0.169
+12,1.3,0.166
+13,1.35,0.1625
+14,1.4,0.1605
+15,1.45,0.157
+16,1.5,0.1535
+17,1.55,0.151
+18,1.6,0.149
+19,1.65,0.146
+20,1.7,0.143
+21,1.75,0.14
+22,1.8,0.138
+23,1.85,0.136
+24,1.9,0.1335
+25,1.95,0.132
+26,2,0.129
+27,2.05,0.127
+28,2.1,0.125
+29,2.15,0.123
+30,2.2,0.121
+31,2.25,0.119
+32,2.3,0.1175
+33,2.35,0.116
+34,2.4,0.1145
+35,2.45,0.112
+36,2.5,0.111
+37,0,0
+38,0,0
+39,0,0
+40,0,0
+41,2.75,0.104
+42,2.8,0.103
+43,3.25,0.09
+44,3.8,0.08
+45,4.15,0.075
+46,4.4,0.0735

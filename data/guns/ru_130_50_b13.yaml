@@ -32,7 +32,10 @@ shells:
     fuze: BD
     fuze_delay_s: 0.030
     fh80_nation_index: 8
-    fh80_projectile_index: 8  # APPROXIMATION — sparse Soviet FH80 calibration
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian Common classes from 1907 on are stand-ins - "BASED ON BRITISH WWI CP & CPC (USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:455) - and differ only by the AP cap, which the source does not document: NavWeaps lists "SAP mod 1928 (PB-46): 73.6 lbs. (33.4 kg)" with "Bursting Charge | SAP mod 1928 (PB-46): 3.68 lbs. (1.67 kg)" (5.0%, below both classes' 6-8%) and describes no cap (https://www.navweaps.com/Weapons/WNRussian_51-50_m1936.php). This record's cap_type (soft) is used in this registry for both a soft cap and a bare ballistic cap.
+      Candidates: RU #7 "Post-1906 Common (= British WWI CP) (6-8% TNT filler) (1907-45)(*)" (if uncapped); RU #8 "Post-1906 'Tough'-cpd Comon (Brit WWI CPC w/btr cap)(6-8% TNT flr)(1907-45)" (if capped).
     _sources:
       - source: 'NavWeaps "Russia / USSR 130 mm/50 Pattern 1936" (referenced via WNRussian_Main); Platonov, "Sovetskie Boevye Korabli 1941-45 Vol IV"; Shirokorad, "Entsiklopedia Otechestvennoi Artillerii"'
         url: 'http://www.navweaps.com/Weapons/WNRussian_51-50_m1936.php'
@@ -58,5 +61,5 @@ notes: |
   Numeric values (33.4 kg, 870 mps per user / 850 mps per Secret Projects) are consistent with Soviet primary literature (Platonov Vol IV).
   Bursters not separately tabulated.
   User's 870 mps is on the high end; cited service MV is generally 850–870 mps depending on charge type. Treated here as 870 mps per user brief.
-  fh80_projectile_index = 8 (APPROXIMATION). Soviet FACEHARD calibration is the weakest of the eight nation indices in Okun's tables — flag for high uncertainty.
+  FH80 mapping: none settled by the BAS menu — see the shell notes for the candidate classes. Okun bases Russian classes #5-8 on British designs, "USE THRU 1945 UNTIL BETTER INFO" (FH80SBM1.BAS:440-441, 455).
   Recommend manual verification of NavWeaps page in next research cycle, and add range table when available.

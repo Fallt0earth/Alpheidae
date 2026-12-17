@@ -11,7 +11,12 @@ _sources:
   - source: "ADM 234/509 (Tovey post-action; range data context only)"
 notes: |
   Provenance: navweaps_short_form (SHORT_FORM_8_ROWS).
-  MV 2,400 fps is BR 980 (Y) "average gun"; new-gun MV is 2,475 fps for which
-  the maximum range increases to 38,560 yd at 40°. Forum sources (Sven Brummack)
+  MV 2,400 fps is BR 980 (Y) "average gun". NavWeaps gives the new-gun MV as
+  2,483 fps (recorded; the mounting handbook's nominal figure is 2,475 fps) and
+  prints the 38,560 yd maximum range at 40° against 2,483 fps, not 2,475 - this
+  note said 2,475 until 2026-12. Forum sources (Sven Brummack)
   report a primary BR 980 (Y) tabulation at 500-yd increments — not retrieved.
   Treat these 8 rows as anchors and interpolate between them.
+  Checked 2026-12-17: all 40 cells of the 8 rows equal the NavWeaps table
+  (Docs/range_table_verification.md). Range Table temperature 70 degrees F
+  per NavWeaps' note to the table.

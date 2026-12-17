@@ -14,8 +14,12 @@
 #   * Passes --clean so PyInstaller rebuilds the work dir from scratch.
 #   * Prints elapsed time and the final artifact size.
 #   * Optional flags:
-#       -Smoke           : launch the built exe for ~6s and verify it does
-#                          not exit immediately (catches startup crashes).
+#       -Smoke           : run the built exe's unattended self-check
+#                          (`Alpheidae.exe --self-check <file>`: loads the
+#                          data, calculates the start-up shot, draws the two
+#                          charts, runs the trajectory estimator, exits) and
+#                          compare its report with the same check run from
+#                          source. The two must agree line for line.
 #       -InstallDeps     : run `pip install -e .[dev]` first (covers a
 #                          fresh checkout where PyInstaller isn't installed
 #                          yet).
@@ -78,15 +82,44 @@ try {
 
     if ($Smoke) {
         Write-Host ""
-        Write-Host "==> Smoke launch (6 s window)..." -ForegroundColor Cyan
-        $proc = Start-Process -FilePath $DistExe -PassThru
-        Start-Sleep -Seconds 6
-        if ($proc.HasExited) {
-            $code = $proc.ExitCode
-            throw "Smoke launch FAILED - process exited early with code $code (likely missing-DLL or import error). Re-run from a console (console=True in the spec) to see the traceback."
+        Write-Host "==> Self-check of the built program..." -ForegroundColor Cyan
+        $Stem = Join-Path ([System.IO.Path]::GetTempPath()) ("alpheidae-self-check-" + [System.Guid]::NewGuid().ToString("N"))
+        $BuiltReport  = "$Stem-built.txt"
+        $SourceReport = "$Stem-source.txt"
+        try {
+            # A windowed program: Start-Process, and keep the handle so that
+            # the exit code can be read afterwards.
+            $proc = Start-Process -FilePath $DistExe -ArgumentList "--self-check", "`"$BuiltReport`"" -PassThru
+            $null = $proc.Handle
+            if (-not $proc.WaitForExit(120000)) {
+                Stop-Process -Id $proc.Id -Force
+                throw "Self-check FAILED - the program did not finish within 120 s (it may be showing an error dialog). Launch $DistExe by hand to see it."
+            }
+            if (-not (Test-Path $BuiltReport)) {
+                throw "Self-check FAILED - the program exited with code $($proc.ExitCode) and wrote no report (it did not get as far as its own code: a missing DLL or import error). Set console=True in the spec and rebuild to see the traceback."
+            }
+            $built = Get-Content $BuiltReport
+            if ($proc.ExitCode -ne 0) {
+                throw "Self-check FAILED (exit $($proc.ExitCode)):`n$($built -join "`n")"
+            }
+
+            & $VenvPython -m alpheidae --self-check $SourceReport
+            $source = if (Test-Path $SourceReport) { Get-Content $SourceReport } else { @() }
+            if ($LASTEXITCODE -ne 0) {
+                throw "The same self-check run from source failed (exit $LASTEXITCODE):`n$($source -join "`n")"
+            }
+
+            # Line 2 says "packaged build: yes / no"; every other line must agree.
+            $differ = Compare-Object ($built | Where-Object { $_ -notmatch '^packaged build:' }) ($source | Where-Object { $_ -notmatch '^packaged build:' })
+            if ($differ) {
+                throw "Self-check FAILED - the built program and a run from source disagree:`n$(($differ | Out-String).Trim())"
+            }
+            $built | ForEach-Object { Write-Host "    $_" }
+            Write-Host "    Identical to a run from source." -ForegroundColor Green
         }
-        Write-Host "    PID $($proc.Id) survived; killing." -ForegroundColor Green
-        Stop-Process -Id $proc.Id -Force
+        finally {
+            Remove-Item $BuiltReport, $SourceReport -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 finally {

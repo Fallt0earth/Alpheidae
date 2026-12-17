@@ -1,0 +1,56 @@
+ NAVY BALLISTIC LIMIT, ENERGY, EXIT ANGLE, & REMAINING VELOCITY FOR PROJECTILES
+ LIKE WWII U.S. ARMY 3-INCH M79 AP SHOT (TANGENT OGIVE W/1.667-CALIBER RADIUS)
+ VS WWII U.S. NAVY CLASS 'B' ARMOR OR S.T.S. OF 115,000 P.S.I. TENSILE STRENGTH
+ (THIS ARMOR HAS A PLATE QUALITY FACTOR OF 1.00 & A PERCENT ELONGATION OF 25%)
+
+Press RETURN with no entry to repeat previously entered value.
+This program assumes no projectile damage ever occurs.  The projectile has no
+  AP cap, hood, or windscreen, and no explosive filler cavity, only a tracer.
+  Its nose shape is in the middle between long-point WWI & blunt WWII designs.
+At the Navy Ballistic Limit, the hole in the plate back is always circular if
+  the impact obliquity is up to 45 degrees.  Above 45 degrees the hole becomes
+  more and more elongated along the forward direction in the obliquity plane.
+Linear interpolation is used here to be compatible with all other nose shape
+  computation formulae.  Error is negligible.
+
+Projectile Diameter (Inches): 10.0
+Projectile Total Weight (Pounds): 500.0
+
+MAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 60 INCHES
+MINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .01 INCH
+
+Plate Thickness (Inches): 3.5
+PLATE THICKNESS IN CALIBERS = .35 
+Plate Quality Factor (Dimensionless): 1.0
+Obliquity (Degrees) (80 Degrees Maximum): 30.0
+Striking Velocity (Feet/Second) (3500 Feet/Second Maximum): 1044.0
+PERCENT ELONGATION (PE) MEASURES RESILIENCE. LOWER PE INCREASES SCALING EFFECTS.
+PE DECREASES NBL WITH INCREASING PROJECTILE SIZE ONLY IF PROJECTILE OVER 8 INCH.
+ALSO, IF PE IS 25% OR MORE, IT HAS NO EFFECT & ONLY STANDARD SCALING IS USED.
+Percent Elongation of Armor Metal Used (10% Minimum): 25.0
+
+Navy Ballistic Limit = 870 feet/second
+Energy/Unit Hole Volume      = 21392 ft-lbs/in^3 (Actual Energy Density)
+Energy Density X COS(OB)^2   = 16044 ft-lbs/in^3 (Normal Energy Density)
+
+BASE-FIRST PENETRATIONS OCCUR AT THE NAVY B.L. IF T/D UNDER 0.25 CALIBER AND
+OB > 67.5 DEG FOR T/D <= 0.1 CALIBER OR OB > 65 DEG FOR T/D < 0.25 CALIBER.
+THIS OCCURS ONLY IF THE STRIKING VELOCITY IS BETWEEN THE TRUE NBL & NBL(N.F.).
+Navy B.L. (Nose-First Penetration) = NAVY B.L. (Always Nose-First)
+NBL(N.F.)/TRUE NBL RATIO = 1 --- VS/TRUE NBL RATIO = 1.2 
+SHARPLY POINTED PROJECTILES DO NOT PUNCH OUT ARMOR MATERIAL DURING PENETRATION.
+ALL PENETRATIONS NOSE-FIRST AT OB <= 45 SO VR = EX = 0 & ENERGY NBL = TRUE NBL.
+REMAINING VELOCITY VR = [COS(OB - EX)]SQRT[VS^2 - (TRUE NBL)^2].
+
+Striking Velocity (VS) = 1044 feet/second
+Obliquity Angle   (OB) = 30 degrees
+
+Nose-First Penetration occurred at given Striking Velocity.
+Exit Angle (EX) (assumed to be in same plane as OB) = 18.6 degrees
+Deflection Angle (OB - EX) = 11.4 degrees
+Remaining Velocity (VR) = 566 feet/second
+
+Print Copy of Results on Printer (Y or N)? No
+Print A Header-Only Introduction Page on Printer (Y or N)? No
+
+Another Run (Y or N)? No

@@ -26,6 +26,7 @@ from alpheidae.calc.facehard.armor_info import (
     harvey_thnchl_for_ub,
     kcaa_1911_q_for_thickness,
 )
+from alpheidae.calc.facehard.qb import f32
 from alpheidae.calc.facehard.scaling import _select_scaling_constants, scale_factor
 from alpheidae.calc.obliquity.fh80_table import (
     M_TABLE,
@@ -34,7 +35,6 @@ from alpheidae.calc.obliquity.fh80_table import (
     _interp_mo,
     _interp_ms,
 )
-
 
 # ----- ARMORINFO --------------------------------------------------------------
 
@@ -117,10 +117,11 @@ def test_default_armor_uses_bas_defaults() -> None:
 
 def test_kcaa1911_q_thickness_dependent() -> None:
     """KCAA1911: Q=0.877 if TA<8.11; else 0.828 (BAS:603)."""
-    assert kcaa_1911_q_for_thickness(8.0) == 0.877
-    assert kcaa_1911_q_for_thickness(8.10) == 0.877
-    assert kcaa_1911_q_for_thickness(8.11) == 0.828
-    assert kcaa_1911_q_for_thickness(20.0) == 0.828
+    # Q is a SINGLE variable assigned from a SINGLE literal (BAS:603).
+    assert kcaa_1911_q_for_thickness(8.0) == f32(0.877)
+    assert kcaa_1911_q_for_thickness(8.10) == f32(0.877)
+    assert kcaa_1911_q_for_thickness(8.11) == f32(0.828)
+    assert kcaa_1911_q_for_thickness(20.0) == f32(0.828)
 
 
 def test_harvey_q_modifier_thin_vs_thick() -> None:
@@ -138,7 +139,7 @@ def test_harvey_q_modifier_clamps_at_20in() -> None:
     """THARVEYMAX = min(TA, 20) per BAS line 575."""
     mod_20 = harvey_q_modifier(20.0)
     mod_30 = harvey_q_modifier(30.0)
-    assert math.isclose(mod_20, mod_30, rel_tol=1e-9)
+    assert math.isclose(mod_20, mod_30, rel_tol=1e-6)
 
 
 def test_harvey_thnchl_threshold() -> None:
@@ -154,19 +155,23 @@ def test_harvey_thnchl_threshold() -> None:
 
 def test_scale_factor_branches_match_bas() -> None:
     """Each UB threshold selects the documented (AZ, BZ, CZ) tuple."""
+    # AZ, BZ, CZ are SINGLE variables assigned from SINGLE literals.
+    def single(*xs: float) -> tuple[float, ...]:
+        return tuple(f32(x) for x in xs)
+
     assert _select_scaling_constants(95.0) == (0.0, 1.0, 79.0)
-    assert _select_scaling_constants(80.0) == (6.65e-7, 5.35, 78.5)
-    assert _select_scaling_constants(70.0) == (0.00037, 3.23, 77.8)
-    assert _select_scaling_constants(65.0) == (0.003, 2.75, 77.7)
-    assert _select_scaling_constants(59.0) == (0.03, 2.1, 77.0)
+    assert _select_scaling_constants(80.0) == single(6.65e-7, 5.35, 78.5)
+    assert _select_scaling_constants(70.0) == single(0.00037, 3.23, 77.8)
+    assert _select_scaling_constants(65.0) == single(0.003, 2.75, 77.7)
+    assert _select_scaling_constants(59.0) == single(0.03, 2.1, 77.0)
     assert _select_scaling_constants(45.0) == (1.0, 1.25, 67.0)
-    assert _select_scaling_constants(20.0) == (10.57, 0.80625, 17.26)
+    assert _select_scaling_constants(20.0) == single(10.57, 0.80625, 17.26)
 
 
 def test_scale_factor_at_ub_boundary_endpoints_match_bas() -> None:
     """Boundary check: BAS uses strict > comparison, so UB=75 → 67.5-bucket etc."""
-    assert _select_scaling_constants(75.0) == (0.00037, 3.23, 77.8)
-    assert _select_scaling_constants(67.5) == (0.003, 2.75, 77.7)
+    assert _select_scaling_constants(75.0) == (f32(0.00037), f32(3.23), f32(77.8))
+    assert _select_scaling_constants(67.5) == (f32(0.003), f32(2.75), f32(77.7))
 
 
 def test_scale_factor_kc_n_a_at_d_15in() -> None:
@@ -175,7 +180,7 @@ def test_scale_factor_kc_n_a_at_d_15in() -> None:
     """
     sc = scale_factor(diameter_in=14.96, back_layer_pct=59.0, is_harvey=False)
     expected = 0.03 * (14.96 ** 2.1) + 77.0
-    assert math.isclose(sc, expected, rel_tol=1e-9)
+    assert math.isclose(sc, expected, rel_tol=1e-6)
 
 
 def test_scale_factor_harvey_modifier_applied() -> None:
@@ -183,7 +188,7 @@ def test_scale_factor_harvey_modifier_applied() -> None:
     sc_no_harvey = scale_factor(diameter_in=12.0, back_layer_pct=85.0, is_harvey=False)
     sc_harvey = scale_factor(diameter_in=12.0, back_layer_pct=85.0, is_harvey=True)
     scmod = 0.00027694 * (12.0 ** 2.0291) - 0.0396135
-    assert math.isclose(sc_harvey, sc_no_harvey * (1.0 + scmod), rel_tol=1e-9)
+    assert math.isclose(sc_harvey, sc_no_harvey * (1.0 + scmod), rel_tol=1e-6)
 
 
 # ----- OBMULT (table init) ----------------------------------------------------
@@ -222,13 +227,13 @@ def test_mo_at_zero_obliquity_is_unity() -> None:
 def test_mo_at_grid_point_5deg_returns_table_value() -> None:
     """OB=5° → MO = M[1] = 1.045 (no interpolation contribution at grid point)."""
     audit: list[str] = []
-    assert math.isclose(_interp_mo(5.0, audit), 1.045, rel_tol=1e-9)
+    assert math.isclose(_interp_mo(5.0, audit), 1.045, rel_tol=1e-6)
 
 
 def test_mo_at_grid_point_60deg() -> None:
     """OB=60° → MO = M[12] = 3.200 (linear regime starts here per BAS:1300)."""
     audit: list[str] = []
-    assert math.isclose(_interp_mo(60.0, audit), 3.200, rel_tol=1e-9)
+    assert math.isclose(_interp_mo(60.0, audit), 3.200, rel_tol=1e-6)
 
 
 def test_mo_quadratic_interpolation_below_60deg() -> None:
@@ -240,7 +245,7 @@ def test_mo_quadratic_interpolation_below_60deg() -> None:
     """
     audit: list[str] = []
     mo = _interp_mo(2.5, audit)
-    assert math.isclose(mo, 1.0225, rel_tol=1e-9)
+    assert math.isclose(mo, 1.0225, rel_tol=1e-6)
 
 
 def test_mo_quadratic_interpolation_at_42_5_deg() -> None:
@@ -254,7 +259,7 @@ def test_mo_quadratic_interpolation_at_42_5_deg() -> None:
     """
     audit: list[str] = []
     mo = _interp_mo(42.5, audit)
-    assert math.isclose(mo, 1.6075, rel_tol=1e-9)
+    assert math.isclose(mo, 1.6075, rel_tol=1e-6)
 
 
 def test_mo_linear_above_60deg() -> None:
@@ -263,7 +268,7 @@ def test_mo_linear_above_60deg() -> None:
     MO = 3.2 + 0.5·(4.9 - 3.2) = 3.2 + 0.85 = 4.05."""
     audit: list[str] = []
     mo = _interp_mo(62.5, audit)
-    assert math.isclose(mo, 4.05, rel_tol=1e-9)
+    assert math.isclose(mo, 4.05, rel_tol=1e-6)
 
 
 def test_mo_at_70deg_is_hardcoded_8() -> None:
@@ -280,12 +285,12 @@ def test_mo_above_70deg_kills_penetration() -> None:
 
 
 def test_ms_at_zero_obliquity_is_unity() -> None:
-    assert math.isclose(_interp_ms(0.0), 1.0, rel_tol=1e-9)
+    assert math.isclose(_interp_ms(0.0), 1.0, rel_tol=1e-6)
 
 
 def test_ms_at_grid_point_45deg() -> None:
     """At OB=45°: MS[9]=1.1672."""
-    assert math.isclose(_interp_ms(45.0), 1.1672, rel_tol=1e-9)
+    assert math.isclose(_interp_ms(45.0), 1.1672, rel_tol=1e-6)
 
 
 # ----- Fh80TableModel (the strategy) -------------------------------------------
@@ -343,7 +348,7 @@ def test_strategy_thin_plate_below_truthin() -> None:
         truthin_caliber=0.10,
     )
     expected = _interp_ms(50.0)
-    assert math.isclose(out.mshat, expected, rel_tol=1e-9)
+    assert math.isclose(out.mshat, expected, rel_tol=1e-6)
 
 
 def test_strategy_mshatthk_secant_formula() -> None:
@@ -356,7 +361,7 @@ def test_strategy_mshatthk_secant_formula() -> None:
         truthin_caliber=0.1,
     )
     expected_mshatthk = 1.0 / math.cos(1.061 * math.radians(30.0))
-    assert math.isclose(out.mshat, expected_mshatthk, rel_tol=1e-9)
+    assert math.isclose(out.mshat, expected_mshatthk, rel_tol=1e-6)
 
 
 # ----- US Mk 8 extreme-conditions override (FH80MAIN.BAS:725-734) -----
@@ -368,7 +373,7 @@ from alpheidae.calc.facehard.nbl_pipeline import _apply_us_mk8_extreme_condition
 def test_mk8_override_skipped_for_other_nation() -> None:
     plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=3, projectile_index=20, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+        td_over_d=12.0 * 1.0 / 16.0, obliquity_deg=60.0,
     )
     assert not fired
     assert plm == 0.0
@@ -380,7 +385,7 @@ def test_mk8_override_skipped_for_other_nation() -> None:
 def test_mk8_override_skipped_for_other_projectile() -> None:
     plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=19, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+        td_over_d=12.0 * 1.0 / 16.0, obliquity_deg=60.0,
     )
     assert not fired
 
@@ -389,7 +394,7 @@ def test_mk8_override_skipped_when_ppplus_nonzero() -> None:
     """BAS guards override behind PPLUS=0 (BAS:727)."""
     plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.1,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=60.0,
+        td_over_d=12.0 * 1.0 / 16.0, obliquity_deg=60.0,
     )
     assert not fired
 
@@ -398,7 +403,7 @@ def test_mk8_override_skipped_below_damchk_threshold() -> None:
     """Iowa Mk 8 vs WWII Class A at OB=30°: DAMCHK = 0.75·30 = 22.5 < 32.175."""
     plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=30.0,
+        td_over_d=12.0 * 1.0 / 16.0, obliquity_deg=30.0,
     )
     assert not fired
 
@@ -406,33 +411,34 @@ def test_mk8_override_skipped_below_damchk_threshold() -> None:
 def test_mk8_override_fires_at_45deg() -> None:
     """Iowa Mk 8 vs WWII Class A at OB=45°: DAMCHK = 0.75·45 = 33.75 > 32.175.
 
-    All four override values fire (BAS:731-732): PLM=PDM=0.94 (Mk 7-class
-    quality), CRITAGL=NSDAMAGL=25 (worse damage thresholds). Closes
-    cut corner #6 — full Mk 8 plumbing.
+    All four override values fire (BAS:731-732): PLM=PDM=0.94 and
+    CRITAGL=NSDAMAGL=25 — "USE NEXT-BEST PROJ (= 19)" in Okun's comment.
     """
     plm, pdm, critagl, nsdamagl, fired = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0, obliquity_deg=45.0,
+        td_over_d=12.0 * 1.0 / 16.0, obliquity_deg=45.0,
     )
     assert fired
-    assert plm == 0.94
-    assert pdm == 0.94
+    assert plm == f32(0.94)       # PLM = .94: PDM = .94 — SINGLE literals
+    assert pdm == f32(0.94)
     assert critagl == 25.0
     assert nsdamagl == 25.0
 
 
 def test_mk8_override_threshold_boundary() -> None:
-    """DAMCHK = 32.175 (right at boundary) does NOT fire — BAS uses strict >."""
+    """DAMCHK = 32.175 (right at boundary) does NOT fire — BAS uses strict >,
+    and compares the SINGLE variable DAMCHK with the SINGLE literal 32.175
+    (so a product a hair above 32.175 in double precision still ties)."""
     # Pick TD/D and OB so DAMCHK is exactly 32.175 then bump just above.
     *_, fired_at = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
+        td_over_d=12.0 * 1.0 / 16.0,
         obliquity_deg=32.175 / 0.75,  # exactly 32.175
     )
     assert not fired_at
     *_, fired_above = _apply_us_mk8_extreme_conditions(
         nation=1, projectile_index=20, ppplus=0.0,
-        plate_thickness_in=12.0, qdam=1.0, diameter_in=16.0,
+        td_over_d=12.0 * 1.0 / 16.0,
         obliquity_deg=(32.175 / 0.75) + 0.001,
     )
     assert fired_above
@@ -473,8 +479,8 @@ def test_mk8_no_override_leaves_projectile_pristine() -> None:
 # ----- PDM / PNI / VITRU chain (FH80MAIN.BAS:716-922) — v1.4 Item 2 -----------
 
 
-from alpheidae.calc.facehard.nbl_pipeline import _apply_pdm_quality, compute_facehard_nbl_hbl
 from alpheidae.calc.facehard.kernel import FacehardInputs
+from alpheidae.calc.facehard.nbl_pipeline import _apply_pdm_quality, compute_facehard_nbl_hbl
 from alpheidae.calc.facehard.projectile_data import get_projectile
 
 
@@ -482,7 +488,7 @@ def test_pdm_default_branch_no_caphdloss() -> None:
     """PDM = PDAM when not in cap-loss case (CAPHDLOSS=0 in our port)."""
     proj = get_projectile(1, 20)  # US AP Mk 8
     pdm = _apply_pdm_quality(proj, ppplus=0.0, hard=proj.apcap)
-    assert pdm == pytest.approx(proj.pdam, abs=1e-9)
+    assert pdm == pytest.approx(proj.pdam, abs=1e-6)
 
 
 def test_pdm_pplus_bonus_only_when_below_one() -> None:
@@ -491,23 +497,24 @@ def test_pdm_pplus_bonus_only_when_below_one() -> None:
     base_pdm = _apply_pdm_quality(proj, ppplus=0.0, hard=proj.apcap)
     bonus_pdm = _apply_pdm_quality(proj, ppplus=0.1, hard=proj.apcap)
     if 0.0 < base_pdm < 1.0:
-        assert bonus_pdm == pytest.approx(base_pdm + 0.1, abs=1e-9)
+        assert bonus_pdm == pytest.approx(base_pdm + 0.1, abs=1e-6)
     else:
-        assert bonus_pdm == pytest.approx(base_pdm, abs=1e-9)
+        assert bonus_pdm == pytest.approx(base_pdm, abs=1e-6)
 
 
 def test_vitru_intermediate_exposed_for_pdm_lt_pnl_case() -> None:
     """For a typical AP-vs-KC case, VITRU is computed by the formula and
     exceeds VLTRU (PNI < PNL means PNI*POIMOD < PNL*POLMOD usually).
 
-    Bayern WWI 38cm AP (PLIM=0.86, PDAM=0.768) vs BR_WWI_KC at 0° OB:
-      PNL = PLM = PLIM = 0.86, PNI = PDM = 0.768
+    Bayern WWI 38cm AP (German projectile 8: PLIM = .877, PDAM = .754) vs
+    British WWI KC at 0° OB:
+      PNL = PLM = PLIM = .877, PNI = PDM = .754
     The clamp `VITRU < VLTRU → VLTRU` may still kick in if POIMOD ≥ POLMOD.
     """
     out = compute_facehard_nbl_hbl(FacehardInputs(
         armor=12, nation=3, projectile_index=8,
         plate_thickness_in=12.0, diameter_in=14.96, weight_lb=1653.0,
-        obliquity_deg=0.0, body_weight_lb=1250.0, striking_velocity_fps=0.0,
+        obliquity_deg=0.0, body_weight_lb=1250.0, striking_velocity_fps=2000.0,
     ))
     vitru = out.intermediates["VITRU"]
     vltru = out.intermediates["VLTRU"]
@@ -516,22 +523,22 @@ def test_vitru_intermediate_exposed_for_pdm_lt_pnl_case() -> None:
     pdm = out.intermediates["PDM"]
     # PNI clamp: PNI = PDM unless PDM < 0 or PDM > PNL
     assert pdm > 0  # Bayern AP has positive PDAM
-    assert pni == pytest.approx(min(pdm, pnl), abs=1e-9)
+    assert pni == pytest.approx(min(pdm, pnl), abs=1e-6)
     # VITRU is at least VLTRU (BAS:921 clamp)
     assert vitru >= vltru
 
 
 def test_vitru_minus_one_sentinel_when_pnl_eq_pni_and_critagl_nonzero() -> None:
     """VITRU = -1 when PNL = PNI AND CRITAGL ≠ 0 (BAS:915-916)."""
-    # Iowa AP Mk 8 vs WWII Class A: PLIM=1.05, so PLM=PNL clamps to 1.0.
-    # PDAM=1.0, PPLUS=0 → PDM=1.0, then PNI=min(PDM, PNL)=1.0=PNL.
-    # CRITAGL=20 ≠ 0, so VITRU = -1 sentinel fires.
+    # Iowa AP Mk 8 (US projectile 20) vs WWII Class A: PLIM = 1 so PLM = PNL = 1.
+    # PDAM = -1 (FH80SBM1.BAS:172) and PPLUS = 0 → PDM = -1, and the PNI < 0
+    # rule (BAS:799) sets PNI = PNL. CRITAGL = 30 ≠ 0, so VITRU = -1.
     proj = get_projectile(1, 20)
     assert proj.critagl != 0.0
     out = compute_facehard_nbl_hbl(FacehardInputs(
         armor=20, nation=1, projectile_index=20,
         plate_thickness_in=12.0, diameter_in=16.0, weight_lb=2700.0,
-        obliquity_deg=0.0, body_weight_lb=2500.0, striking_velocity_fps=0.0,
+        obliquity_deg=0.0, body_weight_lb=2500.0, striking_velocity_fps=2000.0,
     ))
     pnl = out.intermediates["PNL"]
     pni = out.intermediates["PNI"]
@@ -547,7 +554,7 @@ def test_vitru_clamp_to_vltru_floor() -> None:
     out = compute_facehard_nbl_hbl(FacehardInputs(
         armor=20, nation=1, projectile_index=20,
         plate_thickness_in=10.0, diameter_in=16.0, weight_lb=2700.0,
-        obliquity_deg=30.0, body_weight_lb=2500.0, striking_velocity_fps=0.0,
+        obliquity_deg=30.0, body_weight_lb=2500.0, striking_velocity_fps=2000.0,
     ))
     vitru = out.intermediates["VITRU"]
     vltru = out.intermediates["VLTRU"]
@@ -578,9 +585,9 @@ def test_caphdloss_constant_below_45deg() -> None:
     """OB < 45° + CAPHD=2 + CAPHDRMV=True → CAPHDLOSS = 0.045 (BAS:444)."""
     from alpheidae.calc.facehard.nbl_pipeline import compute_caphdloss
 
-    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=0.0) == 0.045
-    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=30.0) == 0.045
-    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=44.99) == 0.045
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=0.0) == f32(0.045)
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=30.0) == f32(0.045)
+    assert compute_caphdloss(caphd=2, caphd_removed=True, ob_deg=44.99) == f32(0.045)
 
 
 def test_caphdloss_decreases_above_45deg() -> None:
@@ -631,7 +638,7 @@ def test_caphdloss_jp_type91_fires_when_cap_removed() -> None:
     diving = compute_facehard_nbl_hbl(FacehardInputs(**base_inputs, caphd_removed=True))
 
     assert intact.intermediates["CAPHDLOSS"] == 0.0
-    assert diving.intermediates["CAPHDLOSS"] == pytest.approx(0.045, abs=1e-9)
+    assert diving.intermediates["CAPHDLOSS"] == pytest.approx(0.045, abs=1e-6)
     # Cap-loss makes projectile less effective → higher BL required.
     assert diving.intermediates["VLTRU"] > intact.intermediates["VLTRU"], (
         f"caphd_removed should raise VLTRU; got intact={intact.intermediates['VLTRU']:.0f} "
@@ -778,12 +785,3 @@ def test_armorback_raises_nbl() -> None:
         backing_metal_total_in=2.0, backing_metal_type=5,
     ))
     assert backed.vlmt_nbl_fps > base.vlmt_nbl_fps
-
-
-# ----- DOSBox parity placeholder ----------------------------------------------
-
-
-@pytest.mark.skip(reason="Awaiting full FACEHARD port to drive end-to-end NBL parity tests.")
-def test_facehard_end_to_end_parity_vs_exe() -> None:
-    """Will be unblocked after the full FACEHARD port lands."""
-    raise NotImplementedError

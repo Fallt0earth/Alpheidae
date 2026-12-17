@@ -31,7 +31,10 @@ shells:
     fuze: BD (base-detonating)
     fuze_delay_s: 0.030
     fh80_nation_index: 5
-    fh80_projectile_index: 5  # APPROXIMATION — nearest IT APC entry
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). NavWeaps lists this shell as "SAP | Granata Perforanti [Armor Piercing Grenade] da 135/45" (https://www.navweaps.com/Weapons/WNIT_53-45_m1938.php), while this record types it APC with a hard cap; no source read describes its cap. The Italian menu's two Common classes of 1931-50 differ only by the cap, and its APC class IT #12 names 15-38cm, which excludes 13.5 cm.
+      Candidates: IT #10 "Average Italian-design uncapped Common(SAP) (3-6% TNT filler)(1931-50)(*)" (if uncapped or hooded); IT #11 "Average Italian-design Hard-capped Common(SAPC)(3-6% TNT filler)(1931-50)(*)" (if hard-capped).
     _sources:
       - source: 'NavWeaps "Italy 135 mm/45 (5.3\") Models 1937 and 1938"; Andò, "Capitani Romani" in Warship Volume II; Campbell, "Naval Weapons of World War Two"; Fraccaroli, "Italian Warships of World War II"; Direttive e norme per l\u0027impiego della Squadra Navale'
         url: 'http://www.navweaps.com/Weapons/WNIT_53-45_m1938.php'
@@ -58,4 +61,4 @@ notes: |
   Mod 1937 (OTO) and Mod 1938 (Ansaldo) are interchangeable rounds; ballistically identical.
   Bursters not numerically tabulated by NavWeaps — is_sourced=false for burster_lb.
   Postwar (1961) Giuseppe Garibaldi rearmament used a different 135/45 firing 33.55 kg shells at 870 mps — DIFFERENT gun, not modeled here.
-  fh80_projectile_index = 5 (APPROXIMATION).
+  FH80 mapping: none settled by the BAS menu — see the shell notes for the candidate classes.

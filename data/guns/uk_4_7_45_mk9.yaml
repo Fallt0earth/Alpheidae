@@ -25,14 +25,18 @@ shells:
     length_in: 15.0
     crh_external: 3
     crh_form: 'about 3crh per Campbell measurement'
-    cap_type: soft  # SAP, no AP cap
+    cap_type: soft  # no AP cap (Campbell p.7); `soft` is the registry's value for a hood or ballistic-cap-only nose as well as for a soft AP cap
     windscreen: false  # not stated; SAP form
     new_gun_mv_fps: 2650
     avg_gun_mv_fps: 2580
     fuze: BD (base-detonating)
     fuze_delay_s: 0.025
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # APPROXIMATION — nearest UK SAP entry
+    fh80_projectile_index: 11  # BAS GB #11 by class (post-WWI CPBC/SAP with hood) - see notes
+    notes: |
+      FH80 class GB #11 (FH80SBM1.BAS:691): "Average post-WWI CPBC/SAP (w/Hood & 4-6% TNT or Shellite filler) (1921-55)".
+      By class, not named by Okun: GB #11 is the only post-WWI SAP class of the British menu (GB #12 is the 8-in SAPC alone).
+      Evidence: Campbell, Naval Weapons of World War Two (1985), p.7: "Shells of 6in and smaller were without a true AP cap" and "All the shells so far noted were base fuzed, usually with some form of ballistic cap". Okun's class assumes a hood (APCAP = -1, FH80SBM1.BAS:219); neither a hood nor the filler is documented for this shell - NavWeaps: "Bursting Charge | N/A - TNT" (https://www.navweaps.com/Weapons/WNBR_47-45_mk9.php).
     _sources:
       - source: 'NavWeaps "Britain 4.7\"/45 (12 cm) QF Mark IX and Mark XII"; Campbell, "Naval Weapons of World War Two"; Hodges & Friedman, "Destroyer Weapons of World War 2"; Raven & Roberts, "British Battleships of WW2" (penetration table)'
         url: 'http://www.navweaps.com/Weapons/WNBR_47-45_mk9.php'
@@ -57,5 +61,5 @@ notes: |
   NavWeaps armor penetration (from Raven & Roberts): SAP penetrates 2.5" (63 mm) NC at 6,500 yd perpendicular.
   SAP shell described by Campbell as having "mediocre ballistic form" — ~3crh.
   Mk IX (single mounts) and Mk XII (twin CPXIX) are ballistically identical.
-  fh80_projectile_index = 2 (APPROXIMATION). The simulator should treat this as a destroyer-class SAP with limited armor capability against >3" plate.
+  FH80 mapping: see the shell notes (GB #11, the BAS menu's post-WWI CPBC/SAP class). The simulator should treat this as a destroyer-class SAP with limited armor capability against >3" plate.
   Bursters in SAP/HE not numerically tabulated by NavWeaps (only "TNT"); is_sourced=false flag in burster_lb.

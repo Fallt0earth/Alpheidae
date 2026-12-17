@@ -1,12 +1,19 @@
 """Port of FH80SBM1.BAS:48-512 SUB ALLPROJDATA.
 
-Projectile parameter tables for all 8 nations (US, UK, DE, FR, IT, JP, AH, RU)
-covering ~150 historical projectiles spanning 1860-1945.
+Projectile parameter tables for all 8 nations (US, UK, DE, FR, IT, JP, AH, RU):
+102 projectile classes (20/17/18/9/12/10/8/8 per nation — the MX selection
+limits of FH80MAIN.BAS:1831-1900) spanning 1860-1945. WHICH historical shells
+each index stands for is stated only by the BAS menu text, ported verbatim in
+`projectile_menu.py`; the short labels in the comments below are reading aids,
+not the authority.
 
 With gratitude to Nathan Okun for sharing his work.
 
 Field reference (from BAS comments at FH80SBM1.BAS:56-117):
-  PLIM, PDAM     — projectile penetration / damage quality factors
+  PLIM, PDAM     — projectile penetration / damage quality factors. PDAM = -1
+                   (US 5, 6, 8-20: FH80SBM1.BAS:172, 177) is the BAS's own
+                   "universal no-op" value and is stored as -1 here: the BL
+                   pipeline turns PDM < 0 into PNI = PNL (FH80MAIN.BAS:799)
   SHATRES        — shatter resistance: 0=resists, 1=easily, 2=cast iron
   APCAP          — AP cap type: -1=hood, 0=none, 1=soft, 2=hard, 3=tough/thin
   LTCASE         — light case: 0=normal, 1=large cavity, 2=extra-large
@@ -48,10 +55,13 @@ class FH80Projectile:
       - 1 — uncapped 15.5/20.3cm Type 91 AP (JP #10). With the cap head
             still in place and HARD=2, the projectile always shatters
             (FH80MAIN.BAS:519-521: "cap head protection ... very
-            limited"). On full decap (WT=WB) the BAS swaps to modified
-            DEFAULT3 parameters (FH80MAIN.BAS:392-397) — that interactive
-            decap path is not modeled by this port (known gap; the port's
-            `hard = proj.apcap` happy path never reaches it).
+            limited"). When the shell reaches the plate with nothing on
+            its nose (WT = WB), the BAS replaces this table row by the
+            parameters hard-coded at FH80MAIN.BAS:392-397 (its comment says
+            "DEFAULT #3", but the values are not those of DEFAULT3) and
+            sets HARD = 0. That replacement is run-time logic of the BL
+            pipeline (`nbl_pipeline.py`), not part of this table: the row
+            below is what SUB ALLPROJDATA itself assigns.
       - 2 — capped Type 88/91/1 APC (JP #8, #9). When the GUI's
             `caphd_removed` checkbox is set, CAPHDLOSS =
             0.045·cos²(2·(OB-45°)) (0.045 flat below 45°) is subtracted
@@ -153,13 +163,14 @@ def _us_uncmn(  # noqa: PLR0913
     """UCMN/UCMN1/UCMN2 helpers (FH80SBM1.BAS:168-173).
 
     UCMN1: CARDONALD=2 (best uncapped/soft-capped sheath-hardened)
-    UCMN2: ALD/BLD/CLD=0, AED/BED/CED=-1, BEND=0, PDAM=-1 (= PLIM no-op)
+    UCMN2: ALD/BLD/CLD=0, AED/BED/CED=-1, BEND=0, PDAM=-1
     """
-    # BAS sentinel: PDAM = -1 means "use PLIM as the damage quality factor".
-    # We pre-resolve to PLIM here so downstream code never has to handle the
-    # sentinel; it works because no part of the port checks for pdam == -1.
+    # FH80SBM1.BAS:172 `BEND = 0: PDAM = -1` — "'PDAM' IS UNIVERSAL NO-OP
+    # HERE". The value is kept as the BAS assigns it: PDM = PDAM - CAPHDLOSS
+    # stays negative (FH80MAIN.BAS:720), no PPLUS bonus is added (:722 needs
+    # PDM > 0) and PNI falls back to PNL (:799 `PNI < 0`).
     return FH80Projectile(
-        plim=plim, pdam=plim,
+        plim=plim, pdam=-1.0,
         shatres=shatres, apcap=apcap, ltcase=ltcase,
         critagl=critagl, nsdamagl=nsdamagl,
         braak=braak, cardonald=cardonald, bend=0,
@@ -172,10 +183,11 @@ def _us_ucmn3_midvale_5_6(*, apcap: int) -> FH80Projectile:
     """UPR5 & UPR6 (Midvale tough-steel) common-data branch UCMN3.
 
     UCMN3 (FH80SBM1.BAS:175-179): ALD/BLD/CLD=0, AED/BED/CED=-1, BEND=2,
-    PDAM=-1 (=PLIM), CARDONALD=0.
+    PDAM=-1 (the BAS no-op value, kept as assigned — see `_us_uncmn`),
+    CARDONALD=0.
     """
     return FH80Projectile(
-        plim=0.7, pdam=0.7,
+        plim=0.7, pdam=-1.0,
         shatres=0, apcap=apcap, ltcase=0,
         critagl=5.0, nsdamagl=15.0,
         braak=1, cardonald=0, bend=2,

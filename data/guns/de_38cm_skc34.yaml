@@ -11,7 +11,7 @@ shells:
     type: APCBC
     weight_lb: 1764.0
     weight_kg: 800.0
-    body_weight_lb: 1300.0
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366). An earlier 0.74 x total-weight placeholder was removed
     burster_lb: 41.4
     burster_type: TNT
     length_in: 66.9
@@ -21,7 +21,10 @@ shells:
     windscreen: true
     new_gun_mv_fps: 2690.0
     fh80_nation_index: 3
-    fh80_projectile_index: 15
+    fh80_projectile_index: 15  # BAS DE #15 names "WWII 38cm L/4.4 APC (BISMARCK)" - see notes
+    notes: |
+      FH80 class DE #15 (FH80SBM1.BAS:862): "WWII 38cm L/4.4 APC (BISMARCK)".
+      Named by Okun: "WWII 38cm L/4.4 APC (BISMARCK)".
     _sources:
       - source: "navweaps.com/Weapons/WNGER_15-52_skc34.php"
         url: "http://navweaps.com/Weapons/WNGER_15-52_skc34.php"

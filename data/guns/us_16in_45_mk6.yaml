@@ -11,7 +11,7 @@ shells:
     type: APC
     weight_lb: 2700.0
     weight_kg: 1224.7
-    body_weight_lb: 2000.0
+    body_weight_lb: 2355.6  # Mk 8 Mod 6: loaded 2,700 - AP cap 312 - windshield 1.2% of 2,700 (NPG 3-47 Table I)
     burster_lb: 40.9
     burster_type: "Explosive D"
     crh_external: 9.0
@@ -20,10 +20,17 @@ shells:
     windscreen: true
     new_gun_mv_fps: 2300.0
     fh80_nation_index: 1
-    fh80_projectile_index: 20
+    fh80_projectile_index: 20  # BAS US #20 names "16-in ... Mk 8-6-8" (Mods 1-5: #18) - see notes
+    notes: |
+      FH80 class US #20 (FH80SBM2.BAS:1358-1359): "3-in Mk 29-2/30-2, 6-in Mk 35-9-11, 8-in Mk 21-5, 12-in Mk 18-1, 14-in Mk 16-7-11, and 16-in Mk 5-5 & Mk 8-6-8 APC".
+      Named by Okun: "16-in Mk 5-5 & Mk 8-6-8".
+      The record names no Mod, so the default is the entry holding the latest Mods the menu lists for this Mark (Mods 6-8); Mods 1-5 (to 1944) are US #18 "6-in Mk 35-1-8 and 16-in Mk 8-1-5 (to 1944) APC".
+      Dating: NavWeaps dates the Mod 6 to about the end of 1944 - "around the end of 1944 the improved Mark 8 Mod 6 version came out" (https://www.navweaps.com/Weapons/WNUS_16-50_mk7.php) - so US #18 (the menu's "16-in Mk 8-1-5 (to 1944)") is the class for most wartime actions. Okun's penetration tables head the two groups "16"/45 gun, Mk 8 1-5 (1939-44)" and "16"/45 gun, Mk 8 6-8 (1945-47)" (https://www.navweaps.com/index_nathan/Penetration_United_States.php). Okun's caveat on those years: "Years are approximately when new shells were developed. There is no way of knowing when individual ships actually received them." (https://www.navweaps.com/index_nathan/Penetration_United_States.php).
     _sources:
       - source: "navweaps.com/Weapons/WNUS_16-45_mk6.php"
         url: "http://navweaps.com/Weapons/WNUS_16-45_mk6.php"
+      - source: 'Body weight: NPG Report 3-47 (1947), Table I "Design Data on Armor-piercing Projectiles" (Docs/test_validation_data/npg_3-47_table1_usn_ap_projectile_design_data.csv): 16-in AP Mk 8-6 loaded 2,700 lb, cap 312 lb, windshield 1.2% by weight'
+        url: "http://www.navweaps.com/index_nathan/AP_Metallurgical_Examination.pdf"
   - id: US_16in_45_mk6_hc_mk13
     type: HC
     weight_lb: 1900.0
@@ -31,11 +38,14 @@ shells:
     burster_lb: 153.6
     burster_type: "Explosive D"
     cap_type: none
-    new_gun_mv_fps: 2520.0
-    fh80_nation_index: 1
-    fh80_projectile_index: 7
+    new_gun_mv_fps: 2635.0  # NavWeaps: 2,635 fps new gun; OP 1188 p.56: 2635 f.s. with the 2,240-lb projectile's charge
+    avg_gun_mv_fps: 2525.0  # OP 1188 p.57: "I. V. 2525 f. s. (Service charge for 2,700-lb. projectile)"; NavWeaps average 2,525
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HC Mk 13: not in the BAS menu (US #7 names base-fuzed 7/12/14-in 'Bombardment' shells, 9-11% filler)
     _sources:
       - source: "navweaps.com/Weapons/WNUS_16-45_mk6.php"
+range_table_ids:
+  - us_16in_45_mk6__ap_mk8__mv2300
 _sources:
   - source: "Reference Doc §4.1"
 notes: |

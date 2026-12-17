@@ -1,0 +1,32 @@
+ NAVY BALLISTIC LIMIT, ENERGY, EXIT ANGLE, & REMAINING VELOCITY FOR PROJECTILES
+ LIKE WWII U.S. ARMY 3-INCH M79 AP SHOT (TANGENT OGIVE W/1.667-CALIBER RADIUS)
+ VS WWII U.S. NAVY CLASS 'B' ARMOR OR S.T.S. OF 115,000 P.S.I. TENSILE STRENGTH
+ (THIS ARMOR HAS A PLATE QUALITY FACTOR OF 1.00 & A PERCENT ELONGATION OF 25%)
+
+Press RETURN with no entry to repeat previously entered value.
+This program assumes no projectile damage ever occurs.  The projectile has no
+  AP cap, hood, or windscreen, and no explosive filler cavity, only a tracer.
+  Its nose shape is in the middle between long-point WWI & blunt WWII designs.
+At the Navy Ballistic Limit, the hole in the plate back is always circular if
+  the impact obliquity is up to 45 degrees.  Above 45 degrees the hole becomes
+  more and more elongated along the forward direction in the obliquity plane.
+Linear interpolation is used here to be compatible with all other nose shape
+  computation formulae.  Error is negligible.
+
+Projectile Diameter (Inches): 8.0
+Projectile Total Weight (Pounds): 300.0
+
+MAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 48 INCHES
+MINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .008 INCH
+
+Plate Thickness (Inches): 4.0
+PLATE THICKNESS IN CALIBERS = .5 
+Plate Quality Factor (Dimensionless): 1.0
+Obliquity (Degrees) (80 Degrees Maximum): 20.0
+Striking Velocity (Feet/Second) (3500 Feet/Second Maximum): 3500.001
+Striking Velocity (Feet/Second) (3500 Feet/Second Maximum): 25.0
+PERCENT ELONGATION (PE) MEASURES RESILIENCE. LOWER PE INCREASES SCALING EFFECTS.
+PE DECREASES NBL WITH INCREASING PROJECTILE SIZE ONLY IF PROJECTILE OVER 8 INCH.
+ALSO, IF PE IS 25% OR MORE, IT HAS NO EFFECT & ONLY STANDARD SCALING IS USED.
+Percent Elongation of Armor Metal Used (10% Minimum): 
+Input past end of file in module M79APCLC at address 01A3:078C

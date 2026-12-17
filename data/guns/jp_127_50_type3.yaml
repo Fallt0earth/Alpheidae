@@ -33,8 +33,11 @@ shells:
     avg_gun_mv_fps: 2940
     fuze: nose PD or time
     fuze_delay_s: ~
-    fh80_nation_index: 6
-    fh80_projectile_index: 6  # APPROXIMATION; flag as no-cap, marginal AP
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # unmapped: nose-fuzed Common, no BAS entry - see notes
+    notes: |
+      FH80 class: unmapped (null). A nose-fuzed Common (HE-type) round; the Japanese menu has no entry for it.
+      Nearest by type, not a match (a British base-fuzed CP of 1895-1923): JP #4 "Average uncapped British CP (6.1-10% black-powder/Shimose filler)(1895-1923)".
     _sources:
       - source: 'NavWeaps "Japan 12.7 cm/50 (5\") 3rd Year Type"; USNTMJ O-19, O-47(N)-1, O-54(N); Lengerer, "Fubuki-Class Destroyers"'
         url: 'http://www.navweaps.com/Weapons/WNJAP_5-50_3ns.php'
@@ -60,5 +63,5 @@ notes: |
   USER NOTE PER BRIEF: "Common Type 0 has limited AP capability against light armor." Confirmed — NavWeaps does NOT list a true APC variant for this gun. The Common Type 0 is a fragmentation HE with PD nose fuze, treated here marginally as AP-capable against thin (≤25 mm) plate at very close range. The simulator should produce conservative penetration figures or treat this gun as effectively HE-only for armor calculations.
   No published vertical-armor-penetration table on NavWeaps.
   Bag propellant + Welin breech + hand ramming = surprising design for a destroyer DP gun. Loading angle 5–10° drops ROF when used at high elevation.
-  fh80_projectile_index = 6 (APPROXIMATION); flag as no-cap. Recommend the simulator user include this gun primarily for HE-effect modeling rather than armor penetration.
+  FH80 mapping: none (nose-fuzed Common; see the shell notes). Recommend the simulator user include this gun primarily for HE-effect modeling rather than armor penetration.
   ASW shell (1943) is flat-nosed, 22.0 kg, MV 250 mps — not modeled here.

@@ -1,31 +1,31 @@
-Projectile (inch),Projectile Mod,Test,Obliquity (deg),Plate Description,Impact Velocity (fps),% NBL,NBL (fps),Plate Quality Note,Test Notes,predicted_NBL_fps,delta_vs_published_fps,delta_vs_published_pct,kernel_used,kernel_status
-8,Mk 21 Mod 5,KC n/A vs US Class A ref,30,7.6 in US Class A (best plate ref),1826,112,1630,,Carnegie experimental non-cemented; deep face chill only,,,,,unmodeled_projectile
-8,Mk 21 Mod 5,KC n/A,30,"8.5 in KC n/A (nominal, actual 21.5 cm)",2026,113,1793,German plate ~ same as closest US armor,,,,,,unmodeled_projectile
-8,Mk 21 Mod 3,Wh vs US Class B ref,35,7 in US Class B (average plate ref),1728,105.5,1638,,,,,,,unmodeled_projectile
-8,Mk 21 Mod 3,Wh,35,"7 in Wh (nominal, actual 17.5 cm)",1720,105,1638,German plate ~ same as closest US armor,,,,,,unmodeled_projectile
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,8.5 in US Class A (average plate ref),1328,97,1369,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9 in US Class A (average plate ref),1391,97,1434,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9.5 in US Class A (average plate ref),1454,97,1499,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,10 in US Class A (average plate ref),1518,97,1565,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9 in US Class A (best plate ref),1477,103,1434,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9.5 in US Class A (best plate ref),1574,105,1499,,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A,35,"8.5 in KC n/A (nominal, actual 21.5 cm)",1335,97.5,1369,German plate ~ same as closest US armor,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,KC n/A,35,"10 in KC n/A (nominal, actual 25 cm)",1667,106,1565,German plate significantly superior to closest US armor,,,,,facehard,refused-fixture-12in-Mk18
-12,Mk 18 Mod 1,Wh vs US Class B ref,35,10.7 in US Class B (average plate ref),1612,97.2,1658,,,1446,-212,-12.76,m79apclc,ok
-12,Mk 18 Mod 1,Wh vs US Class B ref,35,10.7 in US Class B (best plate ref),1724,104,1658,,,1469,-189,-11.42,m79apclc,ok
-12,Mk 18 Mod 1,Wh,35,"11.5 in Wh (nominal, actual 29 cm)",Under 1656,<93.9,1764,German plate significantly inferior to closest US armor,,1465,-299,-16.94,m79apclc,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,35,10 in US Class A (average plate ref),1317,87,1514,,,1380,-134,-8.85,facehard,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,35,10 in US Class A (best plate ref),1363,90,1514,,,1409,-105,-6.94,facehard,ok
-14,Mk 16 Mod 8,KC n/A,35,"10 in KC n/A (nominal, actual 25 cm)",Under 1241,<82,1514,German plate significantly inferior to closest US armor,,1456,-58,-3.83,facehard,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,13.5 in US Class A (average plate ref),1625,90,1806,,,1674,-132,-7.31,facehard,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,17 in US Class A (average plate ref),1978,90,2198,,,2026,-172,-7.83,facehard,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,13.5 in US Class A (best plate ref),1680,93,1806,,,1709,-97,-5.37,facehard,ok
-14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,17 in US Class A (best plate ref),2110,96,2198,,,2068,-130,-5.91,facehard,ok
-14,Mk 16 Mod 8,KC n/A,30,"14 in KC n/A (nominal, actual 35 cm)",1762,95,1855,German plate significantly superior to closest US armor,,1820,-35,-1.89,facehard,ok
-14,Mk 16 Mod 8,KC n/A,30,"15 in KC n/A (nominal, actual 38 cm)",1919,97.5,1968,German plate significantly superior to closest US armor,,1927,-41,-2.08,facehard,ok
-14,Mk 16 Mod 8,Wh vs US Class B ref,30,12 in US Class B (average plate ref),1551,94.7,1638,,,1501,-137,-8.38,m79apclc,ok
-14,Mk 16 Mod 8,Wh vs US Class B ref,30,17.5 in US Class B (average plate ref),2066,91.6,2256,,,1904,-352,-15.59,m79apclc,ok
-14,Mk 16 Mod 8,Wh vs US Class B ref,30,13.2 in US Class B (best plate ref),1747,99,1765,,,1617,-148,-8.40,m79apclc,ok
-14,Mk 16 Mod 8,Wh vs US Class B ref,30,17.5 in US Class B (best plate ref),2090,95,2256,,,1934,-322,-14.25,m79apclc,ok
-14,Mk 16 Mod 8,Wh,30,"12 in Wh (nominal, actual 30 cm)",1468,89.6,1638,German plate significantly inferior to closest US armor,,1454,-184,-11.24,m79apclc,ok
-14,Mk 16 Mod 8,Wh,30,"17.5 in Wh (nominal, actual 45 cm)",Under 2001,<88.7,2256,German plate significantly inferior to closest US armor,,1843,-413,-18.32,m79apclc,ok
+Projectile (inch),Projectile Mod,Test,Obliquity (deg),Plate Description,Impact Velocity (fps),% NBL,NBL (fps),Plate Quality Note,Test Notes,predicted_NBL_fps,delta_vs_published_fps,delta_vs_published_pct,delta_vs_impact_velocity_pct,kernel_used,kernel_status,fh80_nation_index,fh80_projectile_index,fh80_armor_index,m79_armor_record
+8,Mk 21 Mod 5,KC n/A vs US Class A ref,30,7.6 in US Class A (best plate ref),1826,112,1630,,Carnegie experimental non-cemented; deep face chill only,1803,+173,+10.61,-1.26,facehard,ok,1,20,21,
+8,Mk 21 Mod 5,KC n/A,30,"8.5 in KC n/A (nominal, actual 21.5 cm)",2026,113,1793,German plate ~ same as closest US armor,,1895,+102,+5.69,-6.47,facehard,ok,1,20,10,
+8,Mk 21 Mod 3,Wh vs US Class B ref,35,7 in US Class B (average plate ref),1728,105.5,1638,,,1448,-190,-11.61,-16.21,m79apclc,ok,,,,US_STS_ClassB_WWII
+8,Mk 21 Mod 3,Wh,35,"7 in Wh (nominal, actual 17.5 cm)",1720,105,1638,German plate ~ same as closest US armor,,1412,-226,-13.82,-17.93,m79apclc,ok,,,,DE_Wotan_Hart
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,8.5 in US Class A (average plate ref),1328,97,1369,,,1341,-28,-2.05,+0.98,facehard,ok,1,20,20,
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9 in US Class A (average plate ref),1391,97,1434,,,1406,-28,-1.95,+1.08,facehard,ok,1,20,20,
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9.5 in US Class A (average plate ref),1454,97,1499,,,1470,-29,-1.93,+1.10,facehard,ok,1,20,20,
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,10 in US Class A (average plate ref),1518,97,1565,,,1534,-31,-1.98,+1.05,facehard,ok,1,20,20,
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9 in US Class A (best plate ref),1477,103,1434,,,1435,+1,+0.07,-2.84,facehard,ok,1,20,21,
+12,Mk 18 Mod 1,KC n/A vs US Class A ref,35,9.5 in US Class A (best plate ref),1574,105,1499,,,1500,+1,+0.07,-4.70,facehard,ok,1,20,21,
+12,Mk 18 Mod 1,KC n/A,35,"8.5 in KC n/A (nominal, actual 21.5 cm)",1335,97.5,1369,German plate ~ same as closest US armor,,1384,+15,+1.10,+3.67,facehard,ok,1,20,10,
+12,Mk 18 Mod 1,KC n/A,35,"10 in KC n/A (nominal, actual 25 cm)",1667,106,1565,German plate significantly superior to closest US armor,,1583,+18,+1.15,-5.04,facehard,ok,1,20,10,
+12,Mk 18 Mod 1,Wh vs US Class B ref,35,10.7 in US Class B (average plate ref),1612,97.2,1658,,,1446,-212,-12.76,-10.27,m79apclc,ok,,,,US_STS_ClassB_WWII
+12,Mk 18 Mod 1,Wh vs US Class B ref,35,10.7 in US Class B (best plate ref),1724,104,1658,,,1446,-212,-12.76,-16.10,m79apclc,ok,,,,US_STS_ClassB_WWII
+12,Mk 18 Mod 1,Wh,35,"11.5 in Wh (nominal, actual 29 cm)",Under 1656,<93.9,1764,German plate significantly inferior to closest US armor,,1363,-401,-22.73,-17.69,m79apclc,ok,,,,DE_Wotan_Hart
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,35,10 in US Class A (average plate ref),1317,87,1514,,,1334,-180,-11.89,+1.29,facehard,ok,1,20,20,
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,35,10 in US Class A (best plate ref),1363,90,1514,,,1362,-152,-10.04,-0.07,facehard,ok,1,20,21,
+14,Mk 16 Mod 8,KC n/A,35,"10 in KC n/A (nominal, actual 25 cm)",Under 1241,<82,1514,German plate significantly inferior to closest US armor,,1408,-106,-7.00,+13.46,facehard,ok,1,20,10,
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,13.5 in US Class A (average plate ref),1625,90,1806,,,1619,-187,-10.35,-0.37,facehard,ok,1,20,20,
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,17 in US Class A (average plate ref),1978,90,2198,,,2061,-137,-6.23,+4.20,facehard,ok,1,20,20,
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,13.5 in US Class A (best plate ref),1680,93,1806,,,1652,-154,-8.53,-1.67,facehard,ok,1,20,21,
+14,Mk 16 Mod 8,KC n/A vs US Class A ref,30,17 in US Class A (best plate ref),2110,96,2198,,,2104,-94,-4.28,-0.28,facehard,ok,1,20,21,
+14,Mk 16 Mod 8,KC n/A,30,"14 in KC n/A (nominal, actual 35 cm)",1762,95,1855,German plate significantly superior to closest US armor,,1760,-95,-5.12,-0.11,facehard,ok,1,20,10,
+14,Mk 16 Mod 8,KC n/A,30,"15 in KC n/A (nominal, actual 38 cm)",1919,97.5,1968,German plate significantly superior to closest US armor,,1863,-105,-5.34,-2.92,facehard,ok,1,20,10,
+14,Mk 16 Mod 8,Wh vs US Class B ref,30,12 in US Class B (average plate ref),1551,94.7,1638,,,1501,-137,-8.38,-3.24,m79apclc,ok,,,,US_STS_ClassB_WWII
+14,Mk 16 Mod 8,Wh vs US Class B ref,30,17.5 in US Class B (average plate ref),2066,91.6,2256,,,1904,-352,-15.59,-7.83,m79apclc,ok,,,,US_STS_ClassB_WWII
+14,Mk 16 Mod 8,Wh vs US Class B ref,30,13.2 in US Class B (best plate ref),1747,99,1765,,,1592,-173,-9.80,-8.87,m79apclc,ok,,,,US_STS_ClassB_WWII
+14,Mk 16 Mod 8,Wh vs US Class B ref,30,17.5 in US Class B (best plate ref),2090,95,2256,,,1904,-352,-15.59,-8.89,m79apclc,ok,,,,US_STS_ClassB_WWII
+14,Mk 16 Mod 8,Wh,30,"12 in Wh (nominal, actual 30 cm)",1468,89.6,1638,German plate significantly inferior to closest US armor,,1297,-341,-20.81,-11.64,m79apclc,ok,,,,DE_Wotan_Hart
+14,Mk 16 Mod 8,Wh,30,"17.5 in Wh (nominal, actual 45 cm)",Under 2001,<88.7,2256,German plate significantly inferior to closest US armor,,1644,-612,-27.11,-17.82,m79apclc,ok,,,,DE_Wotan_Hart

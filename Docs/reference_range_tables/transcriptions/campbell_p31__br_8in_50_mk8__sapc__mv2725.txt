@@ -1,0 +1,14 @@
+# source: John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.31, entry "8in (203mm) Mark VIII": range and elevation table at 2,725 f/s (830.5 m/s) MV
+# url: (printed book; no stable URL)
+# printed_page: 31
+# heading: table for MV 2725 f/s (830.5 m/s); gun data on the same page give the projectile as 256 lb
+# footer: (none)
+# read: by eye from a page image on 2026-12-17; tabulated figures only
+# columns: range_yd | range_m | elev_dm | fall_dm | tof_s | vstrike_fps | vstrike_mps
+# conventions: angles are 'degrees minutes' exactly as printed
+5,000 | 4,570 | 2 11.0 | 2 31 | 6.15 | 2,154 | 657
+10,000 | 9,140 | 5 14.1 | 7 15 | 14.14 | 1,683 | 513
+15,000 | 13,720 | 9 47.3 | 15 49 | 24.66 | 1,322 | 403
+20,000 | 18,290 | 16 34.0 | 28 31 | 38.35 | 1,169 | 356
+25,000 | 22,860 | 26 44 | 43 7 | 55.88 | 1,164 | 355
+29,000 | 26,520 | 41 28 | 56 37 | 78.58 | 1,240 | 378

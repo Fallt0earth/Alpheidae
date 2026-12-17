@@ -1,0 +1,14 @@
+# source: NavWeaps (navweaps.com), page "United Kingdom / Britain 13.5"/45 (34.3 cm) Mark V", table "Using 1,250 lbs. (567 kg) 4crh CPC Mark Ia for MV of 2,550 fps (777 mps) using 293 lbs. (132.9 kg) MD 45 The MV with this projectile was 5 fps (1.5 mps) less than with proof shot. APC Mark Ia and HE Mark Ia range further to an increase equivalent of 4% B.C."
+# url: https://www.navweaps.com/Weapons/WNBR_135-45_mk5.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps says of this table: Data from Range Table No. 55, Dated 1913, courtesy of Neil Stirling. Additional data from Data from "Shell Committee: Reports 1917 and 1918" ADM 186/169.
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Time of Flight | Angle of Fall | Maximum Ordinate
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | tof_s | aof_deg | max_ord_ft
+2.42 degrees | 5,000 yards (4,570 m) | 2,117 fps (645 mps) | 6.48 seconds | 2.73 degrees | 168 feet (51.2 m)
+5.55 degrees | 10,000 yards (9,140 m) | 1,760 fps (536 mps) | 14.28 seconds | 7.08 degrees | 820 feet (250 m)
+9.64 degrees | 15,000 yards (13,720 m) | 1,487 fps (453 mps) | 23.80 seconds | 12.78 degrees | 2,296 feet (700 m)
+14.78 degrees | 20,000 yards (18,290 m) | 1,332 fps (406 mps) | 34.98 seconds | 22.73 degrees | 4,986 feet (1,520 m)
+15.36 degree ^4b | 20,500 yards (18,745 m) | 1,323 fps (403 mps) | 36.20 seconds | 23.72 degrees | 5,320 feet (1,622 m)
+20.00 degrees ^5b | 23,820 yards (21,780 m) | N/A | N/A | N/A | N/A

@@ -24,7 +24,11 @@ shells:
     fuze: 'Italian base fuze (designation not published)'
     fuze_delay_s: 0.035
     fh80_nation_index: 5
-    fh80_projectile_index: 1  # use IT 381mm Palla as analog; APPROXIMATION
+    fh80_projectile_index: 12  # BAS IT #12 by class (Italian-design 15-38cm APC) - see notes
+    notes: |
+      FH80 class IT #12 (FH80SBM1.BAS:912): "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
+      By class, not named by Okun: IT #12 is the menu's only Italian-design APC class, and the calibre range it names (15-38cm) includes this gun.
+      Evidence: NavWeaps: "APC | Palla [Ball] da 320/40" (https://www.navweaps.com/Weapons/WNIT_126-44_m1934.php); Campbell, Naval Weapons of World War Two (1985), p.318: "Major calibre Italian APC shell had a smaller burster than usual, the figure being about 2% and the standard explosive cast TNT.".
     _sources:
       - source: 'NavWeaps — Italy 320 mm/44 Model 1934 and Model 1936, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNIT_126-44_m1934.php'
@@ -45,7 +49,10 @@ shells:
     fuze: 'Italian base fuze'
     fuze_delay_s: 0.035
     fh80_nation_index: 5
-    fh80_projectile_index: 1
+    fh80_projectile_index: ~  # unmapped: the sources conflict about this shell - see notes
+    notes: |
+      FH80 class: unmapped (null). The sources conflict about what this shell is. NavWeaps: "SAPCBC | Granata Perforanti [Armor Piercing Grenade] da 320/40" with "SAPCBC ^2: 51.6 lbs. (23.40 kg) Cast TNT" (5.1% of 1,010 lbs.) and "This Granata Perforanti shell may have had an AP cap similar to the Granata Perforanti da 381/50 shells.." (https://www.navweaps.com/Weapons/WNIT_126-44_m1934.php). Campbell, Naval Weapons of World War Two (1985), p.318, describes the rest of the outfit as HE: "This was approximately 87% of the APC in total weight and had a 10% TNT burster. The nose fuze, said to be too sensitive, was inside the ballistic cap." - a nose-fuzed HE shell would have no FACEHARD class.
+      Candidates: IT #10 "Average Italian-design uncapped Common(SAP) (3-6% TNT filler)(1931-50)(*)" (if a base-fuzed SAP without AP cap); IT #11 "Average Italian-design Hard-capped Common(SAPC)(3-6% TNT filler)(1931-50)(*)" (if a base-fuzed SAP with AP cap).
     _sources:
       - source: 'NavWeaps — Italy 320 mm/44, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNIT_126-44_m1934.php'

@@ -27,7 +27,10 @@ shells:
     fuze: Bdz (base-detonating)
     fuze_delay_s: 0.035
     fh80_nation_index: 3
-    fh80_projectile_index: 3  # APPROXIMATION — nearest German pre-WWII APC entry
+    fh80_projectile_index: 11  # BAS DE #11 names "Post-WWI 15cm L/3.7 APC" - see notes
+    notes: |
+      FH80 class DE #11 (FH80SBM1.BAS:858): "Post-WWI 15cm L/3.7 APC (All German Navy 15cm guns 1925-45)".
+      Named by Okun: "Post-WWI 15cm L/3.7 APC (All German Navy 15cm guns 1925-45)".
     _sources:
       - source: 'NavWeaps "Germany 15 cm/60 (5.9\") SK C/25"; M.Dv. Nr. 170,30 (Merkbuch über die Munition für die 15 cm SK C/25); M.Dv. Nr. 198; Whitley "German Cruisers of World War Two"'
         url: 'http://www.navweaps.com/Weapons/WNGER_59-60_skc25.php'
@@ -39,8 +42,13 @@ shells:
     burster_type: TNT
     new_gun_mv_fps: 3150
     fuze: Bdz (base)
-    fh80_nation_index: ~
-    fh80_projectile_index: ~
+    fh80_nation_index: 3
+    fh80_projectile_index: 9  # BAS DE #9 names the base-fuzed "Spgr.m.Bdz.u.Hb." of 15-28.3cm - see notes
+    notes: |
+      FH80 class DE #9 (FH80SBM1.BAS:856): "Krupp WWII 15-28.3cm 'Special' SAP w/'Grundring' (Spgr.m.Bdz.u.Hb.)(1930-45)".
+      Named by Okun: "15-28.3cm 'Special' SAP w/'Grundring' (Spgr.m.Bdz.u.Hb.)".
+      Evidence: NavWeaps gives the designation "15 cm Spgr. L/4,4 Bdz (m.Hb)" (https://www.navweaps.com/Weapons/WNGER_59-60_skc25.php) - a base-fuzed (Bdz) Sprenggranate with ballistic cap (m.Hb), the shell type the menu names. The hood (Grundring, APCAP = -1) is Okun's statement about the type - menu note "(5) 'Grundring'(US='Hood') is thin AP-cap-like nose sheath to hold windscreen." (FH80SBM1.BAS:874); NavWeaps does not mention it.
+      This registry types the shell HE. In Okun's menu it is a base-fuzed SAP class, which is why it has a FACEHARD class while nose-fuzed HE has none.
     _sources:
       - source: 'NavWeaps WNGER_59-60_skc25; M.Dv. Nr. 170,30'
         url: 'http://www.navweaps.com/Weapons/WNGER_59-60_skc25.php'
@@ -53,4 +61,4 @@ notes: |
   NavWeaps armor penetration table: APC penetrates 60 mm at 3,500 yd / 20 mm at 12,250 yd (homogeneous vs face-hardened not specified by Skwiot — flag uncertainty).
   Reduced "Kleine Gefechtsladung" charge gives MV 2,740 fps (835 mps); standard "Große Gefechtsladung" gives 3,150 fps.
   All German 15 cm guns have actual bore 14.91 cm, not 15.0 cm.
-  fh80_projectile_index = 3 (APPROXIMATION, nearest DE APC entry).
+  FH80 mapping: see the shell notes (BAS DE #11 names the post-WWI 15cm L/3.7 APC; DE #9 names the base-fuzed Spgr.).

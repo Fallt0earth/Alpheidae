@@ -1,0 +1,15 @@
+# source: NavWeaps (navweaps.com), page "Japan 36 cm/45 (14") 41st Year Type", table "Range of APC Type 91 projectiles"
+# url: https://www.navweaps.com/Weapons/WNJAP_14-45_t41.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+2.6 degrees | 5,470 yards (5,000 m) | 2,198 fps (670 mps) | 3.5
+6.1 degrees | 10,940 yards (10,000 m) | 1,890 fps (576 mps) | 7.5
+9.9 degrees | 16,400 yards (15,000 m) | 1,673 fps (510 mps) | 12.4
+14.4 degrees | 21,870 yards (20,000 m) | 1,506 fps (459 mps) | 18.9
+20.0 degrees | 27,340 yards (25,000 m) | 1,378 fps (420 mps) | 27.5
+28.7 degrees | 32,810 yards (30,000 m) | 1,358 fps (414 mps) | 35.9
+43.0 degrees / (maximum elevation of turret) | 38,770 yards (35,450 m) | --- | ---

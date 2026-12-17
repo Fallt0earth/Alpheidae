@@ -1,0 +1,16 @@
+# source: NavWeaps (navweaps.com), page "15-inch (38.1 cm) Mark I", table "Using 1,938 lbs. (879 kg) 6crh APC or HE Shell MV of 2,400 fps (732 mps) using SC 280 standard charges"
+# url: https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps says of this table: Data from O.U. 6090 (D), Table No. 381, dated March 1936.
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Time of Flight | Angle of Fall | Maximum Ordinate
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | tof_s | aof_deg | max_ord_ft
+2.60 degrees | 5,000 yards (4,570 m) | 2,144 fps (653 mps) | 6.58 seconds | 2.83 degrees | 160 feet (48 m)
+5.66 degrees | 10,000 yards (9,140 m) | 1,909 fps (582 mps) | 14.11 seconds | 6.58 degrees | 800 feet (244 m)
+9.33 degrees | 15,000 yards (13,720 m) | 1,709 fps (521 mps) | 22.64 seconds | 11.67 degrees | 2,060 feet (628 m)
+13.77 degrees | 20,000 yards (18,290 m) | 1,556 fps (474 mps) | 32.52 seconds | 18.33 degrees | 4,230 feet (1,289 m)
+19.24 degrees | 25,000 yards (22,860 m) | 1,461 fps (445 mps) | 43.80 seconds | 26.28 degrees | 7,790 feet (2,374 m)
+20.01 degrees ^5e | 25,700 yards (23,500 m) | N/A | 45.79 seconds | 27.53 degrees | N/A
+26.15 degrees | 30,000 yards (27,430 m) | 1,433 fps (437 mps) | 57.28 seconds | 35.65 degrees | 13,350 feet (4,867 m)
+30.55 degrees | 32,500 yards (29,720 m) | 1,446 fps (441 mps) | 65.41 seconds | 40.72 degrees | 17,340 feet (5,285 m)

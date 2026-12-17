@@ -1,0 +1,16 @@
+# source: NavWeaps (navweaps.com), page "15-inch (38.1 cm) Mark I", table "Using 1,920 lbs. (871 kg) 4crh APC Mark Ia MV of 2,450 fps (747 mps) using MD 45 charges"
+# url: https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps says of this table: Data from ADM 186/236, Table No. 4, dated September 1916, courtesy of Neil Stirling.
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Time of Flight | Angle of Fall | Maximum Ordinate
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | tof_s | aof_deg | max_ord_ft
+2.55 degrees | 5,000 yards (4,570 m) | 2,109 fps (643 mps) | 6.62 seconds | 2.80 degrees | 173 feet (52.7 m)
+5.71 degrees | 10,000 yards (9,140 m) | 1,810 fps (552 mps) | 14.39 seconds | 7.00 degrees | 829 feet (253 m)
+9.68 degrees | 15,000 yards (13,720 m) | 1,549 fps (472 mps) | 23.50 seconds | 13.75 degrees | 2,221 feet (677 m)
+14.62 degrees | 20,000 yards (18,290 m) | 1,414 fps (431 mps) | 34.26 seconds | 21.12 degrees | 4,757 feet (1,450 m)
+20.05 degrees | 24,500 yards (22,400 m) | 1,354 fps (413 mps) | 45.37 seconds | 29.82 degrees | 8,380 feet (2,554 m)
+20.72 degrees | 25,000 yards (22,860 m) | 1,352 fps (412 mps) | 46.71 seconds | 30.82 degrees | 8,880 feet (2,707 m)
+28.13 degrees | 30,000 yards (27,430 m) | 1,384 fps (422 mps) | 61.32 seconds | 41.10 degrees | 15,350 feet (4,679 m)
+30.03 degrees | 31,100 yards (28,440 m) | 1,402 fps (427 mps) | 64.95 seconds | 43.38 degrees | N/A

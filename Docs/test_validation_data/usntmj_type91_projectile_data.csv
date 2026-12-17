@@ -1,0 +1,11 @@
+source_id,page_or_table,projectile_as_printed,bourrelet_diameter_in,total_length_in,weight_lb,filler_TNA_lb,filler_pct_wt,cap_and_windshield_lb,cap_and_windshield_pct_wt,initial_velocity_fps,url
+USNTMJ-O-19,Table IX p.30,"40cm Type 94 (actually 46cm / 18.1"")",18.07,77.0,3215,52.6,1.6,?,,2560,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf
+USNTMJ-O-19,Table IX p.30,40cm,16.11,68.4,2242,32.8,1.5,358,16.,2560,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf
+USNTMJ-O-19,Table IX p.30,36cm,13.97,60.1,1480,24.5,1.7,229,15.5,2530,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf
+USNTMJ-O-19,Table IX p.30,20cm,7.96,35.7,277,6.85,2.5,17,6.,2740,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf
+USNTMJ-O-19,Table IX p.30,15.5cm,6.07,26.7,123,2.54,2.1,?,,3020,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf
+USNTMJ-O-16,"table p.17 (K. Ballistic Tests, 1a)",40cm Type 94,18.07,,3210,,,,,,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0184-0239%20Report%200-16.pdf
+USNTMJ-O-16,table p.17,40cm/45 cal,16.11,,2245,,,,,,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0184-0239%20Report%200-16.pdf
+USNTMJ-O-16,table p.17,36cm/45 cal,13.96,,1482,,,,,,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0184-0239%20Report%200-16.pdf
+USNTMJ-O-16,table p.17,20cm/50 cal,7.96,,277,,,,,,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0184-0239%20Report%200-16.pdf
+USNTMJ-O-16,table p.17,15.5cm/50 cal,6.07,,123,,,,,,https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0184-0239%20Report%200-16.pdf

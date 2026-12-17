@@ -17,7 +17,11 @@ shells:
     windscreen: true
     new_gun_mv_fps: 2723.0
     fh80_nation_index: 4
-    fh80_projectile_index: 8
+    fh80_projectile_index: 8  # BAS FR #8 names "38cm APC (original French 1940)" - see notes
+    notes: |
+      FH80 class FR #8 (FH80SBM1.BAS:826): "38cm APC (original French 1940)(2% Shellite filler)(O.Pf(RC) KMle 40 w/K)(*)".
+      Named by Okun: "38cm APC (original French 1940)".
+      The US-made 38cm shell of 1943 is a different class: FR #9 "38cm APC (US Crucible Steel AP Mk 1 1943)(2% Ex. D filler)(O.Pf(RC) KMle 43)".
     _sources:
       - source: "navweaps.com/Weapons/WNFR_15-45_m1935.php"
         url: "http://navweaps.com/Weapons/WNFR_15-45_m1935.php"

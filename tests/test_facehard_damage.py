@@ -25,8 +25,9 @@ from alpheidae.calc.facehard.armor_info import (
 )
 from alpheidae.calc.facehard.damage import (
     DEG_PER_RAD,
-    DamageInputs,
     PENTYP_LABELS,
+    BasicRuntimeError,
+    DamageInputs,
     _bendlogic,
     _compute_crtapr,
     _compute_damage_flags,
@@ -42,13 +43,12 @@ from alpheidae.calc.facehard.damage import (
     _shatrdam,
     compute_facehard_damage,
 )
-from alpheidae.calc.facehard.nbl_pipeline import detect_shat_state
 from alpheidae.calc.facehard.nbl_pipeline import (
     FacehardInputs,
     compute_facehard_nbl_hbl,
+    detect_shat_state,
 )
 from alpheidae.calc.facehard.projectile_data import get_projectile
-
 
 # ---------------------------------------------------------------------------
 # Math primitives
@@ -67,7 +67,7 @@ def test_exmin_and_sncsmax_high_obliquity():
     exmin, sncsmax = _exmin_and_sncsmax(ob_deg=30.0, vs_fps=0, vhshat=0, shat=0, hard=2)
     assert exmin == 15.0
     expected = math.sin(15.0 / DEG_PER_RAD) * math.cos(15.0 / DEG_PER_RAD)
-    assert math.isclose(sncsmax, expected, rel_tol=1e-9)
+    assert math.isclose(sncsmax, expected, rel_tol=1e-6)
 
 
 def test_exmin_and_sncsmax_capped_at_45():
@@ -75,7 +75,7 @@ def test_exmin_and_sncsmax_capped_at_45():
     exmin, sncsmax = _exmin_and_sncsmax(ob_deg=70.0, vs_fps=0, vhshat=0, shat=0, hard=2)
     assert exmin == 15.0
     expected = math.sin(45.0 / DEG_PER_RAD) * math.cos(45.0 / DEG_PER_RAD)
-    assert math.isclose(sncsmax, expected, rel_tol=1e-9)
+    assert math.isclose(sncsmax, expected, rel_tol=1e-6)
 
 
 def test_deflection_calc_at_nbl_yields_exmin():
@@ -103,14 +103,15 @@ def test_deflection_calc_high_vrat_no_deflection():
     assert tmpobdf < 1.0
 
 
-def test_deflection_calc_below_nbl_returns_zero():
-    # VRAT < 1: formula undefined; helper returns 0
-    tmpobdf, ob45 = _deflection_calc(
-        vratvel=500.0, vratmin=1000.0, sncsmax=0.25, exmin_deg=15.0,
-        ob_deg=30.0, shat=0, hard=2,
-    )
-    assert tmpobdf == 0.0
-    assert ob45 == 0.0
+def test_deflection_calc_is_never_asked_below_the_limit():
+    # FACEHD80 only calls DEFLECCALC with VRATVEL >= VRATMIN (BAS:1243-1262).
+    # Below that the BAS takes SQR of a negative number and squares the
+    # result — the program would stop; there is no "returns zero" branch.
+    with pytest.raises(BasicRuntimeError):
+        _deflection_calc(
+            vratvel=500.0, vratmin=1000.0, sncsmax=0.25, exmin_deg=15.0,
+            ob_deg=30.0, shat=0, hard=2,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -177,7 +178,7 @@ def test_plugcalc_normal_at_low_obliquity():
         tpcal=12.0/16.0, thin=0.55, truthin=0.35,
         shat=0, cart=0,
     )
-    assert math.isclose(norm, expected, rel_tol=1e-9)
+    assert math.isclose(norm, expected, rel_tol=1e-6)
     assert delta == 0.0  # EX=0 → no delta plug
     assert total == norm
 
@@ -192,7 +193,7 @@ def test_plugcalc_shatter_multiplier():
         tpcal=12.0/16.0, thin=0.55, truthin=0.35,
         shat=1, cart=2,
     )
-    assert math.isclose(norm, 1.5 * base, rel_tol=1e-9)
+    assert math.isclose(norm, 1.5 * base, rel_tol=1e-6)
 
 
 def test_plugcalc_obliquity_elongates_at_45():
@@ -210,7 +211,7 @@ def test_plugcalc_obliquity_elongates_at_45():
         tpcal=12.0/16.0, thin=0.55, truthin=0.35,
         shat=0, cart=0,
     )
-    assert math.isclose(norm45, norm0, rel_tol=1e-9)
+    assert math.isclose(norm45, norm0, rel_tol=1e-6)
 
 
 def test_plugcalc_delta_plug_only_above_nbl_for_unshattered():
@@ -256,15 +257,37 @@ def test_residual_velocity_at_vlmt_is_near_zero():
     assert vnplug == 0.0
 
 
-def test_residual_velocity_below_hbl():
-    # VS < VHDAM → ke1 < 0 → returns -1 sentinel
-    vrpr, _, _, _ = _compute_residual_velocity(
-        vs_fps=800.0, ob_deg=0.0, ex_deg=0.0, wb_lb=2000.0,
-        vhdam=1000.0, vldam=1500.0, vlmt=1500.0,
-        normplugwt_lb=300.0, deltaplugwt_lb=0.0,
-        vdfusedpr=0.09, shatvdfpr=0.09, shat=0, brk=0, nsbrk=0,
+def test_residual_velocity_below_damage_state_holing_limit_stops_the_program():
+    # VS < VHDAM → KE1 < 0 → V1 is not a number and FACEHD80 stops with
+    # "Illegal function call" at `VSPR ^ 2` (FH80MAIN.BAS:1478-1484). Seen in
+    # the real EXE: compound plate, US projectile 6, VS 715 with VHDAM 720.
+    with pytest.raises(BasicRuntimeError, match="Illegal function call"):
+        _compute_residual_velocity(
+            vs_fps=800.0, ob_deg=0.0, ex_deg=0.0, wb_lb=2000.0,
+            vhdam=1000.0, vldam=1500.0, vlmt=700.0,
+            normplugwt_lb=300.0, deltaplugwt_lb=0.0,
+            vdfusedpr=0.09, shatvdfpr=0.09, shat=0, brk=0, nsbrk=0,
+        )
+
+
+def test_residual_velocity_not_defined_below_damage_state_navy_limit():
+    # VLMT <= VS < TOPVEL = min(VHDAM / (1 - VDF), VLDAM): the argument of SQR
+    # at FH80MAIN.BAS:1543 is negative. FACEHD80 does not stop; it prints
+    # "Projectile Remaining Velocity NOT DEFINED". Numbers are the EXE case
+    # (N1 711, N4 735, H4 720; VS 725, exit angle 18.14, plugs 216.2 / 11.3).
+    vrpr, vnplug, _, _ = _compute_residual_velocity(
+        vs_fps=725.0, ob_deg=30.0, ex_deg=18.14, wb_lb=800.0,
+        vhdam=720.0, vldam=735.0, vlmt=711.0,
+        normplugwt_lb=216.2, deltaplugwt_lb=11.3,
+        vdfusedpr=0.02, shatvdfpr=0.02, shat=0, brk=0, nsbrk=0,
     )
-    assert vrpr == -1.0
+    assert math.isnan(vrpr)
+    assert math.floor(vnplug) == 65          # "Normal Plug Velocity = 65 ft/sec"
+    res = _determine_pentyp(
+        725.0, 30.0, 711.0, 697.0, 0.0, 0.0, vrpr, 0.0, vnplug, 216.2, 11.3,
+        shat=0, hard=2, brk=0, nsbrk=0, bdydm=0,
+    )
+    assert (res.pentyp, res.vr_fps, res.vdplug_fps) == (6, -1.0, -1.0)
 
 
 def test_residual_velocity_high_vs_yields_positive_vr():
@@ -367,7 +390,7 @@ def test_iowa_well_above_nbl_complete_pen():
 
 def test_iowa_just_above_nbl_low_residual():
     # Just above NBL → low VR, complete pen
-    fh, _ = _make_iowa_inputs(vs_fps=0.0, ob_deg=30)
+    fh, _ = _make_iowa_inputs(vs_fps=2000.0, ob_deg=30)
     bl = compute_facehard_nbl_hbl(fh)
     vlmt = bl.intermediates["VLMT"]
     # Pick VS just barely above NBL
@@ -573,13 +596,13 @@ def test_docrtgood_test_passed_modifies_vhdam():
     # was small enough that the projectile didn't suffer critical body damage).
     # OB-EX = 10 < CRTAPR = 20 → CRTGD=1, VHDAM=VHND, VLDAM=VLND.
     proj = get_projectile(1, 20)
-    crtgd, vhdam, vldam = _docrtgood(
+    crtgd, vhdam, vldam, passed = _docrtgood(
         proj, ob_deg=30.0, ex_deg=20.0, nsbrk=3, penflg=1,
         shat=0, hard=2, crtapr=20.0,
         vhdam_in=1200.0, vldam_in=1300.0, vhnd=1100.0, vlnd=1200.0,
         vhshat=1500.0, vhshatmax=1450.0, vlshatmax=1500.0,
     )
-    assert crtgd == 1
+    assert crtgd == 1 and passed
     assert vhdam == 1100.0
     assert vldam == 1200.0
 
@@ -587,13 +610,13 @@ def test_docrtgood_test_passed_modifies_vhdam():
 def test_docrtgood_test_failed_keeps_default_vhdam():
     # OB-EX = 25 >= CRTAPR = 20 → test FAILS, CRTGD=0, VHDAM/VLDAM unchanged.
     proj = get_projectile(1, 20)
-    crtgd, vhdam, vldam = _docrtgood(
+    crtgd, vhdam, vldam, passed = _docrtgood(
         proj, ob_deg=30.0, ex_deg=5.0, nsbrk=3, penflg=1,
         shat=0, hard=2, crtapr=20.0,
         vhdam_in=1200.0, vldam_in=1300.0, vhnd=1100.0, vlnd=1200.0,
         vhshat=1500.0, vhshatmax=1450.0, vlshatmax=1500.0,
     )
-    assert crtgd == 0
+    assert crtgd == 0 and not passed
     assert vhdam == 1200.0
     assert vldam == 1300.0
 

@@ -52,7 +52,10 @@ shells:
     fuze: Bdz (base-detonating)
     fuze_delay_s: 0.025
     fh80_nation_index: 3
-    fh80_projectile_index: 3  # APPROXIMATION — nearest German SAP/HE-base entry
+    fh80_projectile_index: ~  # unmapped: no BAS entry for a 12.7 cm base-fuzed shell - see notes
+    notes: |
+      FH80 class: unmapped (null). A base-fuzed HE round (NavWeaps: "12,7 cm Spgr. L/4 Bdz (m.Hb)", https://www.navweaps.com/Weapons/WNGER_5-45_skc34.php); the German menu's class for this shell type names 15-28.3cm, which excludes 12.7 cm.
+      Nearest by type, not a match: DE #9 "Krupp WWII 15-28.3cm 'Special' SAP w/'Grundring' (Spgr.m.Bdz.u.Hb.)(1930-45)".
     _sources:
       - source: 'NavWeaps WNGER_5-45_skc34; M.Dv. Nr. 198'
         url: 'http://www.navweaps.com/Weapons/WNGER_5-45_skc34.php'
@@ -64,5 +67,5 @@ notes: |
   USER BRIEF SPECIFIED "AP" capability. NavWeaps shows NO true APC for this gun — the only AP-class round is the late-war HE L/4 base-fuze (which entered service late-1944/1945 and may not have been issued in quantity). NavWeaps states: "It is not known if it actually entered service use. 'Naval Weapons of World War Two' states that these were issued to destroyers, but I have found no other source to corroborate that claim."
   Modeled here as a borderline SAP/HE-base round. If the simulator's SAP class requires a hardened cap, this gun should be excluded from FACEHARD penetration calculations and treated as HE-only. Flag for downstream review.
   ASP M88 (Norwegian Nammo postwar reproduction) used identical ballistics; not modeled.
-  fh80_projectile_index = 3 (APPROXIMATION) for the L/4 base-fuze round only.
+  FH80 mapping: none — the BAS German menu has no entry for a 12.7 cm base-fuzed shell (see the shell notes).
   No published armor-penetration table for this gun.

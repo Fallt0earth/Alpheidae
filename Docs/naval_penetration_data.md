@@ -8,7 +8,7 @@ The state-of-the-art (SOTA) modern synthesis is unambiguously **Nathan Okun's FA
 
 ## TL;DR
 
-- **Compound obliquity (Section 2):** Okun's confirmed formulation is `cos(θ_eff) = cos(θ_vertical) · cos(θ_horizontal)`, where each angle is measured from the plate normal (i.e., 0° = right-angles impact). The vertical component is the angle of fall plus/minus belt inclination plus/minus pitch/list; the horizontal component is `(90° − target angle) ± yaw ± plate-rotation-from-centerline`. All angles must be reduced to "from-normal" form before combining. Take the arccosine for the resulting net obliquity. This is the formulation used in Okun's OBLICALC.EXE program. (Source: Okun, posted in *NavWeaps Forums*, "Armor Penetration and Compound Angles," 3 Oct 2018.)
+- **Compound obliquity (Section 2):** Okun's confirmed formulation is `cos(θ_eff) = cos(θ_vertical) · cos(θ_horizontal)`, where each angle is measured from the plate normal (i.e., 0° = right-angles impact). The vertical component is the angle of fall plus/minus belt inclination plus/minus pitch/list; the horizontal component is `(90° − target angle) ± yaw ± plate-rotation-from-centerline`. All angles must be reduced to "from-normal" form before combining. Take the arccosine for the resulting net obliquity. This is the formulation used in Okun's OBLICALC.EXE program. (Source: Okun, posted in *NavWeaps Forums*, "Armor Penetration and Compound Angles," 3 Oct 2018.) *[Editorial note, December 2026: OBLICALC is not in this repository, and neither this statement nor the one in §2.3 (that it builds the plate normal) has been checked against the program. The two methods agree only for a vertical plate or a broadside hit. The application computes the exact plate-normal angle of §2.3 and reports this product beside it; see `Docs/v2.1-research-request.md`, P7.1.]*
 - **State-of-the-art penetration (Section 1):** For face-hardened (cemented) plate use Okun's FACEHARD (V-exponent 1.21, W/D³-exponent 0.2, with armor-specific Plate Quality Factors); for ductile homogeneous plate use M79APCLC/HCWCALC (V-exponent ~1.4286, calibrated against US STS = 1.00 quality at 25% elongation). The De Marre Nickel-Steel formula remains a useful first-order approximation (with C ≈ 1.21 reproducing M79APCLC at 1.0-caliber thickness, normal obliquity).
 - **Armor quality consensus (Section 3):** Using Okun's reference convention (US WWII STS = 1.00), the relative resistance ratings most commonly cited from Okun's FACEHARD work are: Italian Terni Cemented ≈ 0.98, German KC n/A ≈ 0.96, British CA (post-1930) ≈ 0.928, French (assumed) ≈ 1.00, Japanese VH ≈ 0.839 (against very thick plate); however these are thickness-dependent and Okun has revised individual values over time (Jurens, Okun, NavWeaps Forums, multiple threads). These are *not* uncontroversial – see Section 7.
 
@@ -40,7 +40,7 @@ Source for §1.1–1.2: Okun, "Major Historical Naval Armor Penetration Formulae
 #### De Marre Nickel-Steel (France, ca. 1890)
 `T/D = 0.00005021 · D^0.07144 · [(W/D³)·(V/C)²·cos³(Ob)]^0.71429`
 
-- C = "De Marre Coefficient," a combined plate/projectile quality term. C ≈ 1.21 reproduces Okun's M79APCLC for STS at 1.0-caliber plate thickness, normal obliquity. For Cr-Ni-steel armors such as STS the typical normal-obliquity C is 1.20–1.25.
+- C = "De Marre Coefficient," a combined plate/projectile quality term. C = 1.21 gives a limit "very close" to Okun's M79APCLC at 1.0-caliber plate thickness and normal obliquity (his words, apShellVsArmor.php; for the 3-inch M79 on 3-inch plate the two give 1,570 and 1,583 ft/s). For Cr-Ni-steel armors such as STS the typical normal-obliquity C is 1.20–1.25.
 - Validity: pointed projectiles, low obliquity (≤30°), homogeneous ductile plate, T/D 0.1–0.75; the cos³ term was often dropped in later usage and oblique impact handled by tabulated C(Ob).
 - Source: Okun, Hstfrmla.php §IV.A.
 
@@ -106,7 +106,7 @@ A simplified form of the Thompson F-formula widely used in the Garzke and Dulin 
 - **Obliquity** (Okun, Hstfrmla.php): angle between the projectile's velocity vector and the plate's outward normal at the impact point. 0° = perpendicular impact; 90° = grazing.
 - **Angle of fall (descent angle):** angle of the velocity vector below horizontal at impact, derived from the gun's exterior-ballistic trajectory. (e.g., Iowa 16"/50 Mk 7 firing AP Mk 8 at 30,000 yd: angle of fall = 28.25° per BuOrd OP 770, navweaps.com/Weapons/WNUS_16-50_mk7.php.)
 - **Target angle:** in US/British naval usage, the angle the line-of-sight makes with the *target's* heading, with 90° = perfectly broadside. Note: the *plate-normal* angle in the horizontal plane is `(90° − target angle)`, so a target angle of 90° means 0° horizontal obliquity (right-angles in azimuth). This is the convention Okun is careful to enforce ("90 deg has to be changed to zero when computing compound plate impact obliquity angles" — Okun, NavWeaps Forums, ikeda quote, 3 Oct 2018, tapatalk.com/groups/warships1discussionboards/armor-penetration-and-compound-angles-t37974.html).
-- **Plate inclination:** angle of the plate face from vertical (sloped belt), or from horizontal (deck). For an inclined belt of slope `α` (top tilted inboard), the plate-normal lies above horizontal by α; this *adds* to the angle-of-fall component of obliquity for descending shells.
+- **Plate inclination:** angle of the plate face from vertical (sloped belt), or from horizontal (deck). For an inclined belt of slope `α` whose TOP edge lies OUTBOARD of its bottom edge (the Iowa, South Dakota and Yamato belts), the outward plate normal points *below* horizontal by α; at broadside this *adds* to the angle-of-fall component of obliquity for descending shells. A plate leaning the other way (top inboard — a turret face raked back) has its normal above horizontal and the inclination *subtracts*. Off the beam the two angles do not simply add; the exact relation for an inclined belt is `cos θ = cos A·cos α·cos θ_h − sin A·sin α` (A = angle of fall, θ_h = 90° − target angle), which is what `geometry/compound_angle.py` evaluates.
 - **Yaw:** projectile axis ≠ velocity vector. Okun (Hstfrmla.php): for small yaw (≤10°), merge into obliquity by shifting the obliquity in the yaw direction by *half* the yaw magnitude.
 - **"Angle of impact" / "angle of incidence" / "striking angle":** these terms are used inconsistently in the literature. *Always* convert to "obliquity from the plate normal" before plugging into a penetration formula.
 
@@ -125,7 +125,7 @@ with the explicit instructions:
 
 **Vertical component** = sum of:
 - Angle of fall from the gun's range table (positive, increases with range).
-- Plate inclination from vertical (e.g., +19° for Iowa belt sloped inboard at top, +20° for Yamato belt, ~+19–20° for Bismarck-class effective belt geometry; for a turret face inclined back from vertical, the projectile's downward velocity component partially aligns with the plate, reducing vertical obliquity; for an outwardly sloped belt or sloped armored deck, the geometry depends on direction of slope).
+- Plate inclination from vertical (e.g., +19° for the Iowa belt and +20° for the Yamato belt, both with the top edge outboard of the bottom edge; for a turret face inclined back from vertical, the projectile's downward velocity component partially aligns with the plate, reducing vertical obliquity; for a sloped armored deck the geometry depends on the direction of slope).
 - Pitch and roll/heel/list of the firing and target ships.
 - Camber of the deck (deck centerlines tilted ~1–3° outboard for drainage; turret roofs commonly tilted backward).
 
@@ -146,7 +146,7 @@ v̂·ẑ = cos(θ_v) · cos(θ_h)
 ```
 which is exactly Okun's formula. The full obliquity is `θ_net = arccos(v̂·ẑ)`.
 
-For arbitrary plate orientation (e.g., a turret face with both horizontal rotation and vertical inclination), one builds **n̂** (the unit plate normal) in the world frame from successive rotations and computes `θ_net = arccos(v̂ · n̂)` directly. This is what OBLICALC.EXE does internally.
+For arbitrary plate orientation (e.g., a turret face with both horizontal rotation and vertical inclination), one builds **n̂** (the unit plate normal) in the world frame from successive rotations and computes `θ_net = arccos(v̂ · n̂)` directly. This is what OBLICALC.EXE does internally. *[Not checked against the program: see the editorial note under "Compound obliquity" at the top of this document.]*
 
 ### 2.4 Limits of the simple cosine product
 
@@ -240,7 +240,7 @@ For brevity I report the canonical APC/AP shell for each major gun, with muzzle 
   - AP Mk 5: 2,240 lb (1,016 kg); new-gun MV 2,520 ft/s. (Designed for "Plan Orange" long-range fire.)
   - AP Mk 3 (older): 2,110 lb (957.1 kg).
 
-- **14"/50 Mk B (Tennessee/New Mexico class):** 1,500-lb AP Mk 16 at MV 2,700 ft/s (navweaps WNUS_14-50_mk7).
+- **14"/50 Mk B (Tennessee/New Mexico class):** 1,500-lb AP Mk 16 at MV 2,700 ft/s (navweaps WNUS_14-50_mk11; the page was formerly WNUS_14-50_mk7).
 
 - **14"/45 Mk 1–10 (older standard battleships):** 1,400-lb AP at MV 2,600 ft/s (Quora citation, secondary; for primary see navweaps WNUS_14-45_mk1.php).
 
@@ -488,11 +488,11 @@ guns:
 
 ### 7.6 Recommendation to the historian/programmer
 1. Implement FACEHARD and M79APCLC analytical kernels as primary; expose De Marre and Krupp formulas as fast-approximation / sanity-check secondary kernels.
-2. Implement Okun's compound-obliquity formula (`cos θ_net = cos θ_v · cos θ_h`) with explicit unit-test cases against OBLICALC.EXE outputs.
+2. Implement Okun's compound-obliquity formula (`cos θ_net = cos θ_v · cos θ_h`) with explicit unit-test cases against OBLICALC.EXE outputs. *[Status, December 2026: the application computes the exact angle between the line of flight and the plate normal (§2.3) and reports this product beside it. The two are equal for a vertical plate or a broadside hit; for an inclined belt off the beam the product is the smaller - for IOWA's belt (+19°) at an angle of fall of 28.25° it gives 61.3° at a 45° target angle where the exact angle is 64.2°. No OBLICALC output has been available to test against.]*
 3. For each gun-shell pair, store the navweaps URL for the canonical range table; do not interpolate ballistic data across navies without verification.
 4. For each armor type, store a thickness-dependent PQF, *not* a single number — Okun explicitly notes scaling and BLT make a single PQF misleading especially for thick plates.
 5. Where Okun's published values differ between his various papers (the kbismarck.org and tapatalk discussions are the best window into this), implement both as alternatives selectable in the UI; the user's historian collaborator can then test sensitivity.
-6. Flag every shell-vs-armor calculation with confidence bands of ±2.5% on V and ±2.5° on Ob (Okun's own recommendation in M79apdoc.php) — this is the *minimum* representation of epistemic uncertainty for any historical scenario.
+6. Flag every shell-vs-armor calculation with confidence bands of ±2.5% on V and ±2.5° on Ob (Okun's advice in apShellVsArmor.php, where the sentence reads "adjust the striking velocity up and down from the actual one by 2.5% and also the impact obliquity up and down by 2.5% (0 degrees minimum ...)": he writes per cent for the obliquity too; the application varies it by 2.5 degrees, the wider reading. An earlier version of this document cited M79apdoc.php, which does not contain the sentence) — this is the *minimum* representation of epistemic uncertainty for any historical scenario.
 7. Where a calculation must be done with no documented quality factor (Russian, Austro-Hungarian, French WWI), flag the result as "unsourced" and refuse to report a single number; instead report a range bracketed by the closest documented neighbor's quality factors.
 
 ### 7.7 Caveats specific to this report

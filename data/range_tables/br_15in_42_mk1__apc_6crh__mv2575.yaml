@@ -1,0 +1,37 @@
+id: br_15in_42_mk1__apc_6crh__mv2575
+gun_id: BR_15in_42_Mk1
+shell_id: BR_15in_42_mk1_apc_mkxviib_6crh
+mv_fps: 2575.0
+atmosphere: admiralty_70F
+_sources:
+  - source: "NavWeaps gun page, table \"Using 1,938 lbs. (879 kg) 6crh APC or HE Shell MV of 2,575 fps (785 mps) using SC 300 Super Charges\" - NavWeaps: \"Data from O.U. 6090 (D), Table No. 505, dated September 1941.\""
+    url: "https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.27: range and elevation table for the 1,938 lb (879 kg) shell at 2,575 f/s (cross-check, all eight rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints (yards, decimal degrees to
+  two places, seconds, fps, feet) from the official range table it cites; the Admiralty
+  document itself was not seen. Nothing is interpolated.
+
+  Cross-check: Campbell p.27 prints the same table in degrees and minutes (eight rows: 5,000
+  to 35,000 yd and 36,500 yd, without maximum ordinates). Read from a page image, every
+  elevation, angle of descent, time of flight and striking velocity agrees with NavWeaps to
+  its two decimals, with one exception: the time of flight at 25,000 yd, which NavWeaps prints
+  as 39.68 s and Campbell as 39.86 s. Neither reading was checked against the official table,
+  so that cell is left empty here. NavWeaps' 28,800 and 42,000 yd rows are not in Campbell.
+
+  Ten rows. The maximum ordinate at 28,800 yd is printed as "about 9,456 feet" and is also
+  left empty. NavWeaps notes that super charges were never issued to ships whose mountings
+  could elevate past 20 degrees, so the rows above 20 degrees of elevation applied only to
+  guns used as coast artillery.
+
+  Atmosphere: NavWeaps' note to this table reads "Range Table temperature was 70 degrees F."
+
+  Muzzle velocity basis: 2,575 fps is the average-gun velocity of the official range table for
+  super charges (SC 300). The shell record lists the new-gun supercharge velocity (NavWeaps:
+  2,638 fps); no range table was published for that.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__br_15in_42_mk1__apc_6crh__mv2575.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

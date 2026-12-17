@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import math
 
+from alpheidae.calc.facehard.qb import f32
 from alpheidae.calc.obliquity.base import ObliquityModel, ObliquityMultiplier
-
 
 # Port of SUB OBMULT (FH80SBM1.BAS:1030-1048).
 # M[0..15]: unshattered projectile MO at OB = 0°, 5°, 10°, ..., 75°.
 # M[14] is for 70°; M[15]=15.0 is the cap value (effectively no penetration).
+# The literals are listed as written; the BAS stores them in SINGLE arrays,
+# so the interpolation below reads them through _M / _MS.
 M_TABLE: tuple[float, ...] = (
     1.000, 1.045, 1.090, 1.135, 1.180,
     1.235, 1.310, 1.400, 1.530, 1.695,
@@ -37,11 +39,18 @@ MS_TABLE: tuple[float, ...] = (
 )
 assert len(MS_TABLE) == 18
 
+_M: tuple[float, ...] = tuple(f32(x) for x in M_TABLE)
+_MS: tuple[float, ...] = tuple(f32(x) for x in MS_TABLE)
 
-# Precomputed constants from BAS lines 1311-1316
-_MSHATTHK_MAX = 5.5264          # Max thick-plate shattered (corresponds to OB=75°)
-_MSHATTHIN_MAX = 1.51           # Max thin-plate shattered (OB=80°)
-_MSHATTHK_K = 1.061             # Modified-secant formula constant
+
+# Constants from BAS lines 1311-1316 — SINGLE literals.
+_MSHATTHK_MAX = f32(5.5264)     # Max thick-plate shattered (corresponds to OB=75°)
+_MSHATTHIN_MAX = f32(1.51)      # Max thin-plate shattered (OB=80°)
+_MSHATTHK_K = f32(1.061)        # Modified-secant formula constant
+# `.05` in `TPCAL > (TRUTHIN + .05)` is a SINGLE literal (FH80SBM1.BAS:1328); the sum
+# is compared without being stored.
+_POINT05 = f32(0.05)
+_RAD = f32(57.29578)            # OBRAD = OB / 57.29578 (FH80SBM1.BAS:1025)
 
 
 class Fh80TableModel(ObliquityModel):
@@ -57,13 +66,14 @@ class Fh80TableModel(ObliquityModel):
         truthin_caliber: float,
     ) -> ObliquityMultiplier:
         audit: list[str] = []
-        ob_rad = math.radians(ob_deg)
+        ob_deg = f32(ob_deg)                 # OB is a SINGLE variable
+        ob_rad = f32(ob_deg / _RAD)          # OBRAD (FH80SBM1.BAS:1025)
 
         # ---------- MO (unshattered) ----------
         mo = _interp_mo(ob_deg, audit)
 
         # ---------- MSHATTHK (thick plate, shattered) ----------
-        mshatthk = 1.0 / math.cos(_MSHATTHK_K * ob_rad)
+        mshatthk = f32(1.0 / math.cos(_MSHATTHK_K * ob_rad))
         # ---------- MSHATTHIN (thin plate, shattered) — table interp ----------
         if ob_deg >= 80.0:
             mshatthin = _MSHATTHIN_MAX
@@ -79,11 +89,11 @@ class Fh80TableModel(ObliquityModel):
             # Thin plate path
             if tpcal > truthin:
                 # Step down between MSHATTHIN and MSHATTHK
-                if tpcal > truthin + 0.05:
-                    mshat = mshatthin + 0.625 * abs(mshatthk - mshatthin)
+                if tpcal > truthin + _POINT05:
+                    mshat = f32(mshatthin + 0.625 * abs(mshatthk - mshatthin))
                     audit.append(f"MSHAT step: upper-mid (TPCAL={tpcal:.3f} > TRUTHIN+0.05)")
                 else:
-                    mshat = mshatthin + 0.300 * abs(mshatthk - mshatthin)
+                    mshat = f32(mshatthin + f32(0.3) * abs(mshatthk - mshatthin))
                     audit.append(f"MSHAT step: lower-mid (TPCAL={tpcal:.3f} ≤ TRUTHIN+0.05)")
             else:
                 mshat = mshatthin
@@ -91,6 +101,12 @@ class Fh80TableModel(ObliquityModel):
         else:
             # Thick plate path; max obliquity is 75°
             if ob_deg > 75.0:
+                # FH80SBM1.BAS:1338-1339. Not reachable through FACEHD80's
+                # prompts: a plate that is not thin here (TPCAL >= THIN,
+                # FH80SBM1.BAS:1324) got MAXOB = 75 from the same stored TPCAL
+                # and THIN at FH80MAIN.BAS:434, and OBINPUT refuses
+                # OB > MAXOB (FH80SBM1.BAS:1023). EXE-checked at the exact
+                # tie (edge cases 137-140: 4.2 in / 12 in, Q = 1).
                 mshat = 100.0
                 audit.append(f"MSHAT: killed (thick plate, OB={ob_deg:.2f}° > 75°)")
             elif ob_deg == 75.0:
@@ -118,26 +134,21 @@ def _interp_mo(ob_deg: float, audit: list[str]) -> float:
         audit.append("MO: hard-coded max 8.0 at OB=70°")
         return 8.0
 
-    int1 = int(ob_deg / 5.0)
-    int2 = (ob_deg - 5.0 * int1) / 5.0  # fractional position in 5° bin
+    int1 = math.floor(ob_deg / 5.0)                 # INT1 = INT(OB / 5)
+    int2 = f32((ob_deg - 5.0 * int1) / 5.0)         # INT2 — fraction of the 5° bin
     point5 = 0.5 if int1 <= 11 else 0.0  # linear above OB=60° (BAS:1300)
 
-    # 3-point forward-looking quadratic: requires M[INT1+2]; INT1 may be ≤ 13
-    # so INT1+2 ≤ 15 = M_TABLE upper bound.
-    if int1 + 2 > 15:
-        # Defensive clamp; should not happen given OB ≤ 70 above
-        return M_TABLE[15]
+    # 3-point forward-looking quadratic: needs M(INT1+2); OB < 70 gives
+    # INT1 <= 13, so INT1+2 <= 15, the last element.
+    m_i = _M[int1]
+    m_ip1 = _M[int1 + 1]
+    m_ip2 = _M[int1 + 2]
 
-    m_i = M_TABLE[int1]
-    m_ip1 = M_TABLE[int1 + 1]
-    m_ip2 = M_TABLE[int1 + 2]
-
-    mo = (
+    return f32(
         m_i
         + int2 * (m_ip1 - m_i)
         + point5 * int2 * (int2 - 1.0) * (m_ip2 - 2.0 * m_ip1 + m_i)
     )
-    return mo
 
 
 def _interp_ms(ob_deg: float) -> float:
@@ -145,17 +156,15 @@ def _interp_ms(ob_deg: float) -> float:
 
     Uses POINT5 = 0.5 throughout (no linear fallback in BAS for MS).
     """
-    int1 = int(ob_deg / 5.0)
-    int2 = (ob_deg - 5.0 * int1) / 5.0
+    int1 = math.floor(ob_deg / 5.0)
+    int2 = f32((ob_deg - 5.0 * int1) / 5.0)
 
-    if int1 + 2 > 17:
-        return MS_TABLE[17]
+    # OB < 80 gives INT1 <= 15, so INT1+2 <= 17, the last element.
+    ms_i = _MS[int1]
+    ms_ip1 = _MS[int1 + 1]
+    ms_ip2 = _MS[int1 + 2]
 
-    ms_i = MS_TABLE[int1]
-    ms_ip1 = MS_TABLE[int1 + 1]
-    ms_ip2 = MS_TABLE[int1 + 2]
-
-    return (
+    return f32(
         ms_i
         + int2 * (ms_ip1 - ms_i)
         + 0.5 * int2 * (int2 - 1.0) * (ms_ip2 - 2.0 * ms_ip1 + ms_i)

@@ -1,0 +1,14 @@
+# source: John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.27, entry "15in (381mm) Mark I": range and elevation table for the 1,920 lb (871 kg) shell at 2,400 f/s (731.5 m/s) MV
+# url: (printed book; no stable URL)
+# printed_page: 27
+# heading: table for 1920 lb (871 kg) shell, MV 2400 f/s (731.5 m/s)
+# footer: (none)
+# read: by eye from a page image on 2026-12-17; tabulated figures only. NavWeaps (WNBR_15-42_mk1.php) prints the same six rows in decimal degrees and attributes them to this book.
+# columns: range_yd | range_m | elev_dm | fall_dm | tof_s | vstrike_fps | vstrike_mps
+# conventions: angles are 'degrees minutes' exactly as printed; the metre figure of the first row is partly illegible in the scan (NavWeaps prints 4,570 m)
+5,000 | 4,570 | 2 38.9 | 2 57 | 6.71 | 2,074 | 632
+10,000 | 9,140 | 5 56.7 | 7 18 | 14.63 | 1,776 | 541
+15,000 | 13,720 | 10 7.1 | 13 33 | 23.99 | 1,537 | 468
+20,000 | 18,290 | 15 30.1 | 22 15 | 35.12 | 1,377 | 420
+25,000 | 22,860 | 22 29.0 | 32 39 | 48.70 | 1,317 | 401
+29,000 | 26,520 | 30 4 | 41 59 | 62.06 | 1,326 | 404

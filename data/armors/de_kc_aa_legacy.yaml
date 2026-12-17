@@ -1,8 +1,8 @@
 id: DE_KC_aA_legacy
 nation: DE
-name: "Krupp Cementiert a/A (KC a/A, legacy WWI thick-plate)"
+name: "Krupp Cementiert a/A, improved 1906 type (KC a/A 1906-1910, OSTFRIESLAND plates)"
 type: face_hardened
-years: [1894, 1928]
+years: [1906, 1910]
 bhn_face: 665
 bhn_back: 225
 chill_depth_pct: 0.34
@@ -20,7 +20,13 @@ fh80_armor_index: 7
 _sources:
   - source: "Reference Doc §3.2 (KC a/A, pre-1928)"
 notes: |
-  The original Krupp face-hardened recipe used on most WWI German capital
-  ships. Replaced by KC n/A (1928+) with deeper chill and harder face.
-  FH80 indices 5-7 cover KCAA1892, KCAA1894, and KCAA1906 progressively;
-  this YAML targets the latest (Q=0.828) thick-plate variant.
+  FH80 armor 7 (FH80SBM2.BAS:942): "Improved KC for DREADNOUGHT-type ships
+  (1906-1910) (OSTFRIESLAND Plates)" - the name and years follow that text.
+  Okun's data comment (FH80SBM1.BAS:602): "IMPROVED 1906 DREADNOUGHT-TYPE
+  GERMAN KC a/A (TOUGH BACK LAYER, BUT TEMPERED FACE STILL TOO BRITTLE FOR BEST
+  RESULTS) (OSTFRIESLAND PLATES)".
+  FH80 armors 5-8 are the four forms of KC a/A (FH80SBM2.BAS:940-943): 5 =
+  1892-1894, 6 = 1894-1905, 7 = 1906-1910 (this record), 8 = 1911-1918, in
+  which only plates under 8.11 in were improved - for thicker plates armor 8
+  has this record's Q = 0.828 (FH80SBM1.BAS:602-603). KC a/A was replaced by
+  KC n/A (1928+).

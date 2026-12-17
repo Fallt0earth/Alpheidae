@@ -24,7 +24,10 @@ shells:
     fuze: 'Soviet base fuze (designation not retrieved)'
     fuze_delay_s: 0.035
     fh80_nation_index: 8
-    fh80_projectile_index: 1  # Soviet sub-12" — APPROXIMATION (Okun has limited Soviet entries)
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian AP classes from 1907 on are stand-ins - "BASED ON BRITISH 13.5" (HVY), 14", & 15" MK 5A APC (UNCAPPED & CAPPED)", "(USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:440-441) - and whether this shell carried an AP cap is not settled: NavWeaps lists "Bursting Charge | AP mod 1928: 4.3 lbs (1.95 kg)" and describes no cap (https://www.navweaps.com/Weapons/WNRussian_71-57_m1932.php), while Campbell, Naval Weapons of World War Two (1985), p.356, counts it among APC shell: "The proportion of burster in APC shell was 2.7% for the 305mm (12.01in)/52, reduced to about 2% in 181mm (7.126in)".
+      Candidates: RU #5 "Post-1906 AP (= British Mk 5 APC w/o AP cap) (3-4% TNT filler) (1907-45)" (if uncapped); RU #6 "Post-1906 'Tough'-capd APC (Brit Mk 5 APC w/thn cap)(3-4% TNT flr)(1907-45)" (if capped).
     _sources:
       - source: 'NavWeaps — Russia 180 mm/57 B-1-P Pattern 1932 (URL approximate; navweaps Russian gun listing)'
         url: 'http://www.navweaps.com/Weapons/WNRussian_71-57_m1932.php'
@@ -52,4 +55,4 @@ notes: |
     (~6.5°) reduced ROF.
   All numerical fields here marked low-confidence: is_sourced quality is
   secondary-only; ideally re-verify against navweaps directly.
-  FH80 projectile_index APPROXIMATION.
+  FH80 mapping: none settled by the BAS menu — see the shell notes for the candidate classes.

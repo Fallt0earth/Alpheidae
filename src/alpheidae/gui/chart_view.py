@@ -1,55 +1,153 @@
 """Penetration-vs-range chart tab.
 
-Sweeps the chosen kernel across the gun's range table (or the KD8 estimator
-when no table exists) and plots:
+Sweeps the chosen kernel across the gun's range table for the selected muzzle
+velocity (or the KD-table estimator when there is none) and plots:
   - V_strike (red, dashed)
   - Naval Limit NBL (blue, solid)
-  - Holing Limit HBL (green, solid)
+  - Holing Limit HBL (green, solid) — only for a formula that models one
+  - for an armor of undocumented plate quality: the neighbor-derived BOUNDS
+    on the NBL (dotted), labelled as bounds — never an NBL curve
 
-Geometry assumption (stated in the chart title): a vertical belt at 90°
-target angle, i.e. obliquity = angle of fall. The Calculation tab's
-compound-angle inputs (belt inclination, target angle, heel, target class)
-are NOT applied to this sweep.
+Every point is the Calculation tab's own shot (`PlotRequest.shot_inputs`:
+weights, FACEHARD nose-covering / curved-plate / backing answers, projectile
+class) computed through `uncertainty.compute_shot`, with the striking
+velocity and angle of fall of that range. In detailed angle mode the
+compound-angle inputs are reduced again at every range; in expert mode the
+chart assumes a vertical plate at 90° target angle (obliquity = angle of
+fall) and says so.
+
+The sweep, and where V_strike crosses the NBL, are the calc layer's
+(`range_table.sweep_range` / `sweep_samples` / `nbl_crossings`,
+`ballistics.kd.estimate_sweep`); this module draws and words them.
+
+A point the kernel refuses is left out of the curve and counted, with the
+reason, in the line above the chart — never drawn at a substitute value. A
+FACEHARD limit above 4000 ft/sec, for which FACEHD80.EXE prints ">4000
+ft/sec" and no number, is not drawn either; the legend says how many.
 """
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QHBoxLayout,
     QLabel,
-    QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from alpheidae.ballistics.kd import (
-    AtmosphereModel as KdAtmosphereModel,
+    DEFAULT_DRAG_TABLE,
+    DEFAULT_FORM_FACTOR,
+    estimate_sweep,
 )
-from alpheidae.ballistics.kd import (
-    Projectile as KdProjectile,
+from alpheidae.ballistics.range_table import (
+    SweepPoint,
+    nbl_crossing_gaps,
+    nbl_crossings,
+    sweep_range,
+    sweep_samples,
 )
-from alpheidae.ballistics.kd import (
-    kd_sweep_v_strike_aof,
-    load_drag_table,
-)
-from alpheidae.ballistics.range_table import sweep_range
-from alpheidae.calc.de_marre import DeMarreKernel
-from alpheidae.calc.result import Applicability
+from alpheidae.calc.kernels import ShotInputs
+from alpheidae.calc.result import BoundedResult, Result
+from alpheidae.calc.uncertainty import compute_shot
+from alpheidae.data.models import RangeTable
+from alpheidae.data.registry import RegistryBundle
 from alpheidae.geometry.compound_angle import (
     DetailedAngleInputs,
     reduce_to_net_obliquity,
 )
-from alpheidae.calc.facehard.kernel import FacehardKernel
-from alpheidae.calc.kernels import ShotInputs
-from alpheidae.calc.krupp_allpurpose import KruppAllPurposeKernel
-from alpheidae.calc.m79apclc import M79APCLCKernel
-from alpheidae.calc.usn_empirical import UsnEmpiricalKernel
-from alpheidae.data.registry import RegistryBundle
+from alpheidae.gui.view_common import (
+    BANNER_WARNING_STYLE,
+    FH80_ABOVE_CEILING,
+    FH80_VELOCITY_CEILING_FPS,
+    HBL_NOT_MODELLED,
+    KernelChoice,
+    applicability_warning,
+    fmt_signed_deg,
+    fmt_thickness,
+    shot_inputs_from_records,
+    warning_summary,
+    whole,
+)
+
+# Number of ranges sampled across the sweep axis (presentation resolution).
+_N_SAMPLES = 50
+# Sweep axis of the KD estimator when there is no table to take it from.
+# Ranges the gun cannot reach come back refused and are left out.
+_KD_AXIS_YD = (1000.0, 50000.0)
+
+
+@dataclass(frozen=True, slots=True)
+class PlotRequest:
+    """Everything the chart needs, emitted by the Calculation tab.
+
+    `shot_inputs` is the Calculation tab's shot in full; its striking
+    velocity and obliquity are replaced at every range. `angle_inputs` is
+    None in expert angle mode. `mv_fps` is the muzzle velocity of the shot:
+    only a range table computed for it is used. `range_table_id` names the
+    table the Calculation tab resolved, so both tabs read the same one.
+    """
+
+    gun_id: str
+    shell_id: str
+    armor_id: str
+    kernel: KernelChoice
+    shot_inputs: ShotInputs
+    angle_inputs: DetailedAngleInputs | None = None
+    mv_fps: float | None = None
+    mv_mode: str = ""
+    use_kd_estimator: bool = False
+    range_table_id: str | None = None
+
+    @classmethod
+    def for_records(
+        cls,
+        registry: RegistryBundle,
+        *,
+        gun_id: str,
+        shell_id: str,
+        armor_id: str,
+        plate_thickness_in: float,
+        kernel_name: str,
+        mv_fps: float | None = None,
+        use_kd_estimator: bool = False,
+        angle_inputs: DetailedAngleInputs | None = None,
+    ) -> PlotRequest:
+        """A chart of the shot as the data records describe it (record body
+        weight, every FACEHARD question answered "no"; the shell's new-gun
+        muzzle velocity unless another is given)."""
+        gun = registry.guns[gun_id]
+        shell = registry.shell(gun_id, shell_id)
+        armor = registry.armors[armor_id]
+        mv_mode = "given"
+        if mv_fps is None:
+            mv_fps, mv_mode = shell.new_gun_mv_fps, "new gun"
+        return cls(
+            gun_id=gun_id, shell_id=shell_id, armor_id=armor_id,
+            kernel=KernelChoice(kernel_name),
+            shot_inputs=shot_inputs_from_records(
+                gun, shell, armor,
+                plate_thickness_in=plate_thickness_in,
+                striking_velocity_fps=float("nan"),
+            ),
+            angle_inputs=angle_inputs,
+            mv_fps=mv_fps,
+            mv_mode=mv_mode,
+            use_kd_estimator=use_kd_estimator,
+        )
+
+
+def _column(points: list[SweepPoint], name: str) -> np.ndarray:
+    """One SweepPoint field as a float array, None becoming NaN."""
+    return np.array(
+        [np.nan if getattr(p, name) is None else getattr(p, name) for p in points],
+        dtype=float,
+    )
 
 
 class ChartView(QWidget):
@@ -60,248 +158,336 @@ class ChartView(QWidget):
         layout.setContentsMargins(8, 8, 8, 8)
 
         self.title_label = QLabel("Click 'Plot vs Range →' on the Calculation tab to render a chart.")
+        self.title_label.setWordWrap(True)
         layout.addWidget(self.title_label)
+
+        # The kernel's own WARN-level statement about the plotted results
+        # (M79APCLC's runs to some 700 characters): word-wrapped, selectable.
+        self.warning_label = QLabel("")
+        self.warning_label.setWordWrap(True)
+        self.warning_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.warning_label.setStyleSheet(BANNER_WARNING_STYLE)
+        self.warning_label.setVisible(False)
+        layout.addWidget(self.warning_label)
 
         self.figure = Figure(figsize=(10, 6), tight_layout=True)
         self.canvas = FigureCanvasQTAgg(self.figure)
         layout.addWidget(NavigationToolbar2QT(self.canvas, self))
         layout.addWidget(self.canvas, stretch=1)
 
-    def plot(self, gun_id: str, shell_id: str, armor_id: str,
-             plate_thickness_in: float, kernel_name: str,
-             mv_fps: float | None = None,
-             use_kd_estimator: bool = False,
-             angle_inputs: DetailedAngleInputs | None = None) -> None:
-        """Render the pen-vs-range chart.
+    # ------------------------------------------------------------------ API
 
-        `angle_inputs` carries the Calculation tab's compound-angle setup
-        (target angle, belt inclination, heel, target class...); each sweep
-        point substitutes its own angle of fall and reduces to net obliquity.
-        None (expert mode) falls back to obliquity = AoF — a vertical belt
-        at 90° target angle — and the title says so.
+    def plot(self, request: PlotRequest) -> None:
+        """Render the pen-vs-range chart for `request`.
+
+        Whatever goes wrong, the previous chart does not stay on screen under
+        a new request: the figure is cleared and the reason shown.
         """
-        gun = self.registry.guns[gun_id]
-        shell = next(s for s in gun.shells if s.id == shell_id)
-        armor = self.registry.armors[armor_id]
-        rt = next(iter(self.registry.range_tables_for(gun_id, shell_id)), None)
+        try:
+            self._plot(request)
+        except Exception as exc:
+            self._clear(f"Chart could not be drawn ({type(exc).__name__}): {exc}")
 
-        if rt is None and not use_kd_estimator:
-            self.title_label.setText(
-                f"No range table for {gun_id} / {shell_id}. Tick "
-                "'Estimate AoF + V_strike via KD-table' on the Calculation tab "
-                "to use the KD8 fallback estimator."
+    def invalidate(self, reason: str) -> None:
+        """Take a drawn chart off the screen because what it was computed
+        from has changed. Does nothing when no chart is drawn."""
+        if self.figure.axes:
+            self._clear(f"No chart: {reason}.")
+
+    # ------------------------------------------------------------ internals
+
+    def _clear(self, message: str) -> None:
+        self.title_label.setText(message)
+        self.warning_label.setVisible(False)
+        self.figure.clear()
+        self.canvas.draw_idle()
+
+    def _range_table(self, request: PlotRequest) -> RangeTable | None:
+        """The table the Calculation tab named, else the first one for the
+        gun and shell at the request's muzzle velocity. A table computed for
+        another muzzle velocity is not used."""
+        if request.range_table_id is not None:
+            rt = self.registry.range_tables.get(request.range_table_id)
+            if rt is not None:
+                return rt
+        if request.mv_fps is None:
+            return None
+        return next(
+            iter(self.registry.range_tables_for(
+                request.gun_id, request.shell_id, request.mv_fps)),
+            None,
+        )
+
+    def _no_table_text(self, request: PlotRequest) -> str:
+        """Why there is no range table to sweep."""
+        who = f"{request.gun_id} / {request.shell_id}"
+        if request.mv_fps is None:
+            return (
+                f"No muzzle velocity is set for the selected MV mode "
+                f"({request.mv_mode or 'none'}), so no range table can be "
+                f"matched for {who}."
             )
-            self.figure.clear()
-            self.canvas.draw_idle()
-            return
-        if rt is None and (mv_fps is None or shell.weight_kg <= 0):
-            self.title_label.setText(
-                f"KD estimator refused for {gun_id} / {shell_id}: muzzle velocity "
-                "unset or shell weight missing."
+        others = self.registry.range_tables_for_other_mv(
+            request.gun_id, request.shell_id, request.mv_fps)
+        if others:
+            return (
+                f"No range table for {who} at MV {whole(request.mv_fps)} fps ("
+                + "; ".join(f"{rt.id} is for MV {whole(rt.mv_fps)} fps" for rt in others)
+                + " — select that MV on the Calculation tab to use it)."
             )
-            self.figure.clear()
-            self.canvas.draw_idle()
+        return f"No range table for {who}."
+
+    def _plot(self, request: PlotRequest) -> None:
+        gun = self.registry.guns.get(request.gun_id)
+        armor = self.registry.armors.get(request.armor_id)
+        shell = None if gun is None else next(
+            (s for s in gun.shells if s.id == request.shell_id), None)
+        if gun is None or shell is None or armor is None:
+            self._clear(
+                f"Registry no longer has gun {request.gun_id!r} / shell "
+                f"{request.shell_id!r} / armor {request.armor_id!r}; nothing plotted."
+            )
+            return
+        rt = self._range_table(request)
+
+        if rt is None and not request.use_kd_estimator:
+            self._clear(
+                self._no_table_text(request)
+                + " Tick 'Estimate AoF + V_strike via KD-table' on the "
+                f"Calculation tab to use the {DEFAULT_DRAG_TABLE} fallback estimator."
+            )
+            return
+        if rt is None and request.mv_fps is None:
+            self._clear(
+                f"KD estimator refused for {request.gun_id} / {request.shell_id}: "
+                "no muzzle velocity is set for the selected MV mode."
+            )
             return
 
-        kernel = self._build_kernel(kernel_name, armor, shell)
+        kernel = request.kernel.build()
+        template = replace(
+            request.shot_inputs,
+            armor=armor,
+            shell=shell,
+            projectile_diameter_in=gun.caliber_in,
+            projectile_weight_lb=shell.weight_lb,
+        )
+        angle_inputs = request.angle_inputs
 
-        # Sweep axis: range table extents if present, otherwise an MV-keyed
-        # default span for the KD estimator (1 kyd → 90% of vacuum max range).
-        if rt is not None:
-            rmin = rt.rows[0].range_yd
-            rmax = rt.rows[-1].range_yd
-        else:
-            rmin = 1000.0
-            # Vacuum max range = V^2/g; cap at 50 kyd for chart legibility.
-            mv_mps = (mv_fps or 0.0) / 3.280839895013123
-            vac_max_m = mv_mps * mv_mps / 9.80665
-            rmax = min(50000.0, vac_max_m * 1.0936132983377078 * 0.9)
-        ranges = np.linspace(rmin, rmax, 50)
-
-        def _reduce_obliquity(aof_deg: float):
-            """Per-point net obliquity: compound-angle reduction when the
-            Calculation tab's detailed inputs were passed, else the
-            vertical-belt fallback (obliquity = AoF)."""
+        def _inputs_at(vstrike_fps: float, aof_deg: float) -> ShotInputs:
+            """The shot at one range: compound-angle reduction when the
+            Calculation tab's detailed inputs were passed, else a vertical
+            plate at broadside (obliquity = angle of fall)."""
             if angle_inputs is None:
-                return aof_deg, None
+                return replace(
+                    template, striking_velocity_fps=vstrike_fps,
+                    obliquity_deg=aof_deg, obliquity_breakdown=None,
+                )
             breakdown = reduce_to_net_obliquity(
                 replace(angle_inputs, angle_of_fall_deg=aof_deg)
             )
-            return breakdown.theta_net_deg, breakdown
+            return replace(
+                template, striking_velocity_fps=vstrike_fps,
+                obliquity_deg=breakdown.theta_net_deg, obliquity_breakdown=breakdown,
+            )
 
-        # Resolve V_strike + AoF per range: range-table interp OR KD sweep
+        warnings: list[str] = []
+
+        def _compute(inputs: ShotInputs) -> Result | BoundedResult:
+            result = compute_shot(kernel, inputs, self.registry, full_bracket=False)
+            warning = applicability_warning(result)
+            if warning:
+                warnings.append(warning)
+            return result
+
         if rt is not None:
-            def _build_inputs(lkp):
-                ob_deg, breakdown = _reduce_obliquity(lkp.aof_deg)
-                return ShotInputs(
-                    projectile_diameter_in=gun.caliber_in,
-                    projectile_weight_lb=shell.weight_lb,
-                    projectile_body_weight_lb=shell.body_weight_lb,
-                    striking_velocity_fps=lkp.vstrike_fps,
-                    obliquity_deg=ob_deg,
-                    plate_thickness_in=plate_thickness_in,
-                    armor=armor,
-                    shell=shell,
-                    obliquity_breakdown=breakdown,
-                )
-            points = sweep_range(rt, ranges, _build_inputs, kernel.compute)
-            v_strike_axis = [p.vstrike_fps for p in points]
-            aof_axis = [p.aof_deg for p in points]
-            range_axis = [p.range_yd for p in points]
-            nbl_axis = [p.nbl_fps for p in points]
-            hbl_axis = [p.hbl_fps for p in points]
-            source_label = "range table"
+            ranges = np.linspace(rt.rows[0].range_yd, rt.rows[-1].range_yd, _N_SAMPLES)
+            points = sweep_range(
+                rt, [float(r) for r in ranges],
+                lambda lkp: _inputs_at(lkp.vstrike_fps, lkp.aof_deg),
+                _compute,
+            )
+            source_label = f"range table {rt.id} (table MV {whole(rt.mv_fps)} fps)"
         else:
-            # KD8 / FF=1.0 / atmosphere-by-nation defaults — same as the
-            # single-shot estimator on the Calculation tab. Documented as
-            # ± ~5-10° AoF / ± ~5% V_strike with default form factor.
-            atmos = self._kd_atmosphere_for(gun.nation)
-            kd_proj = KdProjectile(
-                mass_kg=shell.weight_kg,
-                caliber_mm=gun.caliber_mm,
-                form_factor=1.0,
-                drag_table="KD8",
+            # `estimate_sweep` is `estimate_at_range` — the Calculation tab's
+            # single-shot estimate — at each range, with the same choices.
+            kd_points = estimate_sweep(
+                caliber_mm=gun.caliber_mm, mass_kg=shell.weight_kg,
+                mv_fps=request.mv_fps,
+                ranges_yd=[float(r) for r in np.linspace(*_KD_AXIS_YD, _N_SAMPLES)],
+                nation=gun.nation,
             )
-            drag = load_drag_table("KD8")
-            kd_pts = kd_sweep_v_strike_aof(
-                kd_proj, drag,
-                mv_mps=(mv_fps or 0.0) / 3.280839895013123,
-                atmosphere=atmos,
-                ranges_yd=ranges,
+            points = sweep_samples(
+                (
+                    (p.range_yd, p.vstrike_fps, p.aof_deg,
+                     (p.refusal_reason or "KD estimator refused") if p.refused else None)
+                    for p in kd_points
+                ),
+                _inputs_at,
+                _compute,
             )
-            range_axis = [p.range_yd for p in kd_pts]
-            v_strike_axis = [p.vstrike_fps for p in kd_pts]
-            aof_axis = [p.aof_deg for p in kd_pts]
-            # Now run the kernel at each (vstrike, aof) sample to get NBL/HBL
-            nbl_axis, hbl_axis = [], []
-            for r_yd, vs, ao, refused in zip(
-                range_axis, v_strike_axis, aof_axis, [p.refused for p in kd_pts]
-            ):
-                if refused or not np.isfinite(vs) or not np.isfinite(ao):
-                    nbl_axis.append(None)
-                    hbl_axis.append(None)
-                    continue
-                ob_deg, breakdown = _reduce_obliquity(ao)
-                inp = ShotInputs(
-                    projectile_diameter_in=gun.caliber_in,
-                    projectile_weight_lb=shell.weight_lb,
-                    projectile_body_weight_lb=shell.body_weight_lb,
-                    striking_velocity_fps=vs,
-                    obliquity_deg=ob_deg,
-                    plate_thickness_in=plate_thickness_in,
-                    armor=armor,
-                    shell=shell,
-                    obliquity_breakdown=breakdown,
-                )
-                try:
-                    kr = kernel.compute(inp)
-                    if hasattr(kr, "naval_limit_fps"):
-                        k_nbl = float(kr.naval_limit_fps)
-                        level = getattr(
-                            getattr(kr, "applicability", None), "level", None,
-                        )
-                        # NaN frames and computed-anyway REFUSE results are
-                        # refusals, not plottable points (same rule as
-                        # sweep_range on the range-table path).
-                        if np.isnan(k_nbl) or level is Applicability.REFUSE:
-                            nbl_axis.append(None)
-                            hbl_axis.append(None)
-                        else:
-                            nbl_axis.append(k_nbl)
-                            hbl_axis.append(float(kr.holing_limit_fps))
-                    else:
-                        nbl_axis.append(None)
-                        hbl_axis.append(None)
-                except (ValueError, NotImplementedError):
-                    nbl_axis.append(None)
-                    hbl_axis.append(None)
-            source_label = "KD8 estimator (FF=1.0)"
+            source_label = (
+                f"{DEFAULT_DRAG_TABLE} estimator (FF={DEFAULT_FORM_FACTOR:g}, "
+                f"MV {whole(request.mv_fps)} fps) — an ESTIMATE, not range-table values"
+            )
 
-        ranges_kyd = np.array([r / 1000.0 for r in range_axis])
-        v_strike = np.array(v_strike_axis)
-        nbl = np.array([v if v is not None else np.nan for v in nbl_axis])
-        hbl = np.array([v if v is not None else np.nan for v in hbl_axis])
+        self._draw(request, points, source_label,
+                   gun_name=gun.name, thickness=fmt_thickness(template.plate_thickness_in))
+        warning = warning_summary(warnings, len(points), "ranges")
+        self.warning_label.setText(warning)
+        self.warning_label.setVisible(bool(warning))
+
+    def _draw(
+        self,
+        request: PlotRequest,
+        points: list[SweepPoint],
+        source_label: str,
+        *,
+        gun_name: str,
+        thickness: str,
+    ) -> None:
+        ranges_kyd = _column(points, "range_yd") / 1000.0
+        v_strike = _column(points, "vstrike_fps")
+        nbl = _column(points, "nbl_fps")
+        hbl = _column(points, "hbl_fps")
+        low = _column(points, "nbl_low_fps")
+        high = _column(points, "nbl_high_fps")
+        kernel_label = request.kernel.label()
+
+        # A FACEHARD limit above 4000 ft/sec is one FACEHD80 gives no number
+        # for (">4000 ft/sec"): such points are clipped out of the curves, so
+        # that a value the program would never print neither appears nor sets
+        # the axis.
+        n_clipped = 0
+        if request.kernel.is_facehard:
+            with np.errstate(invalid="ignore"):
+                n_clipped = int(np.count_nonzero(nbl > FH80_VELOCITY_CEILING_FPS))
+                nbl, hbl, low, high = (
+                    np.where(a > FH80_VELOCITY_CEILING_FPS, np.nan, a)
+                    for a in (nbl, hbl, low, high)
+                )
+        hbl_modelled = bool(np.any(np.isfinite(hbl)))
+        has_low = bool(np.any(np.isfinite(low)))
+        has_high = bool(np.any(np.isfinite(high)))
 
         self.figure.clear()
         ax = self.figure.add_subplot(111)
         ax.plot(ranges_kyd, v_strike, "r--", label="V_strike", linewidth=1.5)
-        ax.plot(ranges_kyd, nbl, "b-", label=f"NBL ({kernel_name})", linewidth=1.5)
-        ax.plot(ranges_kyd, hbl, "g-", label=f"HBL ({kernel_name})", linewidth=1.2, alpha=0.8)
+        if np.any(np.isfinite(nbl)):
+            ax.plot(ranges_kyd, nbl, "b-", label=f"NBL ({kernel_label})", linewidth=1.5)
+        if hbl_modelled:
+            ax.plot(ranges_kyd, hbl, "g-", label=f"HBL ({kernel_label})",
+                    linewidth=1.2, alpha=0.8)
+        # Undocumented plate quality: bounds from the neighbor armors, drawn
+        # and labelled as bounds. There is no NBL curve for such an armor.
+        if has_high:
+            ax.plot(ranges_kyd, high, "b:", linewidth=1.4,
+                    label="NBL upper BOUND (neighbor armor; plate quality undocumented)")
+        if has_low:
+            ax.plot(ranges_kyd, low, color="b", linestyle="-.", linewidth=1.2,
+                    label="NBL lower BOUND (neighbor armor; plate quality undocumented)")
+        if has_low and has_high:
+            ax.fill_between(ranges_kyd, low, high, color="b", alpha=0.08,
+                            label="NBL lies somewhere in this band")
+        if n_clipped:
+            # Legend entry without a mark: what is missing from the curve.
+            ax.plot([], [], " ", label=(
+                f"NBL {FH80_ABOVE_CEILING} at {n_clipped} of {len(points)} ranges: "
+                "not drawn (FACEHD80 prints no number)"
+            ))
 
-        # Find the range at which V_strike crosses NBL (linear interp on the
-        # discrete sweep) — this is the "max penetration range" for this plate.
-        diff = v_strike - nbl
-        cross_text = ""
-        if np.any(np.isfinite(diff)):
-            for i in range(len(diff) - 1):
-                if (np.isfinite(diff[i]) and np.isfinite(diff[i + 1])
-                        and diff[i] * diff[i + 1] < 0):
-                    frac = diff[i] / (diff[i] - diff[i + 1])
-                    cross_kyd = ranges_kyd[i] + frac * (ranges_kyd[i + 1] - ranges_kyd[i])
-                    # Word by crossing direction: diff > 0 before the crossing
-                    # means the plate is penetrated INSIDE this range and
-                    # defeats the shell beyond it (the typical belt case);
-                    # the opposite sign means penetration starts beyond it.
-                    if diff[i] > 0:
-                        direction = "plate penetrated inside this range"
-                    else:
-                        direction = "plate penetrated beyond this range"
-                    cross_text = (
-                        f"  •  V_strike = NBL at ~{cross_kyd * 1000:.0f} yd "
-                        f"({direction})"
-                    )
-                    ax.axvline(cross_kyd, color="gray", linestyle=":", alpha=0.6)
-                    break
+        # Where V_strike crosses the NBL: every crossing, from the calc layer.
+        crossings = nbl_crossings(points)
+        cross_parts: list[str] = []
+        for c in crossings:
+            ax.axvline(c.range_yd / 1000.0, color="gray", linestyle=":", alpha=0.6)
+            cross_parts.append(
+                f"~{c.range_yd:.0f} yd ("
+                + ("penetrates at shorter ranges — outer edge of a vulnerable zone"
+                   if c.penetrates_inside
+                   else "penetrates at longer ranges — inner edge of a vulnerable zone")
+                + ")"
+            )
+        # A change of verdict across samples the kernel could not answer has
+        # no range to quote; saying "does not cross" there would be wrong.
+        gap_parts = [
+            f"between {lo:.0f} and {hi:.0f} yd ("
+            + ("penetrates" if inside else "does not penetrate")
+            + f" at {lo:.0f} yd, the reverse at {hi:.0f} yd; no value in between)"
+            for lo, hi, inside in nbl_crossing_gaps(points)
+        ]
+        if cross_parts:
+            cross_text = (
+                "  •  V_strike = NBL at " + "; ".join(cross_parts)
+                + " — interpolated between sweep samples"
+            )
+        elif gap_parts:
+            cross_text = ""
+        elif np.any(np.isfinite(nbl)):
+            cross_text = "  •  V_strike does not cross the NBL within the plotted ranges"
+        else:
+            cross_text = ""
+        if gap_parts:
+            cross_text += (
+                "  •  V_strike crosses the NBL somewhere " + "; ".join(gap_parts))
 
         ax.set_xlabel("Range (kyd)")
         ax.set_ylabel("Velocity (fps)")
-        ax.set_title(
-            f"{gun.name} / {shell.id} vs {armor.id} ({plate_thickness_in:.1f} in)"
-        )
+        ax.set_title(f"{gun_name} / {request.shell_id} vs {request.armor_id} ({thickness})")
         ax.grid(True, alpha=0.3)
         ax.legend(loc="best")
 
-        if angle_inputs is not None:
+        a = request.angle_inputs
+        if a is not None:
             geometry_text = (
-                f"  •  Compound angle applied per point: "
-                f"{angle_inputs.target_class.value}, "
-                f"target angle {angle_inputs.target_angle_deg:.0f}°, "
-                f"belt incl {angle_inputs.belt_inclination_deg:+.0f}°"
+                "  •  Compound angle applied per point: "
+                f"{a.target_class.value}, target angle {a.target_angle_deg:.1f}°, "
+                f"belt incl {fmt_signed_deg(a.belt_inclination_deg)}, "
+                f"deck incl {fmt_signed_deg(a.deck_inclination_deg)}, "
+                f"heel {fmt_signed_deg(a.target_heel_deg)}, "
+                f"pitch {fmt_signed_deg(a.target_pitch_deg)}, "
+                f"hull flare {fmt_signed_deg(a.hull_flare_deg)}, "
+                f"yaw {fmt_signed_deg(a.yaw_deg)}"
             )
         else:
             geometry_text = (
                 "  •  Expert mode: assumes vertical belt at 90° target angle "
-                "(obliquity = AoF)"
+                "(obliquity = AoF); the θ_v / θ_h entered on the Calculation "
+                "tab are not used"
+            )
+
+        notes = ""
+        if n_clipped:
+            notes += (
+                f"  •  NBL is {FH80_ABOVE_CEILING} at {n_clipped} of {len(points)} "
+                "ranges: FACEHD80 gives no number there, and none is drawn"
+            )
+        if not hbl_modelled:
+            notes += f"  •  HBL {HBL_NOT_MODELLED}"
+        bounded = [
+            p for p in points
+            if p.nbl_fps is None and (p.nbl_low_fps is not None or p.nbl_high_fps is not None)
+        ]
+        if bounded:
+            notes += (
+                f"  •  {len(bounded)} of {len(points)} ranges: BOUNDS only, no NBL — "
+                f"{bounded[0].refusal_reason or 'plate quality undocumented'}"
+            )
+        refusals = [
+            p.refusal_reason or "refused" for p in points
+            if p.refused and p.nbl_low_fps is None and p.nbl_high_fps is None
+        ]
+        if refusals:
+            distinct = list(dict.fromkeys(refusals))
+            more = f" (+{len(distinct) - 1} other reason(s))" if len(distinct) > 1 else ""
+            notes += (
+                f"  •  {len(refusals)} of {len(points)} ranges have no value: "
+                f"{distinct[0]}{more}"
             )
         self.title_label.setText(
-            f"Penetration vs range: {gun.name} ({shell.id}, {plate_thickness_in:.1f}\" {armor.id})"
-            f"  •  Kernel: {kernel_name}  •  V_strike + AoF: {source_label}{cross_text}"
-            + geometry_text
+            f"Penetration vs range: {gun_name} ({request.shell_id}, {thickness} "
+            f"{request.armor_id})  •  Kernel: {kernel_label}  •  V_strike + AoF: "
+            f"{source_label}{cross_text}" + geometry_text + notes
         )
         self.canvas.draw_idle()
-
-    @staticmethod
-    def _kd_atmosphere_for(nation: str) -> KdAtmosphereModel:
-        n = (nation or "").upper()
-        if n == "US":
-            return KdAtmosphereModel.US_PRE_1945
-        if n in ("UK", "BR"):
-            return KdAtmosphereModel.BRITISH
-        return KdAtmosphereModel.ICAO
-
-    def _build_kernel(self, name: str, armor, shell):
-        if name == "FACEHARD":
-            return FacehardKernel(
-                nation_index=shell.fh80_nation_index,
-                projectile_index=shell.fh80_projectile_index,
-                armor_index=armor.fh80_armor_index,
-            )
-        if name == "M79APCLC":
-            return M79APCLCKernel()
-        if name == "De Marre":
-            return DeMarreKernel()
-        if name == "Krupp All-Purpose":
-            return KruppAllPurposeKernel()
-        if name == "USN Empirical":
-            return UsnEmpiricalKernel()
-        raise ValueError(f"Unknown kernel: {name!r}")

@@ -1,0 +1,29 @@
+id: br_16in_45_mk1__apc_mkib__mv2525
+gun_id: BR_16in_45_Mk1
+shell_id: BR_16in_45_mk1_apc_mkib
+mv_fps: 2525.0
+atmosphere: unknown
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.21: entry \"16in (406mm) Mark I\", range and elevation table for APC shell at 2,525 f/s (770 m/s)"
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Ranges of AP projectiles fired at MV = 2,525 fps (770 mps)\" (the same rows in decimal degrees; cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNBR_16-45_mk1.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.21, read from a page image. The rows as
+  printed (yards and metres, degrees and minutes, seconds, f/s and m/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p21__br_16in_45_mk1__apc__mv2525.txt;
+  the CSV holds the yard and f/s figures with the angles converted to decimal degrees (degrees
+  + minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell does not print a maximum ordinate.
+
+  Muzzle velocity basis: Campbell heads the table 2,525 f/s, the average-gun velocity in the
+  shell record (new gun 2,575).
+
+  NavWeaps cross-check: NavWeaps gives the same eight rows to 0.1 degree; it prints 8.5 for
+  the elevation at 15,000 yd where Campbell has 8 deg 25.9' (8.43). Its times of flight for
+  10,000, 20,000, 30,000 and 37,500 yd (13.4, 31.1, 54.7, 82.8 s) agree with Campbell. Details
+  in Docs/range_table_verification.md.
+
+  Not in this table: NavWeaps' last row, 40.0 degrees = "about 38,000 yards", which has no
+  striking velocity or angle of fall.

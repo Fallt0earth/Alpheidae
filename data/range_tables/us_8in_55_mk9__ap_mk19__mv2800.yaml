@@ -1,0 +1,37 @@
+id: us_8in_55_mk9__ap_mk19__mv2800
+gun_id: US_8_55_mk9
+shell_id: US_AP_Mk19_8in_55
+mv_fps: 2800.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.29: \"8-IN. 55-CAL. GUN / 260-Lb. A. P. & Common Projectile / I. V. 2800 f. s. / (Service Charge)\"; page footer \"Data based on 2,700 f. s. table, O. P. 243\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_8-55_mk9.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.29 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p29__us_8in_55__ap_260lb__mv2800.txt; the
+  CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  18 rows, all that the page prints (to 32,330 yd). The page leaves the maximum-ordinate
+  column blank and gives the angles to whole minutes only; its footer says the figures are
+  based on the 2,700 f.s. table.
+
+  Muzzle velocity basis: the page is headed I. V. 2800 f. s. (Service Charge) for the 260-lb
+  AP and Common projectile (AP Mark 19 in the Mark 9 gun).
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps' nine rows agree with OP 1188 in every cell that OP 1188
+  prints. Details in Docs/range_table_verification.md.

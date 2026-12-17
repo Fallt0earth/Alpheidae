@@ -1,0 +1,31 @@
+id: jp_36cm_45_t41__type91_apc__mv2526
+gun_id: JP_36cm_45_T41
+shell_id: JP_36cm_45_t41_t91_apc
+mv_fps: 2526.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Range of APC Type 91 projectiles\" - the caption gives no muzzle velocity"
+    url: "https://www.navweaps.com/Weapons/WNJAP_14-45_t41.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.183: range and elevation table for Type 91 AP at 770 m/s (cross-check, all rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints, yard and fps side (the
+  originals are metric: ranges at round 5,000 m steps, velocities in m/s; the yard figures are
+  rounded to 10 yd). Nothing is interpolated.
+
+  Cross-check: Campbell p.183 prints the same six rows under a heading for Type 91 AP at 770
+  m/s; read from a page image, every figure (range in m and yd, elevation, remaining velocity
+  in m/s and f/s, angle of descent) agrees with NavWeaps.
+
+  Six rows (5,000 to 30,000 m). NavWeaps' seventh row, 43.0 degrees (maximum elevation of the
+  turret) = 38,770 yards (35,450 m), has no striking velocity or angle of fall and is left
+  out.
+
+  Muzzle velocity basis: 770 m/s (2,526 fps) is the velocity Campbell's table is headed with;
+  Campbell's gun data and NavWeaps both give the Type 91 shell 770 - 775 m/s (2,526 - 2,543
+  fps), and the shell record lists 2,543.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__jp_36cm_45_t41__type91_apc__mv2526.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

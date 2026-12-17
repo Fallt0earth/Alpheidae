@@ -21,14 +21,18 @@ shells:
     length_in: 24.0
     crh_external: ~  # not stated by NavWeaps
     crh_form: 'SAP, thin cap, windscreen'
-    cap_type: soft   # SAP = thin/soft cap (per NavWeaps "Special Common Mark 27"-type construction; also confirmed for 5.25" SAP IC/II)
+    cap_type: soft   # no AP cap is documented (Campbell p.7: shells of 6 in and smaller had no true AP cap); `soft` is the registry's value for a hood or ballistic-cap-only nose as well as for a soft AP cap
     windscreen: true
     new_gun_mv_fps: 2672
     avg_gun_mv_fps: 2625
     fuze: BD (base-detonating)
     fuze_delay_s: 0.025
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # APPROXIMATION — UK SAP class
+    fh80_projectile_index: 11  # BAS GB #11 by class (post-WWI CPBC/SAP with hood) - see notes
+    notes: |
+      FH80 class GB #11 (FH80SBM1.BAS:691): "Average post-WWI CPBC/SAP (w/Hood & 4-6% TNT or Shellite filler) (1921-55)".
+      By class, not named by Okun: GB #11 is the only post-WWI SAP class of the British menu (GB #12 is the 8-in SAPC alone).
+      Evidence: NavWeaps: "Bursting Charge | SAP: 3.25 lbs. (1.47 kg) TNT" (4.1% of 80 lbs., inside the menu's 4-6%) (https://www.navweaps.com/Weapons/WNBR_525-50_mk1.php); Campbell, Naval Weapons of World War Two (1985), p.7: "Shells of 6in and smaller were without a true AP cap".
     _sources:
       - source: 'NavWeaps "United Kingdom / Britain 5.25\"/50 (13.3 cm) QF Mark I"; Brown, "Nelson to Vanguard" p.85; Raven & Roberts, "British Battleships of World War Two"'
         url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
@@ -55,4 +59,4 @@ notes: |
   Brown quotes SAP penetration as 3.0" (76 mm) at 9,500 yd perpendicular; "incapable of penetrating 2.0\" (51 mm) of deck armor at any range" (Nelson to Vanguard p.85).
   "British Battleships of World War Two" gives slightly different value: 2.5" (64 mm) NC at 13,000 yd perpendicular. Both are reported.
   NavWeaps notes Mk II (Army) had higher MV of 2,850 fps with 22.0 tons/in² pressure; not naval. This data is for naval Mk I only.
-  fh80_projectile_index = 2 (APPROXIMATION, UK SAP fallback). The simulator should bracket penetration uncertainty given two cited armor figures (3.0"@9.5kyd vs 2.5"@13kyd) which imply different penetration curves.
+  FH80 mapping: see the shell notes (GB #11, the BAS menu's post-WWI CPBC/SAP class). The simulator should bracket penetration uncertainty given two cited armor figures (3.0"@9.5kyd vs 2.5"@13kyd) which imply different penetration curves.

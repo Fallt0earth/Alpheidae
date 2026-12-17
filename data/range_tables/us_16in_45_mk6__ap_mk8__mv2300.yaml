@@ -1,0 +1,39 @@
+id: us_16in_45_mk6__ap_mk8__mv2300
+gun_id: US_16in_45_Mk6
+shell_id: US_16in_45_mk6_ap_mk8
+mv_fps: 2300.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.51: \"16-IN. 45-CAL. GUN / 2700-Lb. A. P. Projectile / I. V. 2300 f. s. / (Service Charge)\"; page footer \"Data from O. P. 757\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_16-45_mk6.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.51 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p51__us_16in_45__ap_2700lb__mv2300.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  20 rows, all that the page prints (1,000 and 2,000 yd, every 2,000 yd to 36,000, and 36,900
+  yd).
+
+  Muzzle velocity basis: the page is headed I. V. 2300 f. s. (Service Charge), the new-gun
+  figure NavWeaps gives for AP Mark 8 in the 16-inch/45 Mark 6.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps' table (taken from OP 757 at 5,000-yd steps) agrees at the
+  ranges both print (10,000, 20,000, 30,000, 36,900 yd). Its 36,800-yd row (elevation 36.08)
+  cannot be right - OP 1188 has 39 deg 25' at 36,000 yd and 45 deg 22' at 36,900 yd - and its
+  5,000, 15,000, 25,000 and 35,000 yd rows are not on the OP 1188 page; none of those rows is
+  used here. Details in Docs/range_table_verification.md.

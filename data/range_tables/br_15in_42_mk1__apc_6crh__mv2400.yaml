@@ -1,0 +1,38 @@
+id: br_15in_42_mk1__apc_6crh__mv2400
+gun_id: BR_15in_42_Mk1
+shell_id: BR_15in_42_mk1_apc_mkxviib_6crh
+mv_fps: 2400.0
+atmosphere: admiralty_70F
+_sources:
+  - source: "NavWeaps gun page, table \"Using 1,938 lbs. (879 kg) 6crh APC or HE Shell MV of 2,400 fps (732 mps) using SC 280 standard charges\" - NavWeaps: \"Data from O.U. 6090 (D), Table No. 381, dated March 1936.\""
+    url: "https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php"
+    retrieved: 2026-12-17
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.27: range and elevation table for the 1,938 lb (879 kg) shell at 2,400 f/s (cross-check, all rows, from a page image)"
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints (yards, decimal degrees to
+  two places, seconds, fps, feet) from the official range table it cites; the Admiralty
+  document itself was not seen. Nothing is interpolated.
+
+  Cross-check: Campbell p.27 prints the same table in degrees and minutes (seven rows, without
+  maximum ordinates); read from a page image, every elevation, angle of descent, time of
+  flight and striking velocity agrees with NavWeaps to its two decimals.
+
+  Seven rows. NavWeaps' eighth row (20.01 degrees, 25,700 yd, time of flight 45.79 s, angle of
+  fall 27.53) has no striking velocity and is left out. The maximum ordinate at 30,000 yd is
+  printed as "13,350 feet (4,867 m)"; the two figures do not agree (4,867 m is 15,968 ft) and
+  the feet figure, the table's own unit, is kept unverified.
+
+  This table replaces br_15in_42_mk1__apc_mkxviib_6crh__mv2458, which was not a range table:
+  its rows were the range, angle of descent and velocity columns of the Lundgren/Worth
+  penetration table computed for 2,458 fps.
+
+  Atmosphere: NavWeaps' note to this table reads "Range Table temperature was 70 degrees F."
+
+  Muzzle velocity basis: 2,400 fps is the average-gun velocity of the official range table for
+  standard (SC 280) charges. The shell record lists the new-gun velocity (NavWeaps: 2,449 fps
+  for the 6crh shell with standard charges); no range table was published for that.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__br_15in_42_mk1__apc_6crh__mv2400.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

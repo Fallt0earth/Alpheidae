@@ -1,57 +1,75 @@
-# KD1 (Gavre Law) drag function — Mach number vs zero-yaw drag coefficient.
+# KD1 (Gavre law) drag function - an ARTICLE table. It is not part of the 1984
+# listing, nor of the 2018 extended listing.
 #
-# Source: W. R. Jurens, "Exterior Ballistics with MICROCOMPUTERS",
-#   Warship International No. 1, 1984, p. 68 (column "MACH NO VS KD1 (GAVRE) LAW").
-# Use:    historic Russian/Imperial-era naval projectiles; pre-WWI long-pointed shells.
+# Source: W. J. Jurens, "Exterior Ballistics with MICROCOMPUTERS", Warship
+#   International No. 1, 1984, p. 68 (PDF page 20), column "MACH NO VS KD1
+#   (GAVRE) LAW". All 48 anchors, as printed (two sub-columns: 28 rows Mach
+#   .5-2.1, then 20 rows Mach 2.15-3.2).
 #
-# Transcribed from the scanned PDF page 19 (PDF index) / journal page 68.
-# Linear interpolation between rows is the conventional reading.
-mach,cd
-0.5,0.0795
-0.7,0.085
-0.8,0.099
-0.9,0.1362
-0.95,0.161
-1.0,0.19
-1.05,0.213
-1.1,0.2295
-1.15,0.242
-1.2,0.251
-1.25,0.2555
-1.3,0.258
-1.35,0.26
-1.4,0.2605
-1.45,0.26
-1.5,0.258
-1.55,0.2565
-1.6,0.254
-1.65,0.252
-1.7,0.2495
-1.75,0.247
-1.8,0.2445
-1.85,0.242
-1.9,0.239
-1.95,0.236
-2.0,0.233
-2.05,0.231
-2.1,0.228
-2.15,0.2255
-2.2,0.224
-2.25,0.2215
-2.3,0.219
-2.35,0.217
-2.4,0.215
-2.45,0.2135
-2.5,0.212
-2.55,0.2105
-2.6,0.2095
-2.65,0.208
-2.7,0.207
-2.75,0.206
-2.8,0.205
-2.85,0.2045
-2.9,0.203
-2.95,0.2025
-3.0,0.202
-3.1,0.201
-3.2,0.2
+# The listing (Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Original.BAS)
+#   carries only KD8 in its M()/K() arrays. The article says (p. 61): "If values
+#   of other drag functions are required they can be taken from the tabulations
+#   on page 67". This file holds the KD1 column the way lines 140-200 would hold
+#   it if it were typed in in place of KD8 - anchor n in array slot n - and the
+#   port applies the same line 940-970 lookup to it (see kd8.csv for the lines).
+#   Consequences of that lookup: below Mach 0.5, line 970 at X = 1 EXTRAPOLATES
+#   the first segment (.5 -> .7), so KD keeps falling: 0.0740 at Mach 0.3,
+#   0.06575 at Mach 0. Above Mach 3.2 the listing would stop with ?BAD SUBSCRIPT
+#   ERROR and the port raises KdOutOfRange.
+#
+# Do not confuse with "KD   = 1 (SPHERE)" in
+#   Docs/Jurens_Ballistics/Ballistics_Jurens_1984_Extra_Tables.BAS (line 130):
+#   that is a resample of the article's "KD (SPHERE)" column, a different drag
+#   function (KD about 0.19-0.39 where this table is 0.08-0.26), not the Gavre law.
+#
+# Use: not used by the GUI estimator (which uses KD8). Selectable in
+#   tools/fit_form_factor.py --drag-table KD1.
+slot,mach,kd
+0,0.5,0.0795
+1,0.7,0.085
+2,0.8,0.099
+3,0.9,0.1362
+4,0.95,0.161
+5,1,0.19
+6,1.05,0.213
+7,1.1,0.2295
+8,1.15,0.242
+9,1.2,0.251
+10,1.25,0.2555
+11,1.3,0.258
+12,1.35,0.26
+13,1.4,0.2605
+14,1.45,0.26
+15,1.5,0.258
+16,1.55,0.2565
+17,1.6,0.254
+18,1.65,0.252
+19,1.7,0.2495
+20,1.75,0.247
+21,1.8,0.2445
+22,1.85,0.242
+23,1.9,0.239
+24,1.95,0.236
+25,2,0.233
+26,2.05,0.231
+27,2.1,0.228
+28,2.15,0.2255
+29,2.2,0.224
+30,2.25,0.2215
+31,2.3,0.219
+32,2.35,0.217
+33,2.4,0.215
+34,2.45,0.2135
+35,2.5,0.212
+36,2.55,0.2105
+37,2.6,0.2095
+38,2.65,0.208
+39,2.7,0.207
+40,2.75,0.206
+41,2.8,0.205
+42,2.85,0.2045
+43,2.9,0.203
+44,2.95,0.2025
+45,3,0.202
+46,3.1,0.201
+47,3.2,0.2

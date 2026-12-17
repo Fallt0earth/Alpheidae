@@ -1,0 +1,15 @@
+# source: NavWeaps (navweaps.com), page "France 330 mm/50 (13") Model 1931", table "Range with 1,235 lbs. (560 kg) SAPC"
+# url: https://www.navweaps.com/Weapons/WNFR_13-50_m1931.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+4.3 degrees | 10,936 yards (10,000 m) | 2,261 fps (689 mps) | 5.2
+7.2 degrees | 16,404 yards (15,000 m) | 2,005 fps (611 mps) | 9.1
+10.2 degrees | 21,872 yards (20,000 m) | 1,755 fps (535 mps) | 14.2
+14.8 degrees | 27,340 yards (25,000 m) | 1,614 fps (492 mps) | 21.3
+19.6 degrees | 32,808 yards (30,000 m) | 1,529 fps (466 mps) | 28.8
+25.4 degrees | 38,276 yards (35,000 m) | 1,512 fps (461 mps) | 36.8
+35.0 degrees | 45,604 yards (41,700 m) | --- | ---

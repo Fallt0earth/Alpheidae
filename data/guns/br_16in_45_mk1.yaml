@@ -18,10 +18,15 @@ shells:
     new_gun_mv_fps: 2575.0
     avg_gun_mv_fps: 2525.0
     fh80_nation_index: 2
-    fh80_projectile_index: 15
+    fh80_projectile_index: 15  # BAS GB #15 names "16-in Mark 1B (NELSON Class)" - see notes
+    notes: |
+      FH80 class GB #15 (FH80SBM1.BAS:695): "16-in Mark 1B (NELSON Class) APC (2048 lb & 2.25% Shellite filler) (1925-45)".
+      Named by Okun: "16-in Mark 1B (NELSON Class) APC (2048 lb".
     _sources:
       - source: "navweaps.com/Weapons/WNBR_16-45_mk1.php"
         url: "http://navweaps.com/Weapons/WNBR_16-45_mk1.php"
+range_table_ids:
+  - br_16in_45_mk1__apc_mkib__mv2525
 _sources:
   - source: "Reference Doc §4.2"
 notes: |

@@ -17,10 +17,15 @@ shells:
     windscreen: true
     new_gun_mv_fps: 2854.0
     fh80_nation_index: 4
-    fh80_projectile_index: 7
+    fh80_projectile_index: 7  # BAS FR #7 names "33cm APC (1934 SAPC)" - see notes
+    notes: |
+      FH80 class FR #7 (FH80SBM1.BAS:825): "33cm APC (1934 SAPC)(4% Shellite filr)(O.Pf(RC) KMle 34 w/ & w/o 'K' Mod)(*)".
+      Named by Okun: "33cm APC (1934 SAPC)".
     _sources:
       - source: "navweaps.com/Weapons/WNFR_13-50_m1931.php"
         url: "http://navweaps.com/Weapons/WNFR_13-50_m1931.php"
+range_table_ids:
+  - fr_330mm_50_m1931__opfk_mle1935__mv2854
 _sources:
   - source: "Reference Doc §4.6"
 notes: |

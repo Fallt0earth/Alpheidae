@@ -1,0 +1,20 @@
+# source: NavWeaps (navweaps.com), page "15-inch (38.1 cm) Mark I", table "Using 1,938 lbs. (879 kg) 6crh APC or HE Shell MV of 2,575 fps (785 mps) using SC 300 Super Charges"
+# url: https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps says of this table: Data from O.U. 6090 (D), Table No. 505, dated September 1941.
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Time of Flight | Angle of Fall | Maximum Ordinate
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | tof_s | aof_deg | max_ord_ft
+# omit_cell: 28,800 | max_ord_ft | printed as an approximation ("about 9,456 feet")
+# omit_cell: 25,000 | tof_s | NavWeaps prints 39.68 seconds, Campbell (1985) p.27 prints 39.86 for the same table; neither reading was checked against the official table
+2.25 degrees | 5,000 yards (4,570 m) | 2,312 fps (705 mps) | 6.15 seconds | 2.43 degrees | 150 feet (46 m)
+4.87 degrees | 10,000 yards (9,140 m) | 2,063 fps (629 mps) | 13.06 seconds | 5.68 degrees | 670 feet (204 m)
+7.99 degrees | 15,000 yards (13,720 m) | 1,852 fps (564 mps) | 20.91 seconds | 10.02 degrees | 1,730 feet (527 m)
+11.68 degrees | 20,000 yards (18,290 m) | 1,683 fps (513 mps) | 29.79 seconds | 15.48 degrees | 3,590 feet (1,094 m)
+16.11 degrees | 25,000 yards (22,860 m) | 1,560 fps (475 mps) | 39.68 seconds | 22.22 degrees | 6,400 feet (1,951 m)
+20.04 degrees | 28,800 yards (26,335 m) | 1,506 fps (459 mps) | 48.40 seconds | 27.55 degrees | about 9,456 feet (2,882 m)
+21.40 degrees | 30,000 yards (27,430 m) | 1,497 fps (456 mps) | 51.27 seconds | 29.93 degrees | 10,620 feet (3,237 m)
+27.93 degrees | 35,000 yards (32,000 m) | 1,496 fps (456 mps) | 64.59 seconds | 38.25 degrees | 16,860 feet (5,139 m)
+30.27 degrees | 36,500 yards (33,380 m) | 1,507 fps (459 mps) | 69.20 seconds | 40.90 degrees | 19,330 feet (5,892 m)
+44.60 degrees | 42,000 yards (38,400 m) | 1,634 fps (498 mps) | 95.50 seconds | 53.92 degrees | 36,800 feet (11,217 m)

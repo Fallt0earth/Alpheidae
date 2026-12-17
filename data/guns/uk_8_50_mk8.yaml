@@ -24,7 +24,12 @@ shells:
     fuze: 'No.16D type base fuze (RN standard)'
     fuze_delay_s: 0.025
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # nearest UK analog; APPROXIMATION
+    fh80_projectile_index: 12  # BAS GB #12 names "Post-WWI 8-in Mark 1B & 4B SAPC" - see notes
+    notes: |
+      FH80 class GB #12 (FH80SBM1.BAS:692): "Post-WWI 8-in Mark 1B & 4B SAPC (4-5% TNT filler)".
+      Named by Okun: "Post-WWI 8-in Mark 1B & 4B SAPC".
+      Evidence: NavWeaps lists the shell as "SAPC Mark Ib - 256 lbs. (116.1 kg)" (https://www.navweaps.com/Weapons/WNBR_8-50_mk8.php); the "Mk8" in this record's id is the gun's Mark.
+      Okun's class has a hard AP cap (APCAP = 2, FH80SBM1.BAS:222) - he counts "the British 8" Mark IB SAPC shell" among the shells in which "The thicker Hoods made into actual AP caps were used" (https://www.navweaps.com/index_nathan/Special_Common.php); this record's cap_type says soft - unresolved.
     _sources:
       - source: 'NavWeaps — Britain 8"/50 Mark VIII, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
@@ -44,12 +49,13 @@ shells:
     avg_gun_mv_fps: 2725
     fuze: 'nose fuze'
     fuze_delay_s: 0.0
-    fh80_nation_index: 2
-    fh80_projectile_index: 2
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HE (nose-fuzed): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — Britain 8"/50 Mark VIII'
         url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
-range_table_ids: []
+range_table_ids:
+  - uk_8in_50_mk8__sapc_mk1b__mv2725
 _sources:
   - source: 'NavWeaps — Britain 8"/50 (20.3 cm) Mark VIII'
     url: 'http://www.navweaps.com/Weapons/WNBR_8-50_mk8.php'
@@ -65,4 +71,4 @@ notes: |
   Mk II turret simpler/more reliable than Mk I (Norfolk/York/Exeter).
   Exeter Mk II* limited to +50° elevation as weight saving.
   HMS Devonshire 26 July 1929 turret accident (1 officer + 17 crew killed).
-  FH80 projectile_index = nearest UK 8" or 6" entry (approximation).
+  FH80 mapping: see the shell notes (BAS GB #12 names the post-WWI 8-in SAPC).

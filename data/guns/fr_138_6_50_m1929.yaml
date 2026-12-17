@@ -28,7 +28,11 @@ shells:
     fuze: BD
     fuze_delay_s: 0.025
     fh80_nation_index: 4
-    fh80_projectile_index: 4  # APPROXIMATION — nearest FR SAP entry
+    fh80_projectile_index: 6  # BAS FR #6 by class (SAP without AP cap, 1923-60) - see notes
+    notes: |
+      FH80 class FR #6 (FH80SBM1.BAS:824): "Average SAP (4-6% TNT/British 'Shellite' filler) (1923-60)(*)".
+      By class, not named by Okun: FR #6 is the only French entry for a SAP without AP cap from 1923 on. Okun's data comment for it is "USE UNCAPPED GERMAN SPGR.M.BDZ. (POST-1922)" (FH80SBM1.BAS:316); the class is hooded (APCAP = -1, FH80SBM1.BAS:492-495).
+      Evidence: NavWeaps: "The French designation for the SAP shell is the same as used for AP but the SAP projectile lacked an AP cap." (https://www.navweaps.com/Weapons/WNFR_55-50_m1929.php). Whether the shell had a hood is not documented.
     _sources:
       - source: 'NavWeaps "France 138.6 mm/50 (5.46\") Model 1929 and Model 1934"; Campbell, "Naval Weapons of World War Two"; Jordan, "Contre-Torpilleurs of the Mogador Class" (Warship 2007); Jordan & Moulin, "French Destroyers"'
         url: 'http://www.navweaps.com/Weapons/WNFR_55-50_m1929.php'
@@ -56,4 +60,4 @@ notes: |
   Mod 1929 = single open mount (Le Fantasque); Mod 1934/1934 R1938 = twin enclosed mount (Mogador/Volta). Same ballistics; only mounting and breech detail differ.
   Béarn carrier did NOT carry these guns (her secondaries were 75mm/55 Mle 1922 / 155mm Mle 1920); user-brief mention of Béarn is incorrect — removed from ship list.
   No published vertical-armor-penetration table.
-  fh80_projectile_index = 4 (APPROXIMATION).
+  FH80 mapping: see the shell notes (FR #6, the BAS menu's uncapped SAP class of 1923-60).

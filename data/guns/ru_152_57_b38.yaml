@@ -28,7 +28,10 @@ shells:
     fuze: BD (base-detonating)
     fuze_delay_s: 0.035
     fh80_nation_index: 8
-    fh80_projectile_index: 8  # APPROXIMATION — nearest Soviet AP entry; FH80 Soviet calibration is sparse
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian AP classes from 1907 on are stand-ins - "BASED ON BRITISH 13.5" (HVY), 14", & 15" MK 5A APC (UNCAPPED & CAPPED)", "(USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:440-441) - and whether the B-35 carried an AP cap is not documented: NavWeaps lists "AP (B-35): 121 lbs. (55 kg)" with "Bursting Charge | AP (B-35): 2.4 lbs. (1.1 kg)" and describes no cap (https://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php). The cap_type in this record (hard) is not supported by that page.
+      Candidates: RU #5 "Post-1906 AP (= British Mk 5 APC w/o AP cap) (3-4% TNT filler) (1907-45)" (if uncapped); RU #6 "Post-1906 'Tough'-capd APC (Brit Mk 5 APC w/thn cap)(3-4% TNT flr)(1907-45)" (if capped).
     _sources:
       - source: 'NavWeaps "Russia / USSR 152 mm/57 (6\") Pattern 1938"; Platonov, "Sovetskie Boevye Korabli 1941-45 Vol IV"; Shirokorad, "Entsiklopedia Otechestvennoi Artillerii"'
         url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
@@ -41,7 +44,10 @@ shells:
     new_gun_mv_fps: 3117
     fuze: BD
     fh80_nation_index: 8
-    fh80_projectile_index: 8  # APPROXIMATION
+    fh80_projectile_index: ~  # unmapped: the BAS menu does not settle the class - see notes
+    notes: |
+      FH80 class: unmapped (null). Okun's Russian Common classes from 1907 on are stand-ins - "BASED ON BRITISH WWI CP & CPC (USE THRU 1945 UNTIL BETTER INFO)" (FH80SBM1.BAS:455) - and differ only by the AP cap, which the source does not document: NavWeaps lists "Semi-AP mod 1915/28 (PB-35): 121 lbs. (55 kg)" with "Bursting Charge | Semi-AP mod 1915/28 (PB-35): 8.86 lbs. (4.02 kg)" (7.3%, inside both classes' 6-8%) and describes no cap (https://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php). The record gives no cap_type.
+      Candidates: RU #7 "Post-1906 Common (= British WWI CP) (6-8% TNT filler) (1907-45)(*)" (if uncapped); RU #8 "Post-1906 'Tough'-cpd Comon (Brit WWI CPC w/btr cap)(6-8% TNT flr)(1907-45)" (if capped).
     _sources:
       - source: 'NavWeaps WNRussian_6-57_m1938; Platonov'
         url: 'http://www.navweaps.com/Weapons/WNRussian_6-57_m1938.php'
@@ -65,5 +71,5 @@ _sources:
 notes: |
   Designed 1938 for cancelled Sovetsky Soyuz battleships; first 10 guns built by 1941, used as railroad guns during WWII. Service-entry as cruiser gun: 1949 (Chapayev). Design predates WWII per user note; ship-mounted use is postwar.
   No published-by-NavWeaps detailed armor penetration table; only max range data (34,080 yd / 30,215 m at 48° with B-35).
-  fh80_nation_index = 8 (RU); fh80_projectile_index = 8 is APPROXIMATION — Okun's FACEHARD has limited Soviet calibration. Bracket uncertainty.
+  FH80 mapping: none settled by the BAS menu — see the shell notes for the candidate classes. Okun bases Russian classes #5-8 on British designs, "USE THRU 1945 UNTIL BETTER INFO" (FH80SBM1.BAS:440-441, 455).
   PB35 (semi-AP, 1915/28-pattern shell adapted) carries an unusually high 8.86 lb burster — typical of Soviet semi-AP; consider modeling separately as SAP class.

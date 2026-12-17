@@ -1,0 +1,29 @@
+id: uk_8in_50_mk8__sapc_mk1b__mv2725
+gun_id: UK_8_50_mk8
+shell_id: UK_SAPC_Mk8_8in
+mv_fps: 2725.0
+atmosphere: unknown
+_sources:
+  - source: "John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.31: entry \"8in (203mm) Mark VIII\", range and elevation table at 2,725 f/s (830.5 m/s); projectile 256 lb in the gun data"
+    notes: "tabulated figures read from a page image"
+  - source: "NavWeaps gun page, table \"Range with 256 lbs. (116.1) SAPC with MV = 2,725 fps (831 mps)\" (the same rows in decimal degrees; cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNBR_8-50_mk8.php"
+    retrieved: 2026-12-17
+notes: |
+  Transcribed from the figures tabulated in Campbell p.31, read from a page image. The rows as
+  printed (yards and metres, degrees and minutes, seconds, f/s and m/s) are in
+  Docs/reference_range_tables/transcriptions/campbell_p31__br_8in_50_mk8__sapc__mv2725.txt;
+  the CSV holds the yard and f/s figures with the angles converted to decimal degrees (degrees
+  + minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py. Campbell does not print a maximum ordinate.
+
+  Muzzle velocity basis: Campbell heads the table 2,725 f/s, the average-gun velocity in the
+  shell record (new gun 2,805).
+
+  NavWeaps cross-check: NavWeaps gives the same six rows to 0.1 degree but prints an angle of
+  fall of 78.9 degrees at 29,000 yd; Campbell has 56 deg 37' (56.62), in line with the rows
+  above it. The NavWeaps figure is an error and is not used. Details in
+  Docs/range_table_verification.md.
+
+  Not in this table: NavWeaps' 45-degree row (30,650 yd), which has no striking velocity or
+  angle of fall.

@@ -1,8 +1,8 @@
 id: US_ClassA_WWII_thinback
 nation: US
-name: "U.S. Class A WWII (thicker face / harder, late-war variant)"
+name: "U.S. Class A 1944-1950 (improved; average of all manufacturers)"
 type: face_hardened
-years: [1942, 1945]
+years: [1944, 1950]
 bhn_face: 670
 bhn_back: 225
 chill_depth_pct: 0.50
@@ -20,7 +20,11 @@ fh80_armor_index: 21
 _sources:
   - source: "Reference Doc §3.2 (US Class A WWII, with notes on Bethlehem/Carnegie variants)"
 notes: |
-  Late-WWII improvements to US Class A: harder face, slightly deeper chill,
-  better post-cement temper. FH80 captures this as a separate armor index
-  (WWIICLA2, Q=1.025) distinct from the baseline WWII Class A (Q=1.00, idx 20).
-  Mostly relevant to Iowa-class barbettes / late Iowa-class belt repairs.
+  FH80 armor 21 (FH80SBM2.BAS:956): "U.S. average 1944-1950 Class 'A' (all
+  manufacturers) (improved)". Okun's data comment (FH80SBM1.BAS:620):
+  "IMPROVED U.S. WWII CLASS 'A' STARTING IN 1944 (MOST 6-TAPERED-TO-4" TO 8"
+  PLATES)". FH80 gives it Q = 1.025 against 1.00 for the original 1935-1943
+  plate (armor 20, FH80SBM2.BAS:955) and the same unhardened-back percentage
+  (UB = 45, FH80SBM1.BAS:619-620) - the name, years and this note follow that
+  text. The record id ("thinback") and the chill_depth_pct / blt figures above
+  do not come from FACEHARD and are not checked against it.

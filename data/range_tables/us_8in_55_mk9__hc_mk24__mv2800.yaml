@@ -1,0 +1,37 @@
+id: us_8in_55_mk9__hc_mk24__mv2800
+gun_id: US_8_55_mk9
+shell_id: US_HC_Mk24_8in_55
+mv_fps: 2800.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.33: \"8-IN. 55-CAL. GUN / 260-Lb. H. C. Projectile / I. V. 2800 f. s. / (Service charge for 260-lb. projectile)\"; page footer \"Data from O. P. 1095\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_8-55_mk9.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.33 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p33__us_8in_55__hc_260lb__mv2800.txt; the
+  CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  17 rows, all that the page prints (to 31,982 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 2800 f. s. for the 260-lb high-capacity
+  projectile fired with the service charge of the 260-lb projectile; NavWeaps identifies the
+  table (OP 1188 p.33) with HC Marks 24 and 25 in the Mark 9 gun.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps prints a striking velocity of 1,147 fps at 26,000 yd where OP
+  1188 has 1,121 (1,147 is the 20,000-yd figure); its other cells agree. Details in
+  Docs/range_table_verification.md.

@@ -29,7 +29,11 @@ shells:
     fuze: Type 13 No. 4 (typical IJN base fuze)
     fuze_delay_s: 0.040
     fh80_nation_index: 6
-    fh80_projectile_index: 6  # APPROXIMATION — nearest JP Type 91 entry; flag soft-cap distinction in simulator
+    fh80_projectile_index: 10  # BAS JP #10 names "15.5 & 20.3cm uncapped Type 91 AP" - see notes
+    notes: |
+      FH80 class JP #10 (FH80SBM1.BAS:935): "15.5 & 20.3cm uncapped Type 91 AP (flat-nosed SAP) with Cap Head (1931-45)".
+      Named by Okun: "15.5 & 20.3cm uncapped Type 91 AP (flat-nosed SAP) with Cap Head".
+      Evidence: NavWeaps: "These 15.5 cm (6.1") Type 91 shells were not true "APC" projectiles as they lacked a cap, having only a cap head and windshield." (https://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php).
     _sources:
       - source: 'NavWeaps "Japan 15.5 cm/60 (6.1\") 3rd Year Type"; USNTMJ report O-19; USNTMJ O-47(N)-1; Lacroix & Wells, "Japanese Cruisers of the Pacific War"'
         url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
@@ -43,11 +47,15 @@ shells:
     new_gun_mv_fps: 3018
     fuze: nose impact / time fuze (AA mode)
     fh80_nation_index: ~
-    fh80_projectile_index: ~
+    fh80_projectile_index: ~  # unmapped: nose-fuzed Common, no BAS entry - see notes
+    notes: |
+      FH80 class: unmapped (null). A nose-fuzed Common (HE-type) round; the Japanese menu has no entry for it.
+      Nearest by type, not a match (a British base-fuzed CP of 1895-1923): JP #4 "Average uncapped British CP (6.1-10% black-powder/Shimose filler)(1895-1923)".
     _sources:
       - source: 'NavWeaps WNJAP_61-60_3ns; USNTMJ O-19'
         url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
-range_table_ids: []
+range_table_ids:
+  - jp_155_60_3ns__type91_ap__mv3018
 _sources:
   - source: 'NavWeaps page WNJAP_61-60_3ns (last updated 2025-09-04)'
     url: 'http://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php'
@@ -55,4 +63,4 @@ notes: |
   Excellent anti-ship gun. NavWeaps armor penetration (Lacroix & Wells, NVNC plate): 108 mm side @ 16,400 yd / 60° impact obliquity; 100 mm @ 21,870 yd. NVNC ≈ homogeneous nickel-vanadium plate.
   CRITICAL: NavWeaps explicitly notes "These 15.5 cm (6.1\") Type 91 shells were NOT true 'APC' projectiles as they lacked a cap, having only a cap head and windshield." A true-APC variant (Type 91 Mod 1) existed only for armor-penetration testing and was never issued. Tag cap_type as "soft" in the simulator to reflect this.
   AP Type 91 production stopped ~1935; large stocks remained. Yamato's 24–26 Oct 1944 expenditure log shows 127 AP + 383 Common Type 0 fired — confirms AP was carried on capital ships despite some sources stating otherwise.
-  fh80_projectile_index = 6 (APPROXIMATION, nearest JP entry). The lack of a hard cap means FACEHARD penetration estimates may overestimate against face-hardened plate at oblique impact — flag for downstream uncertainty bracketing.
+  FH80 mapping: see the shell notes (BAS JP #10 names the 15.5cm uncapped Type 91 AP with cap head).

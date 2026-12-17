@@ -1,0 +1,26 @@
+id: br_15in_42_mk1__apc_4crh__mv2450
+gun_id: BR_15in_42_Mk1
+shell_id: BR_15in_42_mk1_apc_4crh_legacy
+mv_fps: 2450.0
+atmosphere: unknown
+_sources:
+  - source: "NavWeaps gun page, table \"Using 1,920 lbs. (871 kg) 4crh APC Mark Ia MV of 2,450 fps (747 mps) using MD 45 charges\" - NavWeaps: \"Data from ADM 186/236, Table No. 4, dated September 1916, courtesy of Neil Stirling.\""
+    url: "https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php"
+    retrieved: 2026-12-17
+notes: |
+  Secondary transcription: the figures are those NavWeaps prints (yards, decimal degrees to
+  two places, seconds, fps, feet) from the official range table it cites; the Admiralty
+  document itself was not seen. Nothing is interpolated. No second source was available to
+  check it against.
+
+  Eight rows; the last (31,100 yd) has no maximum ordinate. NavWeaps notes that elevations
+  above 20 degrees applied only to HMS Hood and the monitors, and that charges were adjusted
+  to give 2,472 fps at 80 degrees F in a new gun with proof shot.
+
+  Muzzle velocity basis: 2,450 fps is the velocity of the 1916 range table for the 1,920-lb
+  4crh APC Mark Ia with MD 45 charges, and the figure in the shell record.
+
+  The rows exactly as NavWeaps prints them, including the ones left out, are in
+  Docs/reference_range_tables/transcriptions/navweaps__br_15in_42_mk1__apc_4crh__mv2450.txt;
+  rebuild or check the CSV with tools/build_range_tables.py. The checks made are recorded in
+  Docs/range_table_verification.md.

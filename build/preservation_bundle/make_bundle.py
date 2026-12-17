@@ -17,6 +17,31 @@ copy of DOSBox-Staging, pass `--copy-local-windows-dosbox`. To produce a
 "DOSBox-not-included" bundle (relying on the launcher scripts to find a
 system DOSBox install), simply run with no flags and an empty
 dosbox-staging/ folder.
+
+Two things the bundle depends on, both checked by
+tests/test_preservation_bundle.py:
+
+* Every compiled program needs the QuickBASIC 4.5 run-time module BRUN45.EXE
+  in its own folder: without it the program stops at once with "Error in
+  loading RTM: BRUN45.EXE - Cannot find file in PATH". DOSBox mounts one
+  program folder as drive C:, so each folder carries its own copy.
+* The launchers must work whatever the current directory is. The Windows
+  launcher first switches to its own folder (`pushd "%~dp0"`) and mounts the
+  program folder by a relative name; the macOS / Linux launchers build every
+  path from their own location and mount by absolute path. The DOSBox
+  configuration files hold display settings only — no `mount`, which would
+  depend on the directory DOSBox happened to be started from, and no
+  [autoexec] at all: DOSBox-Staging 0.82 runs the `-c` commands BEFORE the
+  [autoexec] lines (classic DOSBox runs them after), so anything split
+  between the two would run in a different order on different DOSBoxes.
+
+Checked by hand in December 2026 on Windows with DOSBox-Staging 0.82.2 (not by
+the tests, which do not start DOSBox): the launcher text, started from another folder
+with the bundle extracted into a path containing spaces and parentheses,
+runs M79APCLC to its result and mounts the FACEHARD folder; each of the three
+EXEs without BRUN45.EXE beside it prints the "Error in loading RTM" message.
+The macOS and Linux launchers were only run under Git Bash with a stand-in
+for DOSBox that recorded its arguments.
 """
 
 from __future__ import annotations
@@ -24,7 +49,6 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
-import sys
 import zipfile
 from pathlib import Path
 
@@ -34,20 +58,31 @@ DOSBOX_LOCAL_DIR = BUILD_DIR / "dosbox-staging"
 OUTPUT_DIR = REPO_ROOT / "dist"
 OUTPUT_ZIP = OUTPUT_DIR / "Okun-Preservation-Bundle.zip"
 
+_FACEHARD_DOCS = REPO_ROOT / "Docs" / "facehard"
+_M79_DOCS = REPO_ROOT / "Docs" / "M79APCLC"
+
+# The QuickBASIC 4.5 run-time module. One file in the repository; the bundle
+# puts a copy beside each compiled program (see the module docstring).
+BRUN45_EXE = _FACEHARD_DOCS / "BRUN45.EXE"
+
 OKUN_FILES = {
-    "facehard/FH80MAIN.BAS": REPO_ROOT / "Docs" / "facehard" / "FH80MAIN.BAS",
-    "facehard/FH80SBM1.BAS": REPO_ROOT / "Docs" / "facehard" / "FH80SBM1.BAS",
-    "facehard/FH80SBM2.BAS": REPO_ROOT / "Docs" / "facehard" / "FH80SBM2.BAS",
-    "facehard/FACEHD80.EXE": REPO_ROOT / "Docs" / "facehard" / "FACEHD80.EXE",
-    "facehard/BRUN45.EXE":   REPO_ROOT / "Docs" / "facehard" / "BRUN45.EXE",
-    "facehard/CHANGELOG.rtf":REPO_ROOT / "Docs" / "facehard" / "FACEHARD80CHNGDOC.rtf",
-    "m79apclc/M79apclc.bas": REPO_ROOT / "Docs" / "M79APCLC" / "M79apclc.bas",
-    "m79apclc/M79apclc.exe": REPO_ROOT / "Docs" / "M79APCLC" / "M79apclc.exe",
-    "m79apclc/M79lprnt.bas": REPO_ROOT / "Docs" / "M79APCLC" / "M79lprnt.bas",
-    "m79apclc/M79lprnt.exe": REPO_ROOT / "Docs" / "M79APCLC" / "M79lprnt.exe",
+    "facehard/FH80MAIN.BAS": _FACEHARD_DOCS / "FH80MAIN.BAS",
+    "facehard/FH80SBM1.BAS": _FACEHARD_DOCS / "FH80SBM1.BAS",
+    "facehard/FH80SBM2.BAS": _FACEHARD_DOCS / "FH80SBM2.BAS",
+    "facehard/FACEHD80.EXE": _FACEHARD_DOCS / "FACEHD80.EXE",
+    "facehard/BRUN45.EXE": BRUN45_EXE,
+    "facehard/CHANGELOG.rtf": _FACEHARD_DOCS / "FACEHARD80CHNGDOC.rtf",
+    "m79apclc/M79apclc.bas": _M79_DOCS / "M79apclc.bas",
+    "m79apclc/M79apclc.exe": _M79_DOCS / "M79apclc.exe",
+    "m79apclc/M79lprnt.bas": _M79_DOCS / "M79lprnt.bas",
+    "m79apclc/M79lprnt.exe": _M79_DOCS / "M79lprnt.exe",
+    "m79apclc/BRUN45.EXE": BRUN45_EXE,
 }
 
-DOSBOX_CONF_FACEHARD = """[sdl]
+# Display settings only. Deliberately no [autoexec]: the launchers pass the
+# mount and the program name on the command line, with paths that do not
+# depend on the current directory.
+DOSBOX_CONF = """[sdl]
 fullscreen = false
 output = texture
 windowresolution = 1024x768
@@ -57,122 +92,145 @@ aspect = false
 
 [cpu]
 core = auto
-
-[autoexec]
-mount C .\\facehard
-C:
-@echo off
-echo.
-echo ===========================================================
-echo   Nathan Okun's FACEHARD 8.0 (8 August 2018)
-echo   Run from inside the Okun Preservation Bundle.
-echo   Type EXIT to close DOSBox when done.
-echo ===========================================================
-echo.
-FACEHD80.EXE
 """
 
-DOSBOX_CONF_M79APCLC = """[sdl]
-fullscreen = false
-output = texture
-windowresolution = 1024x768
+DOSBOX_CONF_FACEHARD = DOSBOX_CONF
+DOSBOX_CONF_M79APCLC = DOSBOX_CONF
 
-[render]
-aspect = false
+# Launcher templates. Placeholders:
+#   @TITLE@     program name for messages             FACEHARD 8.0
+#   @CONF@      DOSBox configuration file             dosbox_facehard.conf
+#   @FOLDER@    program folder inside the bundle      facehard
+#   @HOST_EXE@  the program's file name in the zip    FACEHD80.EXE
+#   @DOS_EXE@   the name DOS runs it by               FACEHD80.EXE
+#   @DOS_NAME@  the same without extension            FACEHD80
 
-[cpu]
-core = auto
-
-[autoexec]
-mount C .\\m79apclc
-C:
-@echo off
-echo.
-echo ===========================================================
-echo   Nathan Okun's M79APCLC
-echo   Run from inside the Okun Preservation Bundle.
-echo   Type EXIT to close DOSBox when done.
-echo ===========================================================
-echo.
-M79APCLC.EXE
-"""
-
-WIN_LAUNCHER_FACEHARD = (
+_WIN_LAUNCHER = (
     "@echo off\r\n"
-    "REM Launches Okun's FACEHARD inside DOSBox-Staging.\r\n"
-    'set HERE=%~dp0\r\n'
-    'set CONF=%HERE%dosbox_facehard.conf\r\n'
-    'set DBX_LOCAL=%HERE%dosbox-staging\\windows\\dosbox.exe\r\n'
-    'set DBX_INSTALLED=%LOCALAPPDATA%\\Programs\\DOSBox Staging\\dosbox.exe\r\n'
-    'if exist "%DBX_LOCAL%" (\r\n'
-    '    "%DBX_LOCAL%" -conf "%CONF%"\r\n'
-    ') else if exist "%DBX_INSTALLED%" (\r\n'
-    '    "%DBX_INSTALLED%" -conf "%CONF%"\r\n'
-    ') else (\r\n'
-    '    echo DOSBox-Staging not found.\r\n'
-    '    echo Install via:  winget install DOSBoxStaging.DOSBoxStaging\r\n'
-    '    echo or download from: https://dosbox-staging.github.io/\r\n'
-    '    pause\r\n'
-    ')\r\n'
+    "REM Launches Nathan Okun's @TITLE@ inside DOSBox-Staging.\r\n"
+    "REM Works from any folder: it first switches to the folder this file is\r\n"
+    "REM in, so the relative paths below never depend on where it was started.\r\n"
+    "setlocal\r\n"
+    'pushd "%~dp0"\r\n'
+    'if not exist "@FOLDER@\\@HOST_EXE@" goto missing\r\n'
+    'set "DBX=dosbox-staging\\windows\\dosbox.exe"\r\n'
+    'if exist "%DBX%" goto run\r\n'
+    'set "DBX=%LOCALAPPDATA%\\Programs\\DOSBox Staging\\dosbox.exe"\r\n'
+    'if exist "%DBX%" goto run\r\n'
+    "echo DOSBox-Staging not found.\r\n"
+    "echo Install via:  winget install DOSBoxStaging.DOSBoxStaging\r\n"
+    "echo or download from: https://dosbox-staging.github.io/\r\n"
+    "pause\r\n"
+    "popd\r\n"
+    "exit /b 1\r\n"
+    "\r\n"
+    ":run\r\n"
+    '"%DBX%" -conf "@CONF@" -c "mount C @FOLDER@" -c "C:" -c "@DOS_EXE@"'
+    ' -c "echo." -c "echo Type EXIT to close DOSBox, or @DOS_NAME@ to run the program again."\r\n'
+    "popd\r\n"
+    "exit /b 0\r\n"
+    "\r\n"
+    ":missing\r\n"
+    "echo @FOLDER@\\@HOST_EXE@ was not found next to this launcher.\r\n"
+    "echo Extract the whole zip first, then start the launcher from the extracted folder.\r\n"
+    "pause\r\n"
+    "popd\r\n"
+    "exit /b 1\r\n"
 )
 
-WIN_LAUNCHER_M79APCLC = WIN_LAUNCHER_FACEHARD.replace(
-    "dosbox_facehard.conf", "dosbox_m79apclc.conf"
-).replace("FACEHARD", "M79APCLC")
-
-
-MACOS_LAUNCHER_FACEHARD = """#!/bin/bash
-# Launches Okun's FACEHARD inside DOSBox-Staging on macOS.
+_POSIX_LAUNCHER_HEAD = """#!/bin/bash
+# Launches Nathan Okun's @TITLE@ inside DOSBox-Staging on @OS@.
+# Works from any folder: every path is built from this script's own location.
 HERE="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-CONF="$HERE/dosbox_facehard.conf"
+CONF="$HERE/@CONF@"
 
+if [ ! -f "$HERE/@FOLDER@/@HOST_EXE@" ]; then
+    echo "@FOLDER@/@HOST_EXE@ was not found next to this launcher."
+    echo "Extract the whole zip first, then start the launcher from the extracted folder."
+    read -r -p "Press Enter to exit..."
+    exit 1
+fi
+
+# launch <dosbox command...>: mount the program folder by absolute path and run it.
+launch() {
+    "$@" -conf "$CONF" \\
+        -c "mount C \\"$HERE/@FOLDER@\\"" -c "C:" -c "@DOS_EXE@" \\
+        -c "echo." -c "echo Type EXIT to close DOSBox, or @DOS_NAME@ to run the program again."
+}
+
+"""
+
+_MACOS_LAUNCHER = _POSIX_LAUNCHER_HEAD.replace("@OS@", "macOS") + """\
 if [ -d "$HERE/dosbox-staging/macos/DOSBox-Staging.app" ]; then
-    open -W -a "$HERE/dosbox-staging/macos/DOSBox-Staging.app" --args -conf "$CONF"
+    launch open -W -a "$HERE/dosbox-staging/macos/DOSBox-Staging.app" --args
 elif command -v dosbox-staging >/dev/null 2>&1; then
-    dosbox-staging -conf "$CONF"
+    launch dosbox-staging
 elif [ -d "/Applications/DOSBox-Staging.app" ]; then
-    open -W -a "/Applications/DOSBox-Staging.app" --args -conf "$CONF"
+    launch open -W -a "/Applications/DOSBox-Staging.app" --args
 else
     echo "DOSBox-Staging not found."
     echo "Install via:  brew install --cask dosbox-staging"
     echo "or download from:  https://dosbox-staging.github.io/"
-    read -p "Press Enter to exit..."
+    read -r -p "Press Enter to exit..."
 fi
 """
 
-MACOS_LAUNCHER_M79APCLC = MACOS_LAUNCHER_FACEHARD.replace(
-    "dosbox_facehard.conf", "dosbox_m79apclc.conf"
-).replace("FACEHARD", "M79APCLC")
-
-LINUX_LAUNCHER_FACEHARD = """#!/bin/bash
-# Launches Okun's FACEHARD inside DOSBox-Staging on Linux.
-HERE="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-CONF="$HERE/dosbox_facehard.conf"
-
+_LINUX_LAUNCHER = _POSIX_LAUNCHER_HEAD.replace("@OS@", "Linux") + """\
 if [ -x "$HERE/dosbox-staging/linux/dosbox" ]; then
-    "$HERE/dosbox-staging/linux/dosbox" -conf "$CONF"
+    launch "$HERE/dosbox-staging/linux/dosbox"
 elif command -v dosbox-staging >/dev/null 2>&1; then
-    dosbox-staging -conf "$CONF"
+    launch dosbox-staging
 elif command -v dosbox >/dev/null 2>&1; then
-    dosbox -conf "$CONF"
+    launch dosbox
 else
     echo "DOSBox-Staging not found."
     echo "Install via your package manager (apt/dnf/pacman) or:"
     echo "  https://dosbox-staging.github.io/"
-    read -p "Press Enter to exit..."
+    read -r -p "Press Enter to exit..."
 fi
 """
 
-LINUX_LAUNCHER_M79APCLC = LINUX_LAUNCHER_FACEHARD.replace(
-    "dosbox_facehard.conf", "dosbox_m79apclc.conf"
-).replace("FACEHARD", "M79APCLC")
+_PROGRAMS = {
+    "FACEHARD": {
+        "@TITLE@": "FACEHARD 8.0",
+        "@CONF@": "dosbox_facehard.conf",
+        "@FOLDER@": "facehard",
+        "@HOST_EXE@": "FACEHD80.EXE",
+        "@DOS_EXE@": "FACEHD80.EXE",
+        "@DOS_NAME@": "FACEHD80",
+    },
+    "M79APCLC": {
+        "@TITLE@": "M79APCLC",
+        "@CONF@": "dosbox_m79apclc.conf",
+        "@FOLDER@": "m79apclc",
+        "@HOST_EXE@": "M79apclc.exe",
+        "@DOS_EXE@": "M79APCLC.EXE",
+        "@DOS_NAME@": "M79APCLC",
+    },
+}
+
+
+def _fill(template: str, program: str) -> str:
+    text = template
+    for placeholder, value in _PROGRAMS[program].items():
+        text = text.replace(placeholder, value)
+    return text
+
+
+WIN_LAUNCHER_FACEHARD = _fill(_WIN_LAUNCHER, "FACEHARD")
+WIN_LAUNCHER_M79APCLC = _fill(_WIN_LAUNCHER, "M79APCLC")
+MACOS_LAUNCHER_FACEHARD = _fill(_MACOS_LAUNCHER, "FACEHARD")
+MACOS_LAUNCHER_M79APCLC = _fill(_MACOS_LAUNCHER, "M79APCLC")
+LINUX_LAUNCHER_FACEHARD = _fill(_LINUX_LAUNCHER, "FACEHARD")
+LINUX_LAUNCHER_M79APCLC = _fill(_LINUX_LAUNCHER, "M79APCLC")
 
 README_TXT = """OKUN PRESERVATION BUNDLE
 ========================
 
 This zip preserves Nathan Okun's original FACEHARD 8.0 and M79APCLC
-naval-armor-penetration calculation programs in a form that runs on any
-modern Windows / macOS / Linux system, indefinitely.
+naval-armor-penetration calculation programs, together with what is needed
+to run them under the DOSBox-Staging emulator on current Windows, macOS and
+Linux systems.
 
 Nathan Okun freely shared his decades of naval armor research
 with the historian and wargaming communities. This bundle ensures his
@@ -181,9 +239,12 @@ no longer run natively on modern operating systems.
 
 ----- HOW TO USE -----
 
-1. Extract this zip anywhere (Desktop, Documents, etc.).
+1. Extract this zip anywhere (Desktop, Documents, etc.). Extract ALL of it:
+   the launchers need the folders next to them.
 
-2. Make sure DOSBox-Staging is installed:
+2. Make sure DOSBox-Staging is available. If this zip has a dosbox-staging/
+   folder with a copy for your system, the launcher uses that copy and
+   nothing needs to be installed. Otherwise install it:
    - Windows:  winget install DOSBoxStaging.DOSBoxStaging
                (or download from https://dosbox-staging.github.io/)
    - macOS:    brew install --cask dosbox-staging
@@ -192,15 +253,18 @@ no longer run natively on modern operating systems.
 3. Double-click the launcher for the program you want:
    - Run_FACEHARD.bat / .command / .sh   -> opens FACEHARD in DOSBox
    - Run_M79APCLC.bat / .command / .sh   -> opens M79APCLC in DOSBox
+   The launchers can be started from any folder.
 
-4. Use the program as Nathan Okun designed it. Type EXIT when done to
-   close DOSBox.
+4. Use the program as Nathan Okun designed it. When you leave the program
+   you are at the DOSBox prompt: type EXIT to close DOSBox.
 
 ----- WHAT'S IN THE BUNDLE -----
 
 facehard/
   FACEHD80.EXE        Compiled FACEHARD 8.0 (face-hardened armor)
-  BRUN45.EXE          QuickBASIC 4.5 runtime (required by FACEHD80.EXE)
+  BRUN45.EXE          QuickBASIC 4.5 run-time module. FACEHD80.EXE loads it
+                      when it starts and stops with "Error in loading RTM"
+                      if it is not in this folder.
   FH80MAIN.BAS        Original source - main program
   FH80SBM1.BAS        Original source - subroutines (module 1)
   FH80SBM2.BAS        Original source - subroutines (module 2)
@@ -209,10 +273,17 @@ facehard/
 m79apclc/
   M79apclc.exe        Compiled M79APCLC (homogeneous ductile armor)
   M79apclc.bas        Original source
-  M79lprnt.exe        Companion print routine
+  M79lprnt.exe        Companion program: prints its table on a printer.
+                      DOSBox has no printer attached, and the program stops
+                      with "Device unavailable" when it starts to print, so
+                      it has no launcher.
   M79lprnt.bas        Companion source
+  BRUN45.EXE          QuickBASIC 4.5 run-time module, the same file as in
+                      facehard/. M79apclc.exe and M79lprnt.exe load it when
+                      they start and stop with "Error in loading RTM" if it
+                      is not in this folder.
 
-dosbox_facehard.conf  DOSBox-Staging config that auto-mounts and runs FACEHARD
+dosbox_facehard.conf  DOSBox-Staging display settings used by the FACEHARD launchers
 dosbox_m79apclc.conf  Same for M79APCLC
 
 Run_FACEHARD.{bat|command|sh}   Cross-platform launchers for FACEHARD
@@ -221,16 +292,24 @@ Run_M79APCLC.{bat|command|sh}   Cross-platform launchers for M79APCLC
 ATTRIBUTION.txt                 Full source attribution and credits
 README.txt                      This file
 
+To start a program without a launcher, give DOSBox the program folder as
+drive C: and run the EXE, for example:
+    dosbox -c "mount C <path to this folder>/facehard" -c "C:" -c "FACEHD80.EXE"
+
 ----- WITH GRATITUDE -----
 
 Nathan Okun gave the naval-history community the gift of his
 research, freely and persistently. This bundle is a small attempt to
 ensure that gift remains usable for future generations.
 
-For an active modernized GUI tool that uses faithful Python ports of
-Okun's calculations (validated bit-for-bit against the binaries in this
-bundle), see Alpheidae — the open-source successor to Nathan Okun's
-FACEHARD 8.0 — which ships alongside this preservation bundle.
+For an actively developed GUI tool built on Python ports of these two
+programs, see Alpheidae — the open-source successor to Nathan Okun's
+FACEHARD 8.0 — which ships alongside this preservation bundle. Its FACEHARD
+port reproduces both screens FACEHD80.EXE prints - its results and its
+ballistic-limits pages - character for character on more than 21,000
+real runs of the original program (kept in the Alpheidae source
+tree under tests/fixtures/facehard/bulk/ and replayed by
+tests/dosbox/fh_differential.py).
 """
 
 ATTRIBUTION_TXT = """ATTRIBUTION
@@ -242,14 +321,19 @@ M79APCLC programs unmodified, as he openly distributed them via:
 - http://navweaps.com/index_nathan/M79apdoc.php  (M79APCLC)
 
 Both programs were freely distributed by Mr. Okun for the benefit of the
-naval-history and wargaming communities for approximately 25 years prior
-to his passing in 2024. They remain his work; this bundle preserves them
-unmodified for continued accessibility.
+naval-history and wargaming communities. They remain his work; this bundle
+preserves them unmodified for continued accessibility.
+
+BRUN45.EXE, which sits beside the compiled programs, is not Mr. Okun's
+work: it identifies itself as "Microsoft (R) QuickBASIC Compiler Runtime
+Version 4.50, (C) Copyright Microsoft Corporation, 1982-1988". The compiled
+programs load it when they start and do not run without it.
 
 The wrapper components (DOSBox-Staging configurations, launcher scripts,
-README and attribution texts) are released under the MIT License along
-with the rest of the Alpheidae project. They contain
-no Okun-authored material.
+README and attribution texts) are part of the Alpheidae project and are
+released with it under the Creative Commons Attribution-NonCommercial 4.0
+International license (CC BY-NC 4.0). They contain no Okun-authored
+material.
 
 DOSBox-Staging itself is GPLv2-licensed; consult its bundled LICENSE if
 you redistribute the dosbox-staging/ subfolder.
@@ -267,6 +351,23 @@ including in particular:
 In gratitude.
 """
 
+# archive name -> text, for the files generated by this script.
+GENERATED_FILES = {
+    "dosbox_facehard.conf": DOSBOX_CONF_FACEHARD,
+    "dosbox_m79apclc.conf": DOSBOX_CONF_M79APCLC,
+    "Run_FACEHARD.bat": WIN_LAUNCHER_FACEHARD,
+    "Run_M79APCLC.bat": WIN_LAUNCHER_M79APCLC,
+    "Run_FACEHARD.command": MACOS_LAUNCHER_FACEHARD,
+    "Run_M79APCLC.command": MACOS_LAUNCHER_M79APCLC,
+    "Run_FACEHARD.sh": LINUX_LAUNCHER_FACEHARD,
+    "Run_M79APCLC.sh": LINUX_LAUNCHER_M79APCLC,
+    "README.txt": README_TXT,
+    "ATTRIBUTION.txt": ATTRIBUTION_TXT,
+}
+
+# macOS .command and Linux .sh need the executable bit.
+_EXECUTABLE_SUFFIXES = (".command", ".sh")
+
 
 def _find_local_windows_dosbox() -> Path | None:
     """Locate a Windows DOSBox-Staging installation on this machine."""
@@ -274,7 +375,7 @@ def _find_local_windows_dosbox() -> Path | None:
     local_appdata = os.environ.get("LOCALAPPDATA")
     if local_appdata:
         candidates.append(Path(local_appdata) / "Programs" / "DOSBox Staging")
-    program_files = os.environ.get("ProgramFiles")
+    program_files = os.environ.get("ProgramFiles")  # noqa: SIM112 — Windows' own spelling
     if program_files:
         candidates.append(Path(program_files) / "DOSBox Staging")
     for p in candidates:
@@ -338,6 +439,48 @@ def _bundle_dosbox_staging(zf: zipfile.ZipFile) -> int:
     return count
 
 
+def build_bundle(output_zip: Path, *, include_dosbox: bool = True) -> int:
+    """Write the bundle to `output_zip`, replacing a file already there.
+
+    `include_dosbox=False` leaves the DOSBox-Staging payload out even when
+    build/preservation_bundle/dosbox-staging/ is populated (the tests use it:
+    the payload is tens of megabytes and has nothing to do with what they
+    check). Returns the number of DOSBox-Staging files bundled.
+    """
+    missing = [k for k, v in OKUN_FILES.items() if not v.exists()]
+    if missing:
+        raise SystemExit(f"Missing Okun source files: {missing}")
+
+    output_zip.parent.mkdir(parents=True, exist_ok=True)
+    if output_zip.exists():
+        output_zip.unlink()
+
+    print(f"Building {output_zip} ...")
+    with zipfile.ZipFile(output_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        # Okun's original files (and the run-time module beside each program)
+        for archive_path, source_path in OKUN_FILES.items():
+            zf.write(source_path, archive_path)
+            print(f"  + {archive_path} ({source_path.stat().st_size:,} bytes)")
+
+        # DOSBox configs, launchers (three OS targets per program), texts
+        for name, content in GENERATED_FILES.items():
+            if name.endswith(_EXECUTABLE_SUFFIXES):
+                # zipfile preserves the perm bits we set via ZipInfo
+                info = zipfile.ZipInfo(name)
+                info.external_attr = 0o100755 << 16  # rwxr-xr-x
+                zf.writestr(info, content)
+                print(f"  + {name} (executable)")
+            else:
+                zf.writestr(name, content)
+                print(f"  + {name}")
+
+        # Bundle DOSBox-Staging payload if present
+        dbx_count = _bundle_dosbox_staging(zf) if include_dosbox else 0
+        if dbx_count > 0:
+            print(f"  + dosbox-staging/ ({dbx_count} files)")
+    return dbx_count
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument(
@@ -353,50 +496,7 @@ def main() -> None:
     if args.copy_local_windows_dosbox:
         _seed_local_windows_dosbox()
 
-    if not all(p.exists() for p in OKUN_FILES.values()):
-        missing = [k for k, v in OKUN_FILES.items() if not v.exists()]
-        raise SystemExit(f"Missing Okun source files: {missing}")
-
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    if OUTPUT_ZIP.exists():
-        OUTPUT_ZIP.unlink()
-
-    print(f"Building {OUTPUT_ZIP} ...")
-    with zipfile.ZipFile(OUTPUT_ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        # Okun's original files
-        for archive_path, source_path in OKUN_FILES.items():
-            zf.write(source_path, archive_path)
-            print(f"  + {archive_path} ({source_path.stat().st_size:,} bytes)")
-
-        # DOSBox configs
-        zf.writestr("dosbox_facehard.conf", DOSBOX_CONF_FACEHARD)
-        zf.writestr("dosbox_m79apclc.conf", DOSBOX_CONF_M79APCLC)
-        print("  + dosbox_facehard.conf, dosbox_m79apclc.conf")
-
-        # Launchers — three OS targets per program
-        zf.writestr("Run_FACEHARD.bat", WIN_LAUNCHER_FACEHARD)
-        zf.writestr("Run_M79APCLC.bat", WIN_LAUNCHER_M79APCLC)
-        # macOS .command and Linux .sh need executable bit; zipfile preserves
-        # the perm bits we set via ZipInfo
-        for name, content in [
-            ("Run_FACEHARD.command", MACOS_LAUNCHER_FACEHARD),
-            ("Run_M79APCLC.command", MACOS_LAUNCHER_M79APCLC),
-            ("Run_FACEHARD.sh",      LINUX_LAUNCHER_FACEHARD),
-            ("Run_M79APCLC.sh",      LINUX_LAUNCHER_M79APCLC),
-        ]:
-            info = zipfile.ZipInfo(name)
-            info.external_attr = 0o100755 << 16  # rwxr-xr-x
-            zf.writestr(info, content)
-            print(f"  + {name} (executable)")
-
-        zf.writestr("README.txt", README_TXT)
-        zf.writestr("ATTRIBUTION.txt", ATTRIBUTION_TXT)
-        print("  + README.txt, ATTRIBUTION.txt")
-
-        # Bundle DOSBox-Staging payload if present
-        dbx_count = _bundle_dosbox_staging(zf)
-        if dbx_count > 0:
-            print(f"  + dosbox-staging/ ({dbx_count} files)")
+    dbx_count = build_bundle(OUTPUT_ZIP)
 
     size_kb = OUTPUT_ZIP.stat().st_size / 1024
     size_mb = size_kb / 1024

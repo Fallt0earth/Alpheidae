@@ -1,0 +1,15 @@
+# source: NavWeaps (navweaps.com), page "Japan 40 cm/45 (16.1") 3rd Year Type", table "Range of APC projectiles"
+# url: https://www.navweaps.com/Weapons/WNJAP_161-45_3ns.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Range | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+2.5 degrees | 5,470 yards (5,000 m) | 2,247 fps (685 mps) | 3.4
+5.7 degrees | 10,940 yards (10,000 m) | 2,001 fps (610 mps) | 7.5
+9.2 degrees | 16,400 yards (15,000 m) | 1,768 fps (539 mps) | 11.8
+13.5 degrees | 21,870 yards (20,000 m) | 1,624 fps (495 mps) | 17.5
+18.8 degrees | 27,340 yards (25,000 m) | 1,526 fps (465 mps) | 24.5
+25.5 degrees | 32,810 yards (30,000 m) | 1,516 fps (462 mps) | 34.0
+43.0 degrees / (max elevation / of turret) | 42,350 yards (38,725 m) | --- | ---

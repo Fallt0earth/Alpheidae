@@ -11,21 +11,32 @@ shells:
     type: APCBC
     weight_lb: 1485.0
     weight_kg: 673.5
+    body_weight_lb: 1251.0  # 36 cm Type 91: 1,480 lb less cap + windshield 229 lb (USNTMJ O-19 Table IX)
     crh_external: 4.0
     crh_form: "4crh"
     cap_type: hard
     windscreen: true
     new_gun_mv_fps: 2543.0
+    avg_gun_mv_fps: 2526.0  # NavWeaps: "APC Type 91: 2,526 - 2,543 fps (770 - 775 mps)"; Campbell p.183 table headed 770 m/s
     fh80_nation_index: 6
-    fh80_projectile_index: 8
+    fh80_projectile_index: 9  # BAS JP #9 names "36, 41, & 46cm Type 91/1 APC" - see notes
+    notes: |
+      FH80 class JP #9 (FH80SBM1.BAS:934): "30.5 & 51cm (Proposed) & 36, 41, & 46cm Type 91/1 APC with Cap Head(1931-45)".
+      Named by Okun: "36, 41, & 46cm Type 91/1 APC with Cap Head".
+      Earlier 36 cm shells are other classes: JP #8 "20 (1928-45), 36, & 41cm Mk 6/Type 88 APC(= Brit. Mk 5 w/Cap Head) (1928-31)"; JP #7 "36/41cm hard-capped APC (= British Mark 5 APC)(2.5% Shimose filler)(1921-28)"; JP #6 "14-in (36cm) British pre-Jutland APC (3.16% Shimose filler) (1912-21)".
+      Evidence: NavWeaps: "APC No. 6 was redesignated as the Type 88 on 6 April 1931. On that same date, the improved APC Type 91 was adopted." The Type 88 is the lighter shell - "APC No. 6 / Type 88 - 1,400 lbs. (635 kg)" (https://www.navweaps.com/Weapons/WNJAP_14-45_t41.php).
     fuze: "base, long-delay"
     fuze_delay_s: 0.4
     _sources:
       - source: "navweaps.com/Weapons/WNJAP_14-45_t41.php"
         url: "http://navweaps.com/Weapons/WNJAP_14-45_t41.php"
+      - source: "Body weight: USNTMJ Report O-19, Table IX p.30 (Docs/test_validation_data/usntmj_type91_projectile_data.csv): 36cm weight 1,480 lb, cap and windshield 229 lb (15.5%)"
+        url: "https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf"
+range_table_ids:
+  - jp_36cm_45_t41__type91_apc__mv2526
 _sources:
   - source: "Reference Doc §4.4"
 notes: |
   Kongo/Fuso/Ise classes' main armament. Bourrelet 13.970 in. Originally
   British-supplied (Vickers EOC) and built under licence in Japan. WWII-era
-  shell was the Type 91 APC (FH80 projectile 8 in the Japanese table).
+  shell was the Type 91 APC (FH80 projectile 9 in the Japanese table).

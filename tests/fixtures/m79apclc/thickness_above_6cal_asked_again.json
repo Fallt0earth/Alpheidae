@@ -1,0 +1,17 @@
+{
+  "name": "thickness_above_6cal_asked_again",
+  "inputs": {
+    "name": "thickness_above_6cal_asked_again",
+    "diameter_in": 3.0,
+    "weight_lb": 15.0,
+    "plate_thickness_in": 18.0001,
+    "plate_quality_factor": 1.0,
+    "obliquity_deg": 0.0,
+    "striking_velocity_fps": 1500.0,
+    "pct_elongation": 25.0
+  },
+  "expected_nbl_fps": null,
+  "printed": null,
+  "reprompt": "TA",
+  "raw_output": " NAVY BALLISTIC LIMIT, ENERGY, EXIT ANGLE, & REMAINING VELOCITY FOR PROJECTILES\n LIKE WWII U.S. ARMY 3-INCH M79 AP SHOT (TANGENT OGIVE W/1.667-CALIBER RADIUS)\n VS WWII U.S. NAVY CLASS 'B' ARMOR OR S.T.S. OF 115,000 P.S.I. TENSILE STRENGTH\n (THIS ARMOR HAS A PLATE QUALITY FACTOR OF 1.00 & A PERCENT ELONGATION OF 25%)\n\nPress RETURN with no entry to repeat previously entered value.\nThis program assumes no projectile damage ever occurs.  The projectile has no\n  AP cap, hood, or windscreen, and no explosive filler cavity, only a tracer.\n  Its nose shape is in the middle between long-point WWI & blunt WWII designs.\nAt the Navy Ballistic Limit, the hole in the plate back is always circular if\n  the impact obliquity is up to 45 degrees.  Above 45 degrees the hole becomes\n  more and more elongated along the forward direction in the obliquity plane.\nLinear interpolation is used here to be compatible with all other nose shape\n  computation formulae.  Error is negligible.\n\nProjectile Diameter (Inches): 3.0\nProjectile Total Weight (Pounds): 15.0\n\nMAXIMUM ALLOWED PLATE THICKNESS IS 6 CALIBERS = 18 INCHES\nMINIMUM ALLOWED PLATE THICKNESS IS .001 CALIBER = .003 INCH\n\nPlate Thickness (Inches): 18.0001\nPlate Thickness (Inches): 1.0\nPLATE THICKNESS IN CALIBERS = .3333333 \nPlate Quality Factor (Dimensionless): 0.0\nPlate Quality Factor (Dimensionless): 1500.0\nObliquity (Degrees) (80 Degrees Maximum): 25.0\nStriking Velocity (Feet/Second) (3500 Feet/Second Maximum): \nInput past end of file in module M79APCLC at address 01A3:0689\n"
+}

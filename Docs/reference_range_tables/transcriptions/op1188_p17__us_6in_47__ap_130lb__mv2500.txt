@@ -1,0 +1,28 @@
+# source: Ordnance Pamphlet 1188, Abridged Range Tables for U.S. Naval Guns, Bureau of Ordnance, 13 June 1944
+# url: https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf
+# printed_page: 17
+# pdf_page: 25
+# heading: 6-IN. 47-CAL. GUN / 130-Lb. A. P. Projectile / I. V. 2500 f. s. / (Service Charge)
+# footer: Data from O. P. 830 (1st Rev.)
+# drift_twist: 1/25
+# note: the last two rows (26,000 and 24,000 yd at 50 deg 22' and 59 deg 22') are the high-angle branch past the 26,118-yd maximum range
+# read: by eye from the page image on 2026-12-17; every row's digits then compared with the PDF's OCR text layer
+# columns: range_yd | elev_dm | fall_dm | tof_s | vstrike_fps | drift_yd | danger_yd | max_ord_ft
+# conventions: angles are 'degrees minutes' exactly as printed; '-' = no degrees printed (under 1 degree) or a blank cell
+1,000 | - 27.6 | - 29 | 1.23 | 2,374 | 0.2 | 1,000 | 6
+2,000 | - 56.9 | 1 02 | 2.53 | 2,252 | .7 | 515 | 26
+4,000 | 2 02.7 | 2 21 | 5.35 | 2,019 | 3 | 170 | 114
+6,000 | 3 19.8 | 4 09 | 8.51 | 1,799 | 8 | 94 | 291
+8,000 | 4 50.4 | 6 30 | 12.07 | 1,600 | 16 | 59 | 587
+10,000 | 6 39.1 | 9 40 | 16.15 | 1,428 | 29 | 39 | 1,052
+12,000 | 8 49.2 | 13 42 | 20.74 | 1,289 | 47 | 27 | 1,746
+14,000 | 11 24.6 | 18 38 | 25.89 | 1,189 | 74 | 20 | 2,740
+16,000 | 14 28.9 | 24 18 | 31.62 | 1,129 | 110 | 15 | 4,120
+18,000 | 18 06 | 30 26 | 37.92 | 1,102 | 158 | 11 | 5,980
+20,000 | 22 20 | 36 38 | 44.86 | 1,102 | 221 | 9 | 8,430
+22,000 | 27 17 | 42 49 | 52.63 | 1,119 | 304 | 7 | 11,640
+24,000 | 33 30 | 49 15 | 61.95 | 1,149 | 422 | 6 | 16,090
+26,000 | 44 24 | 58 07 | 77.27 | 1,209 | 656 | 4 | 24,650
+26,118 | 47 29 | 60 13 | 81.3 | 1,222 | 726 | 4 | 27,190
+26,000 | 50 22 | 62 11 | 84.9 | 1,235 | 792 | 4 | 29,520
+24,000 | 59 22 | 68 08 | 95.1 | 1,272 | 994 | 3 | 36,650

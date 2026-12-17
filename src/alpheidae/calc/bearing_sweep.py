@@ -1,43 +1,51 @@
 """Bearing sweep — runs a kernel across all relative bearings.
 
 Implements the v1.6 historian-feedback "wind-rose" pen-vs-bearing
-visualization. Sweeps target_angle (US convention) from 0° (bow/stern-on)
-to 90° (perfect broadside) and mirrors to 4 quadrants, producing one row
-per discrete bearing in [0°, 360°).
+visualization: one row per relative bearing of the FIRER from the target's
+bow, clockwise, in [0°, 360°).
 
 Pure-Python; no Qt dependency. The GUI bearing-sweep tab consumes the
 output via a QAbstractTableModel; the CSV export consumes the same rows.
 
-The bearing → target_angle mapping uses standard 4-fold symmetry,
-assuming the ship is symmetric port/starboard and fore/aft (a reasonable
-approximation for belt-armor analysis):
+Bearing → geometry:
 
-    target_angle_deg(bearing_deg) = abs(((bearing + 90) mod 180) - 90)
+    bearing   0°            target bow-on to the firer   target_angle   0°
+    bearing  90°            firer on the starboard beam  target_angle  90°
+    bearing 180°            target stern-on              target_angle 180°
+    bearing 270°            firer on the port beam       target_angle  90°
 
-So:
-    bearing   0° (bow-on)         → target_angle 0°
-    bearing  45°                   → target_angle 45°
-    bearing  90° (broadside SB)   → target_angle 90°
-    bearing 135°                   → target_angle 45°
-    bearing 180° (stern-on)        → target_angle 0°
-    bearing 270° (broadside PT)   → target_angle 90°
+i.e. target_angle = bearing on the starboard side and 360° − bearing on the
+port side. The sweep is ONE physical situation looked at from every bearing.
+The ship is taken to be built symmetric port/starboard, so belt and deck
+inclination, hull flare (a forward plate faces the bow on both sides) and
+target pitch carry over unchanged to the port side. Two inputs do not:
 
-The fixed non-azimuthal angle inputs (AoF, belt inclination, deck
-inclination, target pitch/heel, yaw, hull flare) are kept constant
-across the sweep.
+  * HEEL belongs to the ship. The base `target_heel_deg` describes the
+    starboard side (+ve = heeled toward a firer to starboard), so for
+    port-side bearings its sign is flipped — a ship listing to starboard shows
+    its port side high.
+  * YAW belongs to the shell. The reducer's `yaw_deg` is +ve toward the
+    target's bow; the base value describes a starboard-side hit. A shell with
+    that same attitude striking the port side is yawed toward the STERN (the
+    bow lies on the firer's other hand), so the sign is flipped there too.
 
-Performance: the kernel runs once per unique target_angle (typically
-91 calls for step=1.0°, 181 for step=0.5°), and the bearing axis is
-expanded by lookup to 360/step rows.
+Nothing is mirrored fore-and-aft: with hull flare or pitch the bow and stern
+quarters genuinely differ, and the reducer handles target angles past the beam
+directly.
+
+Performance: the kernel runs once per unique (target_angle, heel, yaw)
+triple — one side of the ship when neither heel nor yaw is set, since the
+port side then repeats the starboard — and the bearing axis is expanded by
+lookup.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, replace
 
 from alpheidae.calc.kernels import PenetrationKernel, ShotInputs
-from alpheidae.calc.result import Applicability, BoundedResult, Result
+from alpheidae.calc.result import BoundedResult, Result
+from alpheidae.calc.uncertainty import _ArmorRegistry, compute_shot
 from alpheidae.geometry.compound_angle import (
     DetailedAngleInputs,
     ObliquityBreakdown,
@@ -58,12 +66,17 @@ class BearingSweepRow:
 
 
 def bearing_to_target_angle(bearing_deg: float) -> float:
-    """Map a bearing in [0, 360) to the equivalent target_angle in [0, 90].
+    """Map a relative bearing in [0, 360) to the US target angle in [0, 180].
 
-    Uses 4-fold symmetry. Inputs outside [0, 360) are wrapped via mod 360.
+    Starboard-side bearings (0-180°) are the target angle itself; port-side
+    bearings mirror onto it. Inputs outside [0, 360) are wrapped via mod 360.
     """
     b = bearing_deg % 360.0
-    return abs(((b + 90.0) % 180.0) - 90.0)
+    return b if b <= 180.0 else 360.0 - b
+
+
+def _is_port_side(bearing_deg: float) -> bool:
+    return (bearing_deg % 360.0) > 180.0
 
 
 def sweep_full_circle(
@@ -72,76 +85,77 @@ def sweep_full_circle(
     base_angle_inputs: DetailedAngleInputs,
     *,
     step_deg: float = 1.0,
+    registry: _ArmorRegistry | None = None,
 ) -> list[BearingSweepRow]:
     """Sweep relative bearing across [0°, 360°) at ``step_deg`` increments.
 
     For each bearing:
-      1. Map bearing → target_angle via 4-fold symmetry.
-      2. Build a DetailedAngleInputs replacing target_angle_deg.
+      1. Map bearing → target angle (and flip the heel sign on the port side).
+      2. Build a DetailedAngleInputs with that target angle / heel.
       3. Reduce to net obliquity.
       4. Build a ShotInputs replacing obliquity_deg + obliquity_breakdown.
-      5. Run the kernel (caught: ValueError / NotImplementedError become
-         refusal_reason on a row whose result is None).
+      5. Run the kernel through `uncertainty.compute_shot` (without the
+         V-band bracket). A kernel refusal — a NaN Result frame — becomes a
+         row whose result is None with the reason in refusal_reason; so does
+         a bearing from which the shell cannot reach the plate's outer face
+         at all (no kernel call). An armor with undocumented plate quality
+         gives BoundedResult rows when `registry` is supplied to resolve its
+         neighbor armors, refusal rows otherwise — never a central value.
       6. Record one BearingSweepRow per bearing.
-
-    Caches per-target-angle kernel results so the kernel runs once per
-    unique target_angle value (90/step + 1 calls for the [0, 90] axis).
-    The bearing axis is then expanded by lookup to 360/step rows.
 
     The base inputs' ``obliquity_deg`` and ``target_angle_deg`` are both
     overwritten per row — callers may pass any sentinel value for them.
 
     Raises:
-        ValueError: if step_deg ∉ (0, 90].
-        ValueError: if 90 / step_deg is not an integer (within 1e-9 fp
-            tolerance) — the quadrant symmetry cache holds target angles at
-            multiples of step_deg, so a step that divides 360 but not 90
-            (e.g. 8°) would silently snap bearings to wrong cached angles
-            (bearing 96° → true target angle 84° → snapped to 80°).
+        ValueError: if step_deg ∉ (0, 180] or does not divide 360° evenly
+            (within 1e-9 fp tolerance).
     """
-    if step_deg <= 0.0 or step_deg > 90.0:
-        raise ValueError(f"step_deg must be in (0, 90]; got {step_deg}")
-    n_quadrant_f = 90.0 / step_deg
-    if abs(n_quadrant_f - round(n_quadrant_f)) > 1e-9:
+    if step_deg <= 0.0 or step_deg > 180.0:
+        raise ValueError(f"step_deg must be in (0, 180]; got {step_deg}")
+    n_bearings_f = 360.0 / step_deg
+    if abs(n_bearings_f - round(n_bearings_f)) > 1e-9:
         raise ValueError(
-            f"step_deg={step_deg} does not divide 90° evenly; "
+            f"step_deg={step_deg} does not divide 360° evenly; "
             "use 0.5, 1.0, 2.0, 5.0, etc."
         )
-    n_bearings = int(round(360.0 / step_deg))
+    n_bearings = round(n_bearings_f)
 
-    # 1. Unique-target_angle cache, quantized to step_deg precision.
-    cache: dict[float, BearingSweepRow] = {}
-    n_unique = int(round(90.0 / step_deg)) + 1
-    for i in range(n_unique):
-        ta = round(min(i * step_deg, 90.0), 6)
-        ang = replace(base_angle_inputs, target_angle_deg=ta)
+    cache: dict[tuple[float, float, float], BearingSweepRow] = {}
+
+    def _row_for(ta: float, heel: float, yaw: float) -> BearingSweepRow:
+        key = (ta, heel, yaw)
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+        ang = replace(
+            base_angle_inputs, target_angle_deg=ta, target_heel_deg=heel, yaw_deg=yaw)
         breakdown = reduce_to_net_obliquity(ang)
         inputs = replace(
             base_shot_inputs,
             obliquity_deg=breakdown.theta_net_deg,
             obliquity_breakdown=breakdown,
         )
-        try:
-            result = kernel.compute(inputs)
-            refusal_reason: str | None = None
-            # Kernels also refuse without raising: a NaN Result frame
-            # (FACEHARD/Krupp/M79) or a computed-anyway Result carrying
-            # Applicability.REFUSE (De Marre outside its envelope). Treat
-            # both as refusal rows so the wind rose doesn't render nan/
-            # out-of-envelope values as Y/N verdicts.
-            if isinstance(result, Result) and (
-                math.isnan(result.naval_limit_fps)
-                or result.applicability.level is Applicability.REFUSE
-            ):
-                refusal_reason = (
-                    result.applicability.message or "kernel refused"
-                )
-                result = None
-        except (ValueError, NotImplementedError) as e:
+        result: Result | BoundedResult | None
+        refusal_reason: str | None
+        if not breakdown.can_strike:
             result = None
-            refusal_reason = str(e)
-        # The cache row carries bearing=NaN; bearing is set per expansion below.
-        cache[ta] = BearingSweepRow(
+            refusal_reason = (
+                f"net angle {breakdown.theta_net_deg:.1f}° ≥ 90°: the shell "
+                "cannot reach this plate's outer face from this bearing"
+            )
+        else:
+            # compute_shot never raises for a refusable shot (it returns a
+            # refusal frame), so there is nothing to catch here.
+            result = compute_shot(kernel, inputs, registry, full_bracket=False)
+            refusal_reason = None
+            if isinstance(result, Result) and result.is_refused:
+                refusal_reason = result.applicability.message or "kernel refused"
+                result = None
+            elif isinstance(result, BoundedResult) and not result.has_any_bound:
+                refusal_reason = result.reason
+                result = None
+        # The cache row carries bearing=NaN; bearing is set per expansion.
+        row = BearingSweepRow(
             bearing_deg=float("nan"),
             target_angle_deg=ta,
             obliquity_breakdown=breakdown,
@@ -149,16 +163,18 @@ def sweep_full_circle(
             result=result,
             refusal_reason=refusal_reason,
         )
+        cache[key] = row
+        return row
 
-    # 2. Expand to bearings via the symmetry mapping.
+    base_heel = base_angle_inputs.target_heel_deg
+    base_yaw = base_angle_inputs.yaw_deg
     rows: list[BearingSweepRow] = []
     for j in range(n_bearings):
         bearing = round(j * step_deg, 6)
         ta = round(bearing_to_target_angle(bearing), 6)
-        cached = cache.get(ta)
-        if cached is None:
-            # Snap to nearest cached key (handles fp rounding at edges).
-            ta_nearest = min(cache.keys(), key=lambda k: abs(k - ta))
-            cached = cache[ta_nearest]
-        rows.append(replace(cached, bearing_deg=bearing))
+        port = _is_port_side(bearing)
+        # `x if x == 0 else -x` keeps +0.0 so both sides share a cache row.
+        heel = -base_heel if (port and base_heel != 0.0) else base_heel
+        yaw = -base_yaw if (port and base_yaw != 0.0) else base_yaw
+        rows.append(replace(_row_for(ta, heel, yaw), bearing_deg=bearing))
     return rows

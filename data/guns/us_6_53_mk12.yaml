@@ -17,6 +17,7 @@ shells:
     weight_lb: 105.0
     weight_kg: 47.6
     body_weight_lb: ~
+    # NPG Report 4-46, Table I (DTIC AD0310002; Docs/test_validation_data/npg_4-46_table1_projectile_data_selected.csv) prints the hood and windshield of the 6-in Common Mk 27 by Mod; body weight 95.4 lb (Mods 1 and 8), 92.8 (Mods 3 and 4), 93.8 (Mods 5 and 6), 94.2 (Mod 7); Mod 2 is not legible. The record names no Mod, so none is entered here: enter the Mod's own figure when running FACEHARD.
     burster_lb: 2.20
     burster_type: ExplosiveD
     length_in: 27.0
@@ -29,7 +30,11 @@ shells:
     fuze: USN BD (base, 0.035 s)
     fuze_delay_s: 0.035
     fh80_nation_index: 1
-    fh80_projectile_index: 1  # APPROXIMATION — nearest US SP Common entry; flag as soft-cap not APC
+    fh80_projectile_index: 14  # BAS US #14 names "6-in Mk 27-1-6 Special Common" - see notes
+    notes: |
+      FH80 class US #14 (FH80SBM2.BAS:1351): "6-in Mk 27-1-6 Special Common (= US Army AP) (2.1-2.4% Ex.D filler)(1933-45)".
+      Named by Okun: "6-in Mk 27-1-6 Special Common".
+      The menu names Mods 1-6. Okun's class is hooded, with no AP cap (APCAP = -1, FH80SBM1.BAS:153); NavWeaps: "Special Common Mark 27 had a windscreen and a thin cap and the shell body was strengthened to enhance its armor piercing qualities." (https://www.navweaps.com/Weapons/WNUS_6-53_mk12.php).
     _sources:
       - source: 'NavWeaps "USA 6\"/53 (15.2 cm) Marks 12, 14, 15 and 18"; BuOrd OP 1188 page 24; USN armor penetration curves 1942 (Friedman, "US Naval Weapons")'
         url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
@@ -47,12 +52,14 @@ shells:
     _sources:
       - source: 'NavWeaps WNUS_6-53_mk12; BuOrd OP 1188 p.27'
         url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
-range_table_ids: []
+range_table_ids:
+  - us_6in_53_mk12__sp_common_mk27__mv3000
+  - us_6in_53_mk12__hc_mk34__mv3000
 _sources:
   - source: 'NavWeaps page WNUS_6-53_mk12 (last updated 2025-11-26)'
     url: 'http://www.navweaps.com/Weapons/WNUS_6-53_mk12.php'
 notes: |
   USER BRIEF mentioned "Mk 27 AP, Mk 28 Common" — the actual designations per NavWeaps and BuOrd OP 1188 are SP Common Mk 27 (the AP-class round, with thin cap and windscreen) and HC Mk 34 (high-capacity). There is no Mk 28 Common for this gun. Common Mk 20 was retained for the older 6"/50 and not generally issued to 6"/53 in WWII.
   Common Mk 24 was a submarine-only variant (windshield, no cap).
-  fh80_projectile_index = 1 (APPROXIMATION) — Mk 27 is soft-capped SP Common; FACEHARD may overestimate against face-hardened plate. Flag for uncertainty.
+  FH80 mapping: see the shell notes (BAS US #14 names the 6-in Mk 27 Special Common).
   USS Trenton (CL-11) 1924 powder-bag flash accident and USS Marblehead (CL-12) 1936 breech burst are documented casualties — context only, not modeled.

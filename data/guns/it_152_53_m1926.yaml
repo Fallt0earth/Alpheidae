@@ -28,7 +28,12 @@ shells:
     fuze: BD (base)
     fuze_delay_s: 0.030
     fh80_nation_index: 5
-    fh80_projectile_index: 5  # APPROXIMATION
+    fh80_projectile_index: 12  # BAS IT #12 by class (Italian-design 15-38cm APC) - see notes
+    notes: |
+      FH80 class IT #12 (FH80SBM1.BAS:912): "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
+      By class, not named by Okun: IT #12 is the menu's only Italian-design APC class, and the calibre range it names (15-38cm) includes this gun.
+      Evidence: NavWeaps: "APC | Palla [Ball] da 152/53" (https://www.navweaps.com/Weapons/WNIT_6-53_m1926.php); Campbell, Naval Weapons of World War Two (1985), p.318: "In 152mm (6in) guns a return was made to 'shot' with a 1.86% burster.". The burster is just under the menu's 2-2.9%.
+      Okun dates the class 1931-45; the gun notes state that this is the same Palla projectile as the 152/55 Models 1934/1936 fired.
     _sources:
       - source: 'NavWeaps "Italy 152 mm/53 (6\") Models 1926 and 1929"; Direttive e norme per l\u0027impiego della Squadra Navale; Campbell; Colliva, "Questioni Di Tiro"'
         url: 'http://www.navweaps.com/Weapons/WNIT_6-53_m1926.php'
@@ -54,4 +59,4 @@ notes: |
   Original design MV was 3,281 fps (1,000 mps); operationally derated to 2,789 fps (850 mps) in two steps to reduce dispersion. FACEHARD calculations should use the derated MV for service conditions; the 1,000 mps figure is for new-gun trials only.
   Same Palla APC projectile as 152/55, so vertical armor penetration table from Mariperman applies (see IT_152_55_m1934 notes).
   Mod 1926 (Ansaldo, da Barbiano class only) had ROF of 4 rpm; Mod 1929 (OTO, all later Condottieri) reached 5–8 rpm.
-  fh80_projectile_index = 5 (APPROXIMATION).
+  FH80 mapping: see the shell notes (IT #12, the BAS menu's Italian-design 15-38cm APC class).

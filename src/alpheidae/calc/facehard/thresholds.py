@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from alpheidae.calc.facehard.qb import f32
+
 
 class ThinThresholds(NamedTuple):
     thin: float
@@ -27,7 +29,7 @@ class ThinThresholds(NamedTuple):
 
 def get_thin_thresholds(thkthn: int) -> ThinThresholds:
     if thkthn == 1:
-        return ThinThresholds(thin=0.35, truthin=0.25)
+        return ThinThresholds(thin=f32(0.35), truthin=f32(0.25))
     if thkthn == 2:
-        return ThinThresholds(thin=0.45, truthin=0.35)
-    return ThinThresholds(thin=0.55, truthin=0.45)
+        return ThinThresholds(thin=f32(0.45), truthin=f32(0.35))
+    return ThinThresholds(thin=f32(0.55), truthin=f32(0.45))

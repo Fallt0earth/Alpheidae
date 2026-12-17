@@ -7,4 +7,4 @@ The FACEHARD kernel is a Python port of Nathan Okun's FACEHARD 8.0
 freely-shared naval armor research.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"

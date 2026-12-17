@@ -1,0 +1,37 @@
+id: us_6in_53_mk12__sp_common_mk27__mv3000
+gun_id: US_6_53_mk12
+shell_id: US_SP_Common_Mk27
+mv_fps: 3000.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.24: \"6-IN. 53-CAL. GUN / 105-Lb., 4.5-Cal. Common Projectile / I. V. 3000 f. s. / (Service Charge)\"; page footer \"Data from O. P. 112\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_6-53_mk12.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.24 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p24__us_6in_53__common_105lb_4_5cal__mv3000.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  14 rows, all that the page prints (to 26,000 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 3000 f. s. (Service Charge) for the 105-lb,
+  4.5-calibre Common projectile; NavWeaps identifies this table (OP 1188 p.24) with the
+  Special Common Mark 27 and Common Mark 24, both 27.0 in (4.5 calibres) long. OP 1188 p.23 is
+  a separate table for the shorter 3.8-calibre Common and is not used.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps' seven rows agree with OP 1188 in every cell. Details in
+  Docs/range_table_verification.md.

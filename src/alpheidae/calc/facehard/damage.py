@@ -1,47 +1,33 @@
 """Post-impact damage state machine for FACEHARD.
 
-Phases 1+2 port covering:
-  - Deflection angle EX (FH80SBM1.BAS:762-783 DEFLECCALC, FH80MAIN.BAS:1190-1280)
-  - Plug weights (FH80SBM1.BAS:1051-1088 PLUGCALC)
-  - Energy/momentum chain to VR (FH80MAIN.BAS:1471-1545)
-  - PENTYP classification (FH80SBM2.BAS:827-927 PENVRVPLGCALC)
-  - Damage-flag chain NSBRK / BRK / BDYDM (FH80SBM2:606 NOSEDAM,
-    FH80SBM2:554 NOSEBROKE, FH80SBM1:654 BENDLOGIC, FH80SBM2:219 DOCRTGOOD,
-    orchestrated per FH80MAIN.BAS:1294-1411 DAMAGECALC label).
+Ports FACEHD80's "usual results" computation:
+  - EX / PENFLG / OBDF   (FH80MAIN.BAS:976-988, 1194-1280; DEFLECCALC
+                          FH80SBM1.BAS:762-783)
+  - damage flags NSBRK / BRK / BDYDM / CRTGD (DAMAGECALC, FH80MAIN.BAS:
+    1294-1411, with SHATRDAM, NOSEDAM, NOSEBROKE, DOCRTGOOD, BENDLOGIC)
+  - plug weights          (PLUGCALC, FH80SBM1.BAS:1051-1088)
+  - energy / momentum chain to the remaining velocities (FINALRESULTS,
+    FH80MAIN.BAS:1441-1545)
+  - PENTYP                (PENVRVPLGCALC, FH80SBM2.BAS:827-927)
+  - the effective ballistic limit (SETUPSECPG — see effective_velocity.py)
+  - RESULTSPRINT's final BRK / BDYDM rule (FH80MAIN.BAS:1569-1571)
+  - the final page-2 row markers (DOCRTGOOD's moves, FH80SBM2.BAS:237-246)
 
-PHASE 2 SCOPE — closure status (originally documented in v1.3 CHECKPOINT,
-updated through v1.6):
-  - SHAT detection — CLOSED v1.4 Item 1. SHAT/NSSHAT detected upstream by
-    detect_shat_state() and stored in BL intermediates; SHAT=1 sub-trees
-    fire under dispatch parity.
-  - VITRU — CLOSED v1.4 Item 2. Full PNI/POIMOD chain ported in
-    nbl_pipeline.py:1338-1345; sentinel -1 when PNL=PNI ∧ CRITAGL≠0.
-  - VDFUSEDPR / SHATVDFPR — CLOSED. MODIFYVDF (FH80SBM2.BAS:478-552) writes
-    both to BL intermediates; the residual-velocity path here reads them
-    via get(). Falls back to VDFSTD only when called against legacy BL
-    output (no MODIFYVDF), matching BAS:490 default behavior.
-  - VSCRIT — CLOSED v1.5 Item 9 + v1.6. BL formula (BAS:925) ported; this
-    module reads VSCRIT from intermediates rather than hardcoding 0.
-  - HF flag (no-pen above OB 70°) — not modelled; the BL kernel raises
-    NotImplementedError above 70° so HF=0 is the only callable case.
-  - CURVED-PLATE rule (CURV input → CRVFLAG → CRVRL): plumbed via
-    inputs.curved_plate (v1.6). CRVFLAG computed at BL stage matches
-    BAS:978-979 and propagates here via intermediates. The SETMINEV
-    dispatch alternative for curved plates above 45° (BAS:2018-2028 +
-    DAMAGESETUP NOTEFLAG 2/3/4) — CLOSED: ported in
-    effective_velocity.py and appended here as the MINEV intermediates,
-    ebl_line, and ebl_notes; verbatim EBL parity vs FACEHD80.EXE covered
-    by test_facehard_effective_bl_parity_vs_exe including two dedicated
-    curved-plate fixtures.
-  - ARMORBACK (backing materials) — CLOSED v1.6. Wood / cement / metal
-    backing layers add to TEFF in nbl_pipeline.py per BAS:241-263 formulae.
-    OBHDSAPCAP plumbed via inputs.proj.caphd + inputs.caphd_removed
-    (v1.5/v1.6).
+All of it reads the SHAT / NSSHAT / CART / HF state, the dispatched limits
+and the MODIFYVDF factors from the ballistic-limit pipeline's intermediates.
+
+Numerics follow FACEHD80: SINGLE-precision stores (qb.f32), the literal
+57.29578 for degrees per radian, and no error handler. In two corners the
+BAS takes SQR of a negative energy; what the program then does (see qb.py)
+is reproduced instead of clamping to zero: below the damage-state holing
+limit it stops with "Illegal function call" (qb.BasicRuntimeError here), and
+between the Navy limit and the damage-state Navy limit it prints "Projectile
+Remaining Velocity NOT DEFINED".
 
 With gratitude to Nathan Okun for sharing his work. This module ports the post-impact
 mechanics of FACEHARD 8.0; the historian end-user gets ricochet/holing/
 penetration outcomes, plug weights, residual velocities, and deflection
-angles consistent with FH80's printed second-page output.
+angles consistent with FH80's printed output.
 """
 
 from __future__ import annotations
@@ -52,9 +38,19 @@ from dataclasses import dataclass, field
 from alpheidae.calc.facehard.armor_info import FH80ArmorParams
 from alpheidae.calc.facehard.effective_velocity import compute_effective_bl
 from alpheidae.calc.facehard.projectile_data import FH80Projectile
+from alpheidae.calc.facehard.qb import BasicRuntimeError, f32, qb_div, qb_pow, qb_sqr
 
-# Conversion: radians ↔ degrees (BAS hardcodes 57.29578)
-DEG_PER_RAD = 57.29578
+# Conversion: radians ↔ degrees — the BAS writes the SINGLE literal 57.29578
+DEG_PER_RAD = f32(57.29578)
+
+__all__ = [
+    "PENTYP_LABELS",
+    "PENTYP_LINES",
+    "BasicRuntimeError",
+    "DamageInputs",
+    "DamageOutputs",
+    "compute_facehard_damage",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -76,8 +72,8 @@ class DamageOutputs:
 
     pentyp: int                 # 0..6 per FH80SBM2.BAS:793-818 SUB PENPRINT
     penflg: int                 # 0=no pen, 1=partial pen, 2=complete pen
-    ex_deg: float               # Deflection angle EX (degrees from impact OB)
-    obdf_deg: float             # Post-impact obliquity OB - EX (degrees)
+    ex_deg: float               # EX — exit angle from the plate normal (degrees)
+    obdf_deg: float             # OBDF = OB - EX — the deflection (degrees)
     ob45: float                 # Fraction of (OB - EXMIN) > 45° (0..1+)
     normplugwt_lb: float        # Normal plug weight (cylindrical/conical)
     deltaplugwt_lb: float       # Delta plug weight (additional from EX>0)
@@ -93,17 +89,51 @@ class DamageOutputs:
     # byte-for-byte; ebl_notes the NOTE1..NOTE5 lines that follow it.
     ebl_line: str = ""
     ebl_notes: list[str] = field(default_factory=list)
+    # Final page-2 row markers (after DOCRTGOOD's moves, FH80SBM2.BAS:237-246).
+    limit_markers: dict[str, str] = field(default_factory=dict)
 
 
-# Penetration-type labels, port of FH80SBM2.BAS:793-818 SUB PENPRINT.
+# What FACEHD80 prints for each penetration type: PEN1$, PEN2$ and (types 2,
+# 3 and 5) PEN3$ of SUB PENPRINT, FH80SBM2.BAS:793-818, verbatim — one tuple
+# entry per printed line. report.py prints these.
+PENTYP_LINES: dict[int, tuple[str, ...]] = {
+    0: (
+        "NO HOLING OF PLATE: Only impact shock & plate distortion damage behind plate",
+        " due to ductile plate &/or a plate backing layer (Projectile may be damaged)",
+    ),
+    1: (
+        "NO HOLING OF PLATE: Impact shock & plate distortion & thrown splinters cause",
+        " damage behind this brittle plate w/o any backing (Projectile may be damaged)",
+    ),
+    2: (
+        "PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT INTACT PROJECTILE REJECTED",
+        " (No significant projectile damage suffered due to impact)",
+        " Proj might imbed in plate near NBL. If so, filler may cause damage thru plate.",
+    ),
+    3: (
+        "PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT DAMAGED PROJECTILE REJECTED",
+        " (If nose breaks up at OB<45 deg, part of nose (<= 33% body weight) penetrates)",
+        " Proj might imbed in plate near NBL. If so, filler may cause damage thru plate.",
+    ),
+    4: (
+        "PARTIAL PENETRATION: Broken-up lower body (= 50% body weight) penetrates, but",
+        " projectile nose ricochets (Major damage behind plate if filler explodes/burns)",
+    ),
+    5: (
+        "PARTIAL PENETRATION: Broken-up nose & upper body (= 50% body weight) penetrate,",
+        " but projectile lower body rejected (Filler rarely has any effect behind plate)",
+        " Proj might imbed in plate near NBL. If so, filler may cause damage thru plate.",
+    ),
+    6: (
+        "COMPLETE PENETRATION ACHIEVED: If Exit Angle > 0, Delta Plug pieces ejected",
+        " (If projectile is broken up, at least 80% of body weight exits plate back)",
+    ),
+}
+
+# The same text as one string per type: FACEHD80's lines run together (its
+# continuation lines begin with a space), nothing reworded.
 PENTYP_LABELS: dict[int, str] = {
-    0: "No holing of plate (intact plate, only impact shock & distortion behind)",
-    1: "No holing; brittle plate throws splinters from back face",
-    2: "Plate holed and normal plug punched out, but intact projectile rejected",
-    3: "Plate holed and normal plug punched out; nose pieces (≤33% body wt) penetrate",
-    4: "Partial penetration: broken-up lower body (~50% body wt) penetrates; nose ricochets",
-    5: "Partial penetration: broken-up nose & upper body (~50%) penetrate; lower body rejected",
-    6: "Complete penetration: projectile (or pieces ≥80% body wt) exits plate back",
+    pentyp: "".join(lines) for pentyp, lines in PENTYP_LINES.items()
 }
 
 
@@ -129,8 +159,8 @@ def _exmin_and_sncsmax(
     maxdfdeg = ob_deg - exmin
     if maxdfdeg > 45.0:
         maxdfdeg = 45.0
-    maxdf_rad = maxdfdeg / DEG_PER_RAD
-    sncsmax = math.sin(maxdf_rad) * math.cos(maxdf_rad)
+    maxdf_rad = f32(maxdfdeg / DEG_PER_RAD)                    # MAXDF (BAS:988)
+    sncsmax = f32(math.sin(maxdf_rad) * math.cos(maxdf_rad))   # SNCSMAX
     return exmin, sncsmax
 
 
@@ -146,43 +176,36 @@ def _deflection_calc(
 ) -> tuple[float, float]:
     """Port of FH80SBM1.BAS:762-783 SUB DEFLECCALC.
 
-    Computes TMPOBDF (deflected obliquity component, degrees) and OB45CALC
-    (fraction of (OB-EXMIN)>45°). The caller multiplies TMPOBDF by
-    (1 + OB45CALC) per BAS:780 to get the final value.
+    Computes TMPOBDF (the deflection OB - EX, degrees, already multiplied by
+    (1 + OB45CALC) as at BAS:780) and OB45CALC (fraction of (OB-EXMIN) > 45°).
+    Every name below is a SINGLE variable in the BAS and is stored as one.
 
     Returns (tmpobdf_deg, ob45calc).
     """
-    if vratmin <= 0.0:
-        return 0.0, 0.0
-    vrat = vratvel / vratmin
-    if vrat < 1.0:
-        # Below NBL — formula undefined; caller handles via linear-EX branch.
-        return 0.0, 0.0
-    tmpv = vrat * vrat - 1.0
-    tmpvel = vrat * vrat + vrat * math.sqrt(max(tmpv, 0.0))
-    if tmpvel <= 0.0:
-        return 0.0, 0.0
-    tmpdf1 = sncsmax / tmpvel
-    tmpdf2 = 1.0 - 4.0 * tmpdf1 * tmpdf1
+    where = "FH80SBM1.BAS:766-772 (DEFLECCALC)"
+    vrat = f32(qb_div(vratvel, vratmin, where))
+    # `VRAT ^ 2` (BAS:767): with a limit of 0 ft/sec VRAT is infinite and the
+    # program stops here with "Overflow" (qb.py).
+    vrat_sq = qb_pow(vrat, 2, where)
+    tmpv = f32(vrat_sq - 1.0)
+    tmpvel = f32(vrat_sq + vrat * qb_sqr(tmpv))
+    tmpdf1 = f32(qb_div(sncsmax, tmpvel, where))
+    tmpdf2 = f32(1.0 - 4.0 * qb_pow(tmpdf1, 2, where))
 
     # SHAT=1, HARD=2, OB≤15: no deflection at NBL (EXMIN=0, BAS:769-770)
     if ob_deg <= 15.0 and (shat == 1 and hard == 2):
         tmpobdf = 0.0
     else:
-        if tmpdf1 <= 0.0:
-            tmpobdf = 0.0
-        else:
-            # Tangent of OBDF via trig identity (BAS:772)
-            disc = max(tmpdf2, 0.0)
-            tanobdf = (1.0 - math.sqrt(disc)) / (2.0 * tmpdf1)
-            tmpobdf = math.atan(tanobdf) * DEG_PER_RAD
+        # Tangent of OBDF via trig identity (BAS:772)
+        tanobdf = f32(qb_div(1.0 - qb_sqr(tmpdf2), 2.0 * tmpdf1, where))
+        tmpobdf = f32(math.atan(tanobdf) * DEG_PER_RAD)
 
     # OB45CALC — extra logic for (OB - EXMIN) > 45° (BAS:775-779)
     if (ob_deg - exmin_deg) > 45.0:
-        ob45calc = ((ob_deg - exmin_deg) - 45.0) / 45.0
+        ob45calc = f32(((ob_deg - exmin_deg) - 45.0) / 45.0)
     else:
         ob45calc = 0.0
-    tmpobdf = tmpobdf * (1.0 + ob45calc)
+    tmpobdf = f32(tmpobdf * (1.0 + ob45calc))
     return tmpobdf, ob45calc
 
 
@@ -212,9 +235,9 @@ def _compute_ex_and_penflg(
         VHSHAT and VLSHAT)
       - 2 = complete penetration (VS ≥ VLMT, default)
 
-    EX = OB at HBL, increases linearly to EXMIN as VS increases to NBL
-    (unshattered case). Above NBL, EX → OB (no deflection) asymptotically
-    via the deflection formula in DEFLECCALC.
+    EX = 0 at the HBL (the projectile leaves along the plate normal) and
+    rises linearly to EXMIN as VS rises to the NBL (unshattered case). Above
+    the NBL, EX → OB (no deflection) asymptotically via DEFLECCALC.
     """
     # VRATMIN — denominator in deflection ratio (BAS:1201-1202)
     vratmin = float(vlmt)
@@ -223,7 +246,7 @@ def _compute_ex_and_penflg(
 
     # OB45 — fraction of (OB - EXMIN) > 45° (BAS:1207-1213, 1228-1234)
     if (ob_deg - exmin_deg) > 45.0:
-        ob45 = ((ob_deg - exmin_deg) - 45.0) / 45.0
+        ob45 = f32(((ob_deg - exmin_deg) - 45.0) / 45.0)
     else:
         ob45 = 0.0
 
@@ -239,8 +262,8 @@ def _compute_ex_and_penflg(
     if (shat == 0) or (shat == 1 and hard == 2):
         if vhol <= vs_fps < vlmt:
             penflg = 1
-            ex_deg = exmin_deg * (vs_fps - vhol) / (vlmt - vhol) if vlmt > vhol else 0.0
-            obdf_deg = ob_deg - ex_deg
+            ex_deg = f32(exmin_deg * (vs_fps - vhol) / (vlmt - vhol))   # BAS:1225
+            obdf_deg = f32(ob_deg - ex_deg)
             return _DeflectionState(penflg=penflg, ex_deg=ex_deg,
                                     obdf_deg=obdf_deg, ob45=ob45)
     else:
@@ -252,18 +275,18 @@ def _compute_ex_and_penflg(
     # Above NBL (or SHAT regime above HBL): use full deflection formula
     # (BAS:1243-1276)
     if shat == 1 or ob_deg > 15.0:
-        if ob_deg <= 0.005:
+        if ob_deg <= f32(0.005):
             ex_deg = 0.0
         else:
-            tmpobdf, _ = _deflection_calc(
+            tmpobdf, ob45 = _deflection_calc(
                 vs_fps, vratmin, sncsmax, exmin_deg, ob_deg, shat, hard,
-            )
-            ex_deg = ob_deg - tmpobdf
+            )                                   # OB45 = OB45CALC (BAS:1259)
+            ex_deg = f32(ob_deg - tmpobdf)
     else:
         # No shatter, OB ≤ 15°: no deflection above NBL (BAS:1273-1276)
         ex_deg = ob_deg
 
-    obdf_deg = ob_deg - ex_deg
+    obdf_deg = f32(ob_deg - ex_deg)
     return _DeflectionState(penflg=penflg, ex_deg=ex_deg,
                             obdf_deg=obdf_deg, ob45=ob45)
 
@@ -288,8 +311,10 @@ def _compute_plug_weights(
     = 0.283 lb/in³; the 0.011 constant on BAS:1066 absorbs density and the
     cone-volume integration.
     """
-    obrad = ob_deg / DEG_PER_RAD
-    exrad = max(ex_deg, 0.0) / DEG_PER_RAD  # negative EX means undefined → 0
+    ta = f32(ta_in)
+    d = f32(d_in)
+    obrad = f32(ob_deg / DEG_PER_RAD)       # OBRAD
+    exrad = f32(ex_deg / DEG_PER_RAD)       # EXRAD (BAS:1279)
 
     # PLUGMULT: hole-area multiplier (BAS:1055-1064)
     if shat == 1:
@@ -297,32 +322,23 @@ def _compute_plug_weights(
     elif cart == 1:
         plugmult = 2.0
     elif cart == 2:
-        cos_ob = math.cos(obrad)
-        plugmult = (1.0 / cos_ob) if cos_ob > 0 else 2.0
-        plugmult = min(plugmult, 2.0)
+        plugmult = f32(1.0 / math.cos(obrad))
+        if plugmult > 2.0:
+            plugmult = 2.0
     else:
         plugmult = 1.0
 
-    # RNDPLUGWT (BAS:1066): 0.011 · TA · (TA² + 4.5·D·TA + 20.25·D²) · PLUGMULT
-    rndplugwt = 0.011 * ta_in * (ta_in * ta_in + 4.5 * d_in * ta_in
-                                  + 20.25 * d_in * d_in) * plugmult
+    # RNDPLUGWT (BAS:1066): .011 · TA · (TA² + 4.5·D·TA + 20.25·D²) · PLUGMULT
+    rndplugwt = f32(
+        f32(0.011) * ta * (ta ** 2 + 4.5 * d * ta + 20.25 * d ** 2) * plugmult)
 
     # NORMPLUGWT: elongates at OB ≥ 45° (BAS:1068)
     normplugwt = rndplugwt
     if ob_deg >= 45.0:
-        denom = math.cos(2.0 * (obrad - 0.7853981))
-        if denom > 0:
-            normplugwt = rndplugwt / denom
+        normplugwt = f32(normplugwt / math.cos(2.0 * (obrad - f32(0.7853981))))
 
     # DELTAPLUGWT: extra scoop from EX deflection (BAS:1069-1071)
-    if ex_deg < 0.0:
-        deltaplugwt = 0.0
-    else:
-        cos_ex = math.cos(exrad)
-        if cos_ex > 0:
-            deltaplugwt = rndplugwt * ((1.0 / cos_ex) - 1.0)
-        else:
-            deltaplugwt = 0.0
+    deltaplugwt = f32(rndplugwt * ((1.0 / math.cos(exrad)) - 1.0))
     # Only complete nose pen creates a delta plug (BAS:1071)
     if vs_fps < vlmt and ((shat == 1 and ob_deg >= 45.0) or shat == 0):
         deltaplugwt = 0.0
@@ -330,16 +346,15 @@ def _compute_plug_weights(
     # Base-slap: thin plate elongates hole if VS ≥ VLSHAT and VLTRU > VLSHAT
     # (BAS:1072-1084)
     if tpcal < thin and vs_fps >= vlshat and vltru > vlshat:
-        cos_ob = math.cos(obrad)
-        npwtpr = (normplugwt / cos_ob) if cos_ob > 0 else normplugwt
+        npwtpr = f32(normplugwt / math.cos(obrad))
         if tpcal < thin and tpcal > truthin:
-            npwtpr = (npwtpr + normplugwt) / 2.0
+            npwtpr = f32((npwtpr + normplugwt) / 2.0)
         if npwtpr < 2.0 * normplugwt:
-            normplugwt = 2.0 * normplugwt
+            normplugwt = f32(2.0 * normplugwt)
         else:
             normplugwt = npwtpr
 
-    totplugwt = normplugwt + deltaplugwt
+    totplugwt = f32(normplugwt + deltaplugwt)
     return normplugwt, deltaplugwt, totplugwt
 
 
@@ -361,46 +376,53 @@ def _compute_residual_velocity(
     then deducts deflection energy (parallel-to-plate component) and
     NBL-to-HBL tearing energy. VRPR is defined only for VS ≥ NBL.
 
-    Returns (vrpr, vnplug, vspr, vrshatns). VRPR = -1 if VS < NBL.
+    Call only for VS >= VHOL (FINALRESULTS returns before this chain when the
+    plate is not holed, BAS:1441-1454).
+
+    Returns (vrpr, vnplug, vspr, vrshatns). VRPR = -1 if VS < NBL, and NaN
+    where FACEHD80 has no number for it (BAS:1543 with a negative argument —
+    printed as "NOT DEFINED"). Raises BasicRuntimeError where FACEHD80 stops
+    with "Illegal function call" (VS below the damage-state holing limit).
     """
-    obrad = ob_deg / DEG_PER_RAD
-    exrad = max(ex_deg, 0.0) / DEG_PER_RAD
+    wb = f32(wb_lb)
+    obrad = f32(ob_deg / DEG_PER_RAD)
+    exrad = f32(ex_deg / DEG_PER_RAD)
 
     # KETOTAL: total impact energy (BAS:1471). AP cap & windscreen don't pen,
-    # so use body weight WB.
-    ketotal = 0.5 * wb_lb * vs_fps * vs_fps
-    # KEPUNCH: energy to punch out normal plug at OB (BAS:1473)
-    kepunch = 0.5 * wb_lb * vhdam * vhdam
-    ke1 = ketotal - kepunch
-    if ke1 < 0.0:
-        # Below HBL — VR undefined, but VNPLUG still has a meaningful zero.
-        return -1.0, 0.0, 0.0, 0.0
-    v1 = math.sqrt(ke1 / (0.5 * wb_lb))
+    # so the body weight WB is used.
+    ketotal = f32(0.5 * wb * vs_fps ** 2)
+    # KEPUNCH: energy to punch out the normal plug at OB (BAS:1473)
+    kepunch = f32(0.5 * wb * vhdam ** 2)
+    ke1 = f32(ketotal - kepunch)
+    # BAS:1478. KE1 < 0 when the damage-state holing limit VHDAM lies above
+    # VS although the plate is holed (VHOL <= VS < VHDAM): V1 is then not a
+    # number and FACEHD80 stops at `VSPR ^ 2` six lines on.
+    v1 = f32(qb_sqr(ke1 / (0.5 * wb)))
     # VNPLUG: inelastic-collision result for proj + plug fused (BAS:1480)
-    vnplug = math.sqrt(wb_lb / (wb_lb + normplugwt_lb)) * v1 * math.cos(obrad)
+    vnplug = f32(math.sqrt(wb / (wb + normplugwt_lb)) * v1 * math.cos(obrad))
     # VSPR: normal component of proj velocity at moment of plug ejection
-    cos_ob = math.cos(obrad)
-    vspr = (vnplug / cos_ob) if cos_ob > 0 else vnplug
+    vspr = f32(vnplug / math.cos(obrad))
     # KEVSPR: proj energy prior to passing through plate (BAS:1484)
-    kevspr = 0.5 * wb_lb * vspr * vspr
+    vspr_sq = qb_pow(
+        vspr, 2, "FH80MAIN.BAS:1478-1484 (VS is below the damage-state holing "
+        "limit VHDAM)")
+    kevspr = f32(0.5 * wb * vspr_sq)
     # KEOBMNSEX: energy lost to deflection (parallel-to-plate component)
-    keobmnsex = 0.5 * wb_lb * vspr * vspr * (
-        math.sin(obrad) ** 2 - math.sin(exrad) ** 2
-    )
-    ke2 = kevspr - keobmnsex
-    v2 = math.sqrt(max(ke2, 0.0) / (0.5 * wb_lb))
+    keobmnsex = f32(
+        0.5 * wb * vspr_sq * (math.sin(obrad) ** 2 - math.sin(exrad) ** 2))
+    ke2 = f32(kevspr - keobmnsex)
+    v2 = f32(qb_sqr(ke2 / (0.5 * wb)))                       # BAS:1492
 
     # BFRACT (BAS:1495-1506) — fraction of body that penetrates
     if brk > 0:
         bfract = 0.5
     elif nsbrk > 0:
-        bfract = 0.667
+        bfract = f32(0.667)
     else:
         bfract = 1.0
 
     # VRSHATNS (BAS:1510): velocity of broken-up nose / lower-body pieces
-    denom = wb_lb + (1.0 - bfract) * deltaplugwt_lb
-    vrshatns = v2 * math.sqrt(wb_lb / denom) if denom > 0 else v2
+    vrshatns = f32(v2 * math.sqrt(wb / (wb + (1.0 - bfract) * deltaplugwt_lb)))
 
     # VRPR — only defined for VS ≥ NBL (BAS:1512-1545)
     if vs_fps < vlmt:
@@ -408,33 +430,35 @@ def _compute_residual_velocity(
 
     # NBL energy budget (BAS:1516-1543)
     vdfcalc = shatvdfpr if shat == 1 else vdfusedpr
-    if vdfcalc >= 1.0:
-        vdfcalc = 0.0  # safety; BAS expects vdf < 1
-    topvel = (1.0 / (1.0 - vdfcalc)) * vhdam
+    topvel = f32(qb_div(1.0, 1.0 - vdfcalc, "FH80MAIN.BAS:1520 (TOPVEL)") * vhdam)
     if vldam < topvel:
         topvel = vldam
-    kenbl = 0.5 * wb_lb * topvel * topvel
-    ke1nbl = kenbl - kepunch
-    v1nbl = math.sqrt(max(ke1nbl, 0.0) / (0.5 * wb_lb))
-    vnplugnbl = math.sqrt(wb_lb / (wb_lb + normplugwt_lb)) * v1nbl * math.cos(obrad)
-    vnblpr = (vnplugnbl / cos_ob) if cos_ob > 0 else vnplugnbl
-    kenome = 0.5 * wb_lb * vnblpr * vnblpr * (
-        math.sin(obrad) ** 2 - math.sin(exrad) ** 2
-    )
-    ke2nbl = 0.5 * wb_lb * vnblpr * vnblpr - kenome
-    v2nbl = math.sqrt(max(ke2nbl, 0.0) / (0.5 * wb_lb))
+    kenbl = f32(0.5 * wb * topvel ** 2)
+    ke1nbl = f32(kenbl - kepunch)
+    v1nbl = f32(qb_sqr(ke1nbl / (0.5 * wb)))                 # BAS:1526
+    vnplugnbl = f32(math.sqrt(wb / (wb + normplugwt_lb)) * v1nbl * math.cos(obrad))
+    vnblpr = f32(vnplugnbl / math.cos(obrad))
+    vnblpr_sq = qb_pow(
+        vnblpr, 2, "FH80MAIN.BAS:1526-1532 (the damage-state Navy limit lies "
+        "below the damage-state holing limit)")
+    kenblpr = f32(0.5 * wb * vnblpr_sq)
+    kenome = f32(
+        0.5 * wb * vnblpr_sq * (math.sin(obrad) ** 2 - math.sin(exrad) ** 2))
+    ke2nbl = f32(kenblpr - kenome)
+    v2nbl = f32(qb_sqr(ke2nbl / (0.5 * wb)))                 # BAS:1540
 
-    diff = v2 * v2 - v2nbl * v2nbl
-    if diff < 0.0:
-        diff = 0.0
-    denom2 = wb_lb + bfract * deltaplugwt_lb
-    vrpr = math.sqrt((wb_lb / denom2) * diff) if denom2 > 0 else 0.0
+    # BAS:1543. The argument is negative when the energy needed at the
+    # damage-state limit (TOPVEL) exceeds the energy at VS, i.e.
+    # VLMT <= VS < TOPVEL. FACEHD80 then holds no number for VRPR and prints
+    # "Projectile Remaining Velocity NOT DEFINED"; NaN is returned for that.
+    vrpr = f32(qb_sqr(
+        (wb / (wb + bfract * deltaplugwt_lb)) * (v2 ** 2 - v2nbl ** 2)))
 
     return vrpr, vnplug, vspr, vrshatns
 
 
 # ---------------------------------------------------------------------------
-# Damage-flag chain — Phase 2 helpers
+# Damage-flag chain
 # ---------------------------------------------------------------------------
 
 
@@ -445,7 +469,8 @@ def _compute_crtapr(
 
     CRTAPR is used by DOCRTGOOD's combined CRITAGL/NSDAMAGL test. Negative
     CRITAGL values are British BEND-projectile sentinels that disable the
-    test (CRTAPR = 0 → test skipped via the (CRTAPR<=0) escape).
+    test: with CRTAPR <= 0 DOCRTGOOD counts the test as FAILED
+    (FH80SBM2.BAS:224, "'TEST FAILED").
     """
     if proj.critagl <= 0:
         crtapr = 0.0
@@ -457,7 +482,11 @@ def _compute_crtapr(
     # Thin-chill armor: +5° for strong steel projectiles (BAS:754-761)
     if proj.critagl > 0 and armor.thnchl == 1:
         if proj.braak == 2 or proj.shatres == 2:
-            pass  # no change for weakest steel / cast iron
+            # No change for weakest steel / cast iron (both BAS arms are the
+            # no-op CRTAPR = CRTAPR, FH80MAIN.BAS:754-758). Never taken with
+            # FACEHD80's projectiles: it needs CRITAGL > 0 with BRAIK = 2 or
+            # SHATRES = 2, and no parameter set has that.
+            pass
         else:
             crtapr = float(proj.critagl) + 5.0
     return crtapr
@@ -492,6 +521,9 @@ def _nosedam(
     if ndap < 5.0 and proj.nsdamagl > 0:
         ndap = 5.0
     if ndap < 0.0:
+        # FH80SBM2.BAS:632. Never taken: NDAP < 0 survives the floor at
+        # FH80SBM2.BAS:631 only when NSDAMAGL <= 0, and every projectile has
+        # NSDAMAGL from 5 to 30.
         ndap = 0.0
     return ndap
 
@@ -571,7 +603,11 @@ def _bendlogic(
     # Below OBCRIT
     if (proj.braak == 0 and penflg < 2) or penflg == 2:
         return 0  # Strong proj or complete pen → no breakage
-    return 9  # Weak (BRAIK>0) proj body breaks if not complete pen
+    # Weak (BRAIK>0) proj body breaks if not complete pen (FH80SBM1.BAS:670).
+    # Never taken with FACEHD80's projectiles: BRK = 9 needs BEND = 1 with
+    # BRAIK > 0, and the six BEND = 1 projectiles (British 11, 12, 14-17) all
+    # have BRAAK = 0 (BRAIK = BRAAK, FH80MAIN.BAS:450).
+    return 9
 
 
 def _shatrdam(
@@ -608,7 +644,7 @@ def _docrtgood(
     vhdam_in: float, vldam_in: float,
     vhnd: float, vlnd: float,
     vhshat: float, vhshatmax: float, vlshatmax: float,
-) -> tuple[int, float, float]:
+) -> tuple[int, float, float, bool]:
     """Port of FH80SBM2.BAS:219-255 SUB DOCRTGOOD.
 
     Performs the combined CRITAGL/NSDAMAGL test. If passed:
@@ -633,7 +669,7 @@ def _docrtgood(
             or (crtapr > 0 and (ob_deg - ex_deg) >= crtapr)
             or (shat == 1 and hard != 2)
         ):
-            return 0, vhdam, vldam  # CRTGD = 0 (test failed)
+            return 0, vhdam, vldam, False  # CRTGD = 0 (test failed)
         # Test passed
         crtgd = 1
         vhdam = float(vhnd)
@@ -644,9 +680,9 @@ def _docrtgood(
             vhdam = float(vhshatmax)
         if shat == 1:
             vldam = float(vlshatmax)
-        return crtgd, vhdam, vldam
+        return crtgd, vhdam, vldam, True
     # PENFLG=0 + NSBRK=0 → test not done, default OK (BAS:248-249)
-    return 1, vhdam, vldam
+    return 1, vhdam, vldam, False
 
 
 @dataclass(frozen=True, slots=True)
@@ -660,7 +696,8 @@ class _DamageFlags:
     crtapr: float
     vhdam: float
     vldam: float
-    nsshat: int  # post-rescue NSSHAT (BAS:1391 can set 3)
+    nsshat: int  # post-rescue NSSHAT (BAS:1392 can set 3)
+    crt_passed: bool = False  # DOCRTGOOD test performed AND passed (markers move)
 
 
 def _compute_damage_flags(
@@ -677,8 +714,9 @@ def _compute_damage_flags(
 ) -> _DamageFlags:
     """Port of FH80MAIN.BAS:1294-1411 DAMAGECALC orchestration block.
 
-    Phase 2: covers SHAT=0 paths only. SHAT=1 → SHATRDAM is Phase 3.
-    Returns final damage flags + the (potentially modified) VHDAM/VLDAM.
+    Returns DAMAGECALC's damage flags + the (potentially modified)
+    VHDAM/VLDAM. (RESULTSPRINT's later BRK = 10 / BDYDM = 1 rule is applied
+    by the caller, after the effective limit is known.)
 
     The `vitru` parameter is sourced from the BL pipeline VITRU intermediate
     (FH80MAIN.BAS:915-922): -1 sentinel when PNL=PNI AND CRITAGL≠0 (DOCRTGOOD
@@ -690,6 +728,7 @@ def _compute_damage_flags(
     bdydm = 0
     crvrl = 0
     crtgd = 0
+    crt_passed = False
     ndap = 0.0
     crtapr = _compute_crtapr(proj, armor)
     # VHDAM/VLDAM enter at dispatch's selected row values (BAS:1000-1178 set
@@ -727,7 +766,7 @@ def _compute_damage_flags(
     # VITRU = -1 vs ≥ 0 split (BAS:1347-1362)
     if vitru == -1.0:
         # CRITAGL ≠ 0 + PNL=PNI: DOCRTGOOD + BENDLOGIC own body damage
-        crtgd, vhdam, vldam = _docrtgood(
+        crtgd, vhdam, vldam, crt_passed = _docrtgood(
             proj, ob_deg, ex_deg, nsbrk, penflg, shat, hard, crtapr,
             vhdam, vldam, vhnd, vlnd, vhshat, vhshatmax, vlshatmax,
         )
@@ -783,7 +822,7 @@ def _compute_damage_flags(
     return _DamageFlags(
         nsbrk=nsbrk, brk=brk, bdydm=bdydm, crvrl=crvrl, crtgd=crtgd,
         ndap=ndap, crtapr=crtapr, vhdam=vhdam, vldam=vldam,
-        nsshat=nsshat,
+        nsshat=nsshat, crt_passed=crt_passed,
     )
 
 
@@ -813,14 +852,14 @@ def _determine_pentyp(
 ) -> _PentypResult:
     """Port of FH80SBM2.BAS:827-927 SUB PENVRVPLGCALC.
 
-    Determines PENTYP (0..6) and final VR / VNPLUG / VDPLUG. Phase 1 calls
-    in with brk=nsbrk=bdydm=0 by default; the broken-projectile branches
-    (PENTYP=4, 5) are guarded but won't fire until Phase 2 ports the
-    NOSEDAM / NOSEBROKE / BENDLOGIC chain.
+    Determines PENTYP (0..6) and final VR / VNPLUG / VDPLUG from the
+    DAMAGECALC flags.
 
-    HF flag (BAS:835): when set, complete pen above NBL is impossible (OB>70°
-    regime). Our BL kernel raises NotImplementedError above OB 70°, so HF=0
-    is the only callable case here.
+    HF flag (BAS:835): set when the projectile does not shatter above 70°,
+    where an unshattered complete penetration is impossible.
+
+    A VRPR that is not a number (BAS:1543 with a negative argument) comes out
+    as -1 for both VR and VDPLUG — REMVELPRNT then prints "NOT DEFINED".
     """
     # Round velocities at the boundary per BAS:923 (ROUNDPLUG label)
     def _round(v: float) -> float:
@@ -910,7 +949,7 @@ class DamageInputs:
     """
 
     vs_fps: float                    # Striking velocity
-    ob_deg: float                    # Impact obliquity (from-normal, 0..70)
+    ob_deg: float                    # Impact obliquity (from-normal, 0..MAXOB: 75, or 80 on thin plate)
     plate_thickness_in: float        # TA
     diameter_in: float               # D
     body_weight_lb: float            # WB
@@ -922,6 +961,7 @@ class DamageInputs:
 def compute_facehard_damage(
     facehard_intermediates: dict[str, float],
     inputs: DamageInputs,
+    markers: dict[str, str] | None = None,
 ) -> DamageOutputs:
     """Compute post-impact damage state from BL outputs + impact conditions.
 
@@ -930,15 +970,16 @@ def compute_facehard_damage(
     VHSHATMAX, VDFSTD, VLTRU, TPCAL, THIN, TRUTHIN, MO, etc.) and the
     impact conditions in `inputs`.
 
-    Phase 1: Returns deflection, plug weights, and residual velocities for
-    BRK=NSBRK=BDYDM=SHAT=0 paths. Future phases will plumb in the damage
-    flag chain (NOSEDAM, NOSEBROKE, BENDLOGIC, DOCRTGOOD, SHATRDAM).
+    `markers` are the BLPLUSEX row markers (FacehardOutputs.markers); when
+    given, `limit_markers` in the result holds them after DOCRTGOOD's moves.
+
+    Raises BasicRuntimeError where FACEHD80 itself stops on the shot.
     """
     audit: list[str] = []
     intermediates: dict[str, float] = {}
 
-    vs = float(inputs.vs_fps)
-    ob = float(inputs.ob_deg)
+    vs = f32(inputs.vs_fps)        # VS, OB are SINGLE variables
+    ob = f32(inputs.ob_deg)
 
     vlmt = float(facehard_intermediates["VLMT"])
     vhol = float(facehard_intermediates["VHOL"])
@@ -958,7 +999,7 @@ def compute_facehard_damage(
     truthin = float(facehard_intermediates.get("TRUTHIN", 0.35))
 
     # SHAT/NSSHAT detected upstream by detect_shat_state and stored in
-    # intermediates (Phase 3). Default to 0 if absent (older BL outputs).
+    # intermediates.
     shat = int(facehard_intermediates.get("SHAT", 0))
     nsshat = int(facehard_intermediates.get("NSSHAT", 0))
     # Working HARD from the BL pipeline (0 when fully decapped, WT=WB) —
@@ -968,15 +1009,15 @@ def compute_facehard_damage(
     # CART: WORKING cartwheel flag (zeroed when SHAT=1 at FH80MAIN.BAS:571).
     # Drives PLUGCALC's PLUGMULT and the FINALRESULTS PENTP=1 check.
     cart = int(facehard_intermediates.get("CART", inputs.armor.cartwl))
-    # BKEFF: metal-backing effectiveness (FH80MAIN.BAS:263); backing stops
+    # BKEFF: metal-backing effectiveness (FH80MAIN.BAS:261); backing stops
     # back-spall splinters in the FINALRESULTS PENTP=1 check (BAS:1449).
     bkeff = float(facehard_intermediates.get("BKEFF", 0.0))
 
-    # OBCRIT (BEND=1) — recompute matching nbl_pipeline.py's port of
-    # FH80MAIN.BAS:763-775 for use by BENDLOGIC.
+    # OBCRIT (BEND=1) — FH80MAIN.BAS:763-775, for BENDLOGIC. The test at
+    # BAS:766 reads the working CART (zeroed by shatter), not CARTWL.
     if inputs.proj.bend == 1:
         obcrit = abs(inputs.proj.critagl)
-        if (inputs.armor.softshat == 0 or inputs.armor.cartwl > 0) \
+        if (inputs.armor.softshat == 0 or cart > 0) \
                 and inputs.armor.thnchl == 0:
             obcrit += 12.0 if inputs.armor.cmpnd == 1 else 6.0
     else:
@@ -1006,9 +1047,9 @@ def compute_facehard_damage(
     )
 
     # 3. Damage-flag chain (NSBRK / BRK / BDYDM / CRTGD + modified VHDAM/VLDAM)
-    # VITRU is now sourced from the BL pipeline (FH80MAIN.BAS:915-922):
+    # VITRU comes from the BL pipeline (FH80MAIN.BAS:915-922):
     # -1 sentinel when PNL=PNI AND CRITAGL≠0 (DOCRTGOOD owns body damage),
-    # else the full effective-limit velocity. Closes cut corner #9.
+    # else the full effective-limit velocity.
     vitru_sentinel = float(facehard_intermediates.get("VITRU", vlmt))
     flags = _compute_damage_flags(
         inputs.proj, inputs.armor,
@@ -1040,70 +1081,78 @@ def compute_facehard_damage(
         f"(NDAP={flags.ndap:.1f}°, CRTAPR={flags.crtapr:.1f}°)"
     )
 
-    # 4. Plug weights (PLUGCALC) — uses original VLMT, not the damage-modified
-    # VLDAM, since plug formation depends on actual ballistic limits.
-    normplugwt, deltaplugwt, totplugwt = _compute_plug_weights(
-        inputs.plate_thickness_in, inputs.diameter_in, ob,
-        ex_state.ex_deg, vs, vlmt, vlshat, vltru,
-        tpcal, thin, truthin, shat, cart,
-    )
-    intermediates["NORMPLUGWT"] = normplugwt
-    intermediates["DELTAPLUGWT"] = deltaplugwt
-    intermediates["TOTPLUGWT"] = totplugwt
-    audit.append(
-        f"Plugs: NORMPLUGWT={normplugwt:.2f} lb, DELTAPLUGWT={deltaplugwt:.2f} lb"
-    )
-
-    # 5. Residual velocity (energy/momentum chain)
-    # Use damage-modified VHDAM/VLDAM if DOCRTGOOD passed (CRTGD=1).
-    # VDFUSEDPR / SHATVDFPR are now plumbed through the BL pipeline from
-    # MODIFYVDF — they fall back to VDFSTD only for cases where MODIFYVDF
-    # didn't override (standard AP and BEND=1 paths, BAS:490 default).
     vdfusedpr = float(facehard_intermediates.get("VDFUSEDPR", vdfstd))
     shatvdfpr = float(facehard_intermediates.get("SHATVDFPR", vdfstd))
 
-    vrpr, vnplug, _vspr, vrshatns = _compute_residual_velocity(
-        vs, ob, ex_state.ex_deg, inputs.body_weight_lb,
-        flags.vhdam, flags.vldam, vlmt, normplugwt, deltaplugwt,
-        vdfusedpr, shatvdfpr,
-        shat=shat, brk=flags.brk, nsbrk=flags.nsbrk,
-    )
-    intermediates["VRPR"] = vrpr
-    intermediates["VNPLUG_RAW"] = vnplug
-    intermediates["VRSHATNS"] = vrshatns
-
-    # 6. PENTYP determination (PENVRVPLGCALC)
-    res = _determine_pentyp(
-        vs, ob, vlmt, vhol, vhshat, vlshat,
-        vrpr, vrshatns, vnplug, normplugwt, deltaplugwt,
-        shat=shat, hard=hard,
-        brk=flags.brk, nsbrk=flags.nsbrk, bdydm=flags.bdydm,
-        hf=0,
-    )
-
-    # FINALRESULTS VS<VHOL override (FH80MAIN.BAS:1441-1454):
-    # When no holing, BAS overrides PENTYP to 0 (or 1 if brittle plate) and
-    # zeros out all plug weights, plug velocities, and remaining velocity
-    # regardless of what PLUGCALC and PENVRVPLGCALC computed.
     if vs < vhol:
-        # PENTP=1 only if plate is brittle (working CART>0 — cleared by
-        # shatter) AND no backing stops the splinters (BKEFF<=0). BAS:1449:
-        # IF ((BKEFF <= 0) AND (CART > 0)) THEN PENTP = 1.
+        # FINALRESULTS, no holing (FH80MAIN.BAS:1441-1454): PENTP = 0, or 1
+        # when a brittle plate (working CART > 0) with no metal backing
+        # (BKEFF <= 0) throws splinters; every plug weight and velocity is
+        # reset and the energy chain below is never reached.
         pentyp_no_pen = 1 if (bkeff <= 0.0 and cart > 0) else 0
-        normplugwt = 0.0
-        deltaplugwt = 0.0
-        totplugwt = 0.0
-        intermediates["NORMPLUGWT"] = 0.0
-        intermediates["DELTAPLUGWT"] = 0.0
-        intermediates["TOTPLUGWT"] = 0.0
         res = _PentypResult(
             pentyp=pentyp_no_pen, vr_fps=-1.0,
             vnplug_fps=-1.0, vdplug_fps=-1.0,
             totplugwt_lb=0.0, deltaplugwt_lb=0.0,
         )
-        audit.append(
-            f"VS<VHOL → no holing; FINALRESULTS reset to PENTYP={pentyp_no_pen}"
+        audit.append(f"VS<VHOL → no holing; PENTYP={pentyp_no_pen}")
+        # NORMPLUGWT = 0 (FH80MAIN.BAS:1452) — see NORMPLUGWT_PRINT below.
+        intermediates["NORMPLUGWT_PRINT"] = 0.0
+    else:
+        # 4. Plug weights (PLUGCALC) — from the dispatched VLMT, not the
+        # damage-state VLDAM: the plug depends on the actual ballistic limits.
+        normplugwt, deltaplugwt, totplugwt = _compute_plug_weights(
+            inputs.plate_thickness_in, inputs.diameter_in, ob,
+            ex_state.ex_deg, vs, vlmt, vlshat, vltru,
+            tpcal, thin, truthin, shat, cart,
         )
+        intermediates["PLUGCALC_NORMPLUGWT"] = normplugwt
+        intermediates["PLUGCALC_DELTAPLUGWT"] = deltaplugwt
+        intermediates["PLUGCALC_TOTPLUGWT"] = totplugwt
+        # The SINGLE variable NORMPLUGWT exactly as RESULTSPRINT reads it
+        # (FH80MAIN.BAS:1629-1640): PLUGCALC's value — PENVRVPLGCALC changes
+        # only TOTPLUGWT and DELTAPLUGWT (FH80SBM2.BAS:876). report.py prints
+        # from this rather than from the difference TOTPLUGWT - DELTAPLUGWT.
+        intermediates["NORMPLUGWT_PRINT"] = normplugwt
+
+        # 5. Residual velocity (energy/momentum chain) with the damage-state
+        # VHDAM / VLDAM (DOCRTGOOD may have moved them) and the MODIFYVDF
+        # factors VDFUSEDPR / SHATVDFPR. BFRACT reads DAMAGECALC's BRK / NSBRK.
+        vrpr, vnplug, _vspr, vrshatns = _compute_residual_velocity(
+            vs, ob, ex_state.ex_deg, inputs.body_weight_lb,
+            flags.vhdam, flags.vldam, vlmt, normplugwt, deltaplugwt,
+            vdfusedpr, shatvdfpr,
+            shat=shat, brk=flags.brk, nsbrk=flags.nsbrk,
+        )
+        intermediates["VRPR"] = vrpr
+        intermediates["VNPLUG_RAW"] = vnplug
+        intermediates["VRSHATNS"] = vrshatns
+        if vrpr != vrpr:
+            audit.append(
+                "Remaining velocity NOT DEFINED: VS is at or above the Navy "
+                f"limit used for penetration ({vlmt:.0f}) but below the "
+                f"damage-state limit used for the energy budget "
+                f"(min(VHDAM/(1-VDF), VLDAM), VHDAM={flags.vhdam:.0f}, "
+                f"VLDAM={flags.vldam:.0f}) — FH80MAIN.BAS:1543 has no real root"
+            )
+
+        # 6. PENTYP determination (PENVRVPLGCALC)
+        res = _determine_pentyp(
+            vs, ob, vlmt, vhol, vhshat, vlshat,
+            vrpr, vrshatns, vnplug, normplugwt, deltaplugwt,
+            shat=shat, hard=hard,
+            brk=flags.brk, nsbrk=flags.nsbrk, bdydm=flags.bdydm,
+            hf=int(facehard_intermediates.get("HF", 0)),
+        )
+
+    # The plug weights FACEHD80 prints (after PENVRVPLGCALC / FINALRESULTS).
+    intermediates["NORMPLUGWT"] = res.totplugwt_lb - res.deltaplugwt_lb
+    intermediates["DELTAPLUGWT"] = res.deltaplugwt_lb
+    intermediates["TOTPLUGWT"] = res.totplugwt_lb
+    audit.append(
+        f"Plugs: NORMPLUGWT={res.totplugwt_lb - res.deltaplugwt_lb:.2f} lb, "
+        f"DELTAPLUGWT={res.deltaplugwt_lb:.2f} lb"
+    )
 
     audit.append(
         f"PENTYP={res.pentyp} ({PENTYP_LABELS.get(res.pentyp, '?')})"
@@ -1135,6 +1184,21 @@ def compute_facehard_damage(
     audit.append(ebl.ebl_line)
     audit.extend(ebl.notes)
 
+    # 8. RESULTSPRINT (FH80MAIN.BAS:1569-1571), right after GOSUB SETUPSECPG:
+    #   IF ((PENFLG = 0) AND ((MINEV > VHOL) OR (NOTEFLAG = 3) OR (BRAIK > 0))) THEN
+    #     BRK = 10: BDYDM = 1
+    # FACEHD80 prints its damage description from these final values. The
+    # DAMAGECALC values stay available: BFRACT above used them, as in the BAS.
+    intermediates["BRK_DAMAGECALC"] = float(flags.brk)
+    intermediates["BDYDM_DAMAGECALC"] = float(flags.bdydm)
+    if ex_state.penflg == 0 and (
+        ebl.minev > vhol or ebl.noteflag == 3 or inputs.proj.braak > 0
+    ):
+        intermediates["BRK"] = 10.0
+        intermediates["BDYDM"] = 1.0
+        audit.append(
+            "No hole (PENFLG=0) → BRK=10, BDYDM=1 (FH80MAIN.BAS:1569-1571)")
+
     return DamageOutputs(
         pentyp=res.pentyp,
         penflg=ex_state.penflg,
@@ -1152,4 +1216,27 @@ def compute_facehard_damage(
         intermediates=intermediates,
         ebl_line=ebl.ebl_line,
         ebl_notes=list(ebl.notes),
+        limit_markers=_final_markers(markers, flags.crt_passed),
     )
+
+
+def _final_markers(markers: dict[str, str] | None, crt_passed: bool) -> dict[str, str]:
+    """Apply DOCRTGOOD's marker moves (FH80SBM2.BAS:237-246) to the BLPLUSEX
+    markers. Only the strings move here — VHDAM/VLDAM were already set."""
+    if not markers:
+        return {}
+    m = dict(markers)
+    if crt_passed:
+        if m["H1"] == "-!#-":
+            m["H4"] = "-#-"
+            m["H1"] = "-!-"
+        elif m["H2"] == "-!#-":
+            m["H3"] = "-#-"
+            m["H2"] = "-!-"
+        if m["N1"] == "-!#-":
+            m["N4"] = "-#-"
+            m["N1"] = "-!-"
+        elif m["N2"] == "-!#-":
+            m["N3"] = "-#-"
+            m["N2"] = "-!-"
+    return m

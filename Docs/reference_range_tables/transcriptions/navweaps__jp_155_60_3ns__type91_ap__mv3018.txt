@@ -1,0 +1,18 @@
+# source: NavWeaps (navweaps.com), page "Japan 15.5 cm/60 (6.1") 3rd Year Type", table "Range with 123 lbs. (55.87 kg) AP"
+# url: https://www.navweaps.com/Weapons/WNJAP_61-60_3ns.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Distance | Striking Velocity | Angle of Fall
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg
+2.3 degrees | 5,470 yards (5,000 m) | 2,175 fps (663 mps) | 3.0
+5.4 degrees | 10,940 yards (10,000 m) | 1,526 fps (465 mps) | 7.7
+11.2 degrees | 16,400 yards (15,000 m) | 1,115 fps (340 mps) | 16.5
+20 degrees | 21,870 yards (20,000 m) | 1,050 fps (320 mps) | 33.0
+35 degrees | 27,340 yards (25,000 m) | 1,148 fps (350 mps) | 56.0
+45 degrees | 29,965 yards (27,400 m) | --- | ---
+55 degrees | 27,340 yards (25,000 m) | --- | ---
+AA Ceiling / 45 degrees | 31,330 feet (9,500 m) | --- | ---
+AA Ceiling / 55 degrees | 39,370 feet (12,000 m) | --- | ---
+AA Ceiling / 75 degrees | 59,050 feet (18,000 m) ^1b | --- | ---

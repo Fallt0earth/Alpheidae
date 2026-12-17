@@ -1,273 +1,246 @@
-"""One-shot DOSBox capture: run FH80 on the exact (T, OB) combos used in
-the 14" Mk 16 Mod 4 vs Class A real-world dataset, and compare FH80's
-N1 (NBL with-damage, the dispatched value) to our port's vlmt_nbl_fps.
+"""DOSBox capture: Okun's FACEHD80.EXE on the conditions of the 14" Mk 16 Mod 4
+vs Class A real-world corpus, compared with the port.
 
-FH80 prints four ballistic-limit values:
-  N1 = NBL with body damage    — what FH80 dispatches as the realistic NBL
-  N4 = NBL undamaged            — theoretical ideal (no proj damage)
-  H1, H4 — same split for the holing limit
+One FACEHD80 run per distinct condition of the corpus (87 shots):
 
-Our port's `vlmt_nbl_fps` is the dispatched (post-VLMT) value, the N1
-equivalent — it's the realistic prediction the kernel exposes to the GUI
-and to the real-world-shot validation. N1 and N4 differ by ~3% in the
-FACEHARD algorithm by design (cap shear + projectile damage cost).
-Comparing port-NBL against N4 would always show a ~3% gap that is NOT
-a port bug. So we compare against N1.
+  * the thickness and obliquity of the shot's own row, at the shot's
+    recorded striking velocity  - what tools/export_facehard_validation.py
+    evaluates; and
+  * the plate's median thickness and obliquity, at each of its shots'
+    velocities                  - what
+    tests/test_facehard_real_world_validation.py evaluates.
 
-If FH80 N1 and our port agree to within ~1 fps then the prediction-vs-
-shot consistency rate (~44%) is a property of FACEHARD's algorithm
-itself against real plate-quality variability — NOT a port defect.
-If they diverge, we have a port bug worth investigating.
+Fixed inputs: armor 20 (WWII Class A), nation 1, projectile class 19 - the
+U.S. menu entry that names "14-in Mk 16-1-6 (to 1943)"
+(FH80SBM2.BAS:1356-1357) - diameter 14 in, 1500 lb total, 1312.5 lb body.
 
-Run from project root:
+All runs go through ONE DOSBox-Staging session (tests/dosbox/dosbox_batch.py,
+its own temporary directory). The prompt script, the screen parser and the
+comparison are those of tests/dosbox/fh_differential.py, so the answers are
+given the way the program reads them (INKEY$ keystrokes for Y/N, lines for
+INPUT) and a run whose results page does not echo the intended inputs is
+reported, not used.
+
+Compared for every run, with zero tolerance:
+
+  * the eight rows N1-N4 / H1-H4 and their -!#- / -!- / -#- markers;
+  * the DISPATCHED limits: the N row and the H row that FACEHD80 marks
+    -!#- or -!-, against the port's VLMT / VHOL.  (N1 is the Navy limit of
+    the undamaged-nose case; it is the dispatched value only when it carries
+    the marker - on this corpus it always does.)
+  * everything else FACEHD80 prints that the port computes: effective plate
+    thickness, penetration type, exit angle, plug weights and velocities,
+    remaining velocities, and the 'Effective' Ballistic Limit text.
+
+Run from the project root (needs DOSBox-Staging; about 15 s):
 
     .venv/Scripts/python.exe tools/capture_mk16mod4_fh80_validation.py
 
 Output: Docs/test_validation_data/facehard_mk16mod4_port_vs_fh80.csv
-
-Each row carries: t / ob / projectile body weight / FH80 N4 / our NBL /
-delta_fps / delta_pct / plus the original shot velocity + outcome for
-context.
-
-Capture takes ~10-30 s per case (one DOSBox boot per scenario).
+(one row per run; the fh80_* columns record which class produced it).
+Exit status 1 if any run differs or did not produce a results page.
 """
 
 from __future__ import annotations
 
 import csv
-import dataclasses
-import re
-import shutil
 import statistics
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
-SRC = REPO_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+for _p in (str(REPO_ROOT / "src"), str(REPO_ROOT / "tests" / "dosbox")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from alpheidae.calc.facehard.nbl_pipeline import (  # noqa: E402
-    FacehardInputs,
-    compute_facehard_nbl_hbl,
-)
-from alpheidae.data.packaging import find_dosbox_exe  # noqa: E402
+import fh_differential  # noqa: E402  (tests/dosbox)
+
+from alpheidae.calc.facehard import projectile_menu  # noqa: E402
 
 DATA_DIR = REPO_ROOT / "Docs" / "test_validation_data"
 ACCEPTANCE_CSV = DATA_DIR / "14inMk16Mod4_vs_ClassA_acceptance.csv"
 EXPERIMENTAL_CSV = DATA_DIR / "14inMk16Mod4_vs_ClassA_experimental.csv"
 OUTPUT_CSV = DATA_DIR / "facehard_mk16mod4_port_vs_fh80.csv"
 
-FH_EXE = REPO_ROOT / "Docs" / "facehard" / "FACEHD80.EXE"
-BRUN45_EXE = REPO_ROOT / "Docs" / "facehard" / "BRUN45.EXE"
-
-# Fixture constants — match the validation-test choices exactly.
+# Fixture constants - the same as tests/test_facehard_real_world_validation.py.
 NATION_INDEX = 1
-PROJECTILE_INDEX = 17
+PROJECTILE_INDEX = 19
+PROJECTILE_MENU_TEXT = "14-in Mk 16-1-6 (to 1943)"
 ARMOR_INDEX = 20
 TOTAL_WEIGHT_LB = 1500.0
-BODY_WEIGHT_LB = 1312.5  # 87.5% body fraction per the corpus README
+BODY_WEIGHT_LB = 1312.5  # body weight per the corpus README
 DIAMETER_IN = 14.0
 
-
-# ----- Representative subset of Mk 16 Mod 4 conditions ------------------
-#
-# Picked to span (a) thickness range from 9.5"-18.8" and (b) obliquity range
-# from 14.5° to 35.5° — the full conditions seen in the acceptance +
-# experimental files. Each entry is keyed by "PlateID" so we can rejoin
-# the FH80 capture back to the source rows for the side-by-side CSV.
-#
-# Strategy: pick one representative plate per thickness/obliquity bin
-# spanning the corpus, plus multi-shot plates so the IP/CP brackets are
-# meaningful.
-
-SUBSET = [
-    # (PlateID, thickness_in, obliquity_deg)  — median values from rows
-    ("6B190A1",  17.43, 29.5),   # large barbette, 3 shots
-    ("8915",     17.30, 29.5),   # multi-shot plate with wide velocity spread
-    ("1B385A1",  17.29, 28.5),   # large barbette, 2 shots
-    ("4441",     13.50, 29.8),   # BTC experimental, 2 shots
-    ("4053",     13.50, 30.0),   # BTC single CP
-    ("5A306A1",  11.37, 30.0),   # 4 shots at multiple OB
-    ("3B642A1",   9.74, 35.0),   # thin, 3 shots
-    ("EE537",     9.66, 34.0),   # thin, single IP
-    ("4A279A1",  17.08, 30.0),   # large, 2 shots (one with 30.x)
-    ("EE125",    15.26, 32.0),   # mid, single CP
-]
+ROW_IDS = ("N1", "N2", "N3", "N4", "H1", "H2", "H3", "H4")
+_DISPATCH_MARKERS = ("-!#-", "-!-")
 
 
-@dataclasses.dataclass(frozen=True)
-class CaptureCase:
-    plate_id: str
-    thickness_in: float
-    obliquity_deg: float
+def _parse_float(cell: str) -> float | None:
+    s = (cell or "").strip()
+    if s.lower().endswith(".x"):        # "30.x" = uncertain decimal in the source
+        s = s[:-2]
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 
-def _build_input(t: float, ob: float) -> bytes:
-    """Mirror tests/dosbox/capture_facehard.py:build_input_script."""
-    lines = [
-        "N",                                     # definitions
-        f"{t}",                                  # plate thickness
-        f"{ARMOR_INDEX}",                        # armor 20 = WWII_CLA
-        "N", "N", "N",                           # modify, curved, backing
-        f"{NATION_INDEX}",                       # nation 1 = US
-        f"{PROJECTILE_INDEX}",                   # proj 17 = US 14" Mk 16
-        f"{DIAMETER_IN}",
-        f"{TOTAL_WEIGHT_LB}",
-        f"{BODY_WEIGHT_LB}",
-        "N", "N",                                # cap removed, windscreen removed
-        "2200",                                  # striking velocity (arbitrary; affects damage page only)
-        f"{ob}",
-        "Y",                                     # display BL
-        "N",                                     # another run?
-    ]
-    return ("\r\n".join(lines) + "\r\n").encode("ascii")
+def load_shots() -> list[dict]:
+    """Every corpus row that has a thickness, an obliquity and a velocity."""
+    shots: list[dict] = []
+    for path, source in ((ACCEPTANCE_CSV, "acceptance"), (EXPERIMENTAL_CSV, "experimental")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for raw in csv.DictReader(fh):
+                t = _parse_float(raw.get("Thickness (inch)", ""))
+                ob = _parse_float(raw.get("Obliquity (deg)", ""))
+                v = _parse_float(raw.get("Striking Velocity (fps)", ""))
+                if t is None or ob is None or v is None:
+                    continue
+                shots.append({
+                    "plate_id": (raw.get("PlateID") or "").strip(),
+                    "source": source,
+                    "thickness_in": t,
+                    "obliquity_deg": ob,
+                    "velocity_fps": v,
+                    "outcome": (raw.get("Result") or "").strip().split("-", 1)[0].upper(),
+                })
+    return shots
 
 
-def _build_conf(work_dir: Path) -> str:
-    return f"""[sdl]
-fullscreen = false
-output = texture
+def build_cases(shots: list[dict]) -> list[dict]:
+    """Distinct (T, OB, VS) conditions, each tagged with what uses it."""
+    by_plate: dict[str, list[dict]] = {}
+    for s in shots:
+        by_plate.setdefault(s["plate_id"], []).append(s)
+    cases: dict[tuple, dict] = {}
 
-[autoexec]
-mount C "{work_dir}"
-mount D "{work_dir}"
-C:
-FACEHD80.EXE < D:\\INPUT.TXT > D:\\OUTPUT.TXT
-exit
-"""
+    def add(t: float, ob: float, shot: dict, basis: str) -> None:
+        vs = round(shot["velocity_fps"])      # the program takes whole ft/sec
+        case = cases.setdefault((t, ob, vs), {
+            "thickness_in": t, "obliquity_deg": ob, "vs": vs,
+            "plates": [], "outcomes": [], "basis": [],
+        })
+        if shot["plate_id"] not in case["plates"]:
+            case["plates"].append(shot["plate_id"])
+        if shot["outcome"] not in case["outcomes"]:
+            case["outcomes"].append(shot["outcome"])
+        if basis not in case["basis"]:
+            case["basis"].append(basis)
 
-
-_N1_RE = re.compile(r"N1>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
-_N4_RE = re.compile(r"N4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
-_H1_RE = re.compile(r"H1>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
-_H4_RE = re.compile(r"H4>.*?=\s*(\d+)\s*ft/sec", re.IGNORECASE)
-
-
-def _capture_fh80(dosbox_exe: Path, t: float, ob: float) -> tuple[int, int, int, int]:
-    """Run FH80 in DOSBox and return (N1, N4, H1, H4) in fps."""
-    with tempfile.TemporaryDirectory(prefix="mk16val_") as tmp:
-        work = Path(tmp)
-        shutil.copy(FH_EXE, work / "FACEHD80.EXE")
-        shutil.copy(BRUN45_EXE, work / "BRUN45.EXE")
-        (work / "INPUT.TXT").write_bytes(_build_input(t, ob))
-        (work / "dosbox.conf").write_text(_build_conf(work))
-
-        subprocess.run(
-            [str(dosbox_exe), "-conf", str(work / "dosbox.conf"), "-exit"],
-            capture_output=True,
-            timeout=90,
-            check=False,
-        )
-        out_path = work / "OUTPUT.TXT"
-        if not out_path.exists():
-            raise RuntimeError(f"DOSBox produced no OUTPUT.TXT for t={t} ob={ob}")
-        text = out_path.read_text(encoding="ascii", errors="replace")
-
-    n1 = _N1_RE.search(text)
-    n4 = _N4_RE.search(text)
-    h1 = _H1_RE.search(text)
-    h4 = _H4_RE.search(text)
-    if not (n1 and n4 and h1 and h4):
-        raise RuntimeError(
-            f"Could not parse N1/N4/H1/H4 from FH80 output for t={t} ob={ob}\n"
-            f"Tail:\n{text[-500:]}"
-        )
-    return int(n1.group(1)), int(n4.group(1)), int(h1.group(1)), int(h4.group(1))
+    for plate_shots in by_plate.values():
+        median_t = statistics.median(s["thickness_in"] for s in plate_shots)
+        median_ob = statistics.median(s["obliquity_deg"] for s in plate_shots)
+        for s in plate_shots:
+            add(s["thickness_in"], s["obliquity_deg"], s, "shot_row")
+            add(median_t, median_ob, s, "plate_median")
+    return [cases[k] for k in sorted(cases)]
 
 
-def _port_predict(t: float, ob: float) -> tuple[float, float]:
-    """Our Python port — (vlmt_nbl_fps, vhol_hbl_fps)."""
-    out = compute_facehard_nbl_hbl(FacehardInputs(
-        armor=ARMOR_INDEX, nation=NATION_INDEX, projectile_index=PROJECTILE_INDEX,
-        plate_thickness_in=t, diameter_in=DIAMETER_IN,
-        weight_lb=TOTAL_WEIGHT_LB, body_weight_lb=BODY_WEIGHT_LB,
-        obliquity_deg=ob,
-    ))
-    return out.vlmt_nbl_fps, out.vhol_hbl_fps
+def _run_for(case: dict) -> fh_differential.FHRun:
+    return fh_differential.FHRun(
+        ta=case["thickness_in"], armor=ARMOR_INDEX, nation=NATION_INDEX, proj=PROJECTILE_INDEX,
+        d=DIAMETER_IN, wt=TOTAL_WEIGHT_LB, wb=BODY_WEIGHT_LB, vs=case["vs"], ob=case["obliquity_deg"],
+    )
+
+
+def _dispatched(rows: dict, block: str) -> tuple[str, int | None] | None:
+    """The row of block 'N' or 'H' that carries the -!#- or -!- marker."""
+    for rid in ROW_IDS:
+        if rid.startswith(block) and rows[rid][1] in _DISPATCH_MARKERS:
+            return rid, rows[rid][0]
+    return None
+
+
+def _show(value: int | None) -> str:
+    return ">4000" if value is None else str(value)
 
 
 def main() -> int:
-    dosbox = find_dosbox_exe()
-    if dosbox is None:
-        print("DOSBox not found via find_dosbox_exe(); cannot capture FH80.", file=sys.stderr)
+    label = projectile_menu.menu_label(NATION_INDEX, PROJECTILE_INDEX)
+    if PROJECTILE_MENU_TEXT not in label:
+        print(f"projectile class {PROJECTILE_INDEX} is not the Mk 16 Mod 4 class: {label}", file=sys.stderr)
         return 2
-    for p in (FH_EXE, BRUN45_EXE):
+    for p in (ACCEPTANCE_CSV, EXPERIMENTAL_CSV):
         if not p.exists():
             print(f"missing {p}", file=sys.stderr)
             return 2
 
-    print(f"Capturing {len(SUBSET)} FH80 runs at the Mk 16 Mod 4 corpus conditions...")
+    shots = load_shots()
+    cases = build_cases(shots)
+    runs = [_run_for(c) for c in cases]
+    print(f"{len(shots)} shots -> {len(cases)} distinct FACEHD80 runs "
+          f"(US #{PROJECTILE_INDEX}: {label})")
+    exes = fh_differential.run_exe(runs)
+
     rows_out: list[dict[str, str]] = []
-    deltas: list[float] = []
+    n_identical = 0
+    n_dispatch_checked = 0
+    for case, run, exe in zip(cases, runs, exes, strict=True):
+        port = fh_differential.port_results(run)
+        diffs = fh_differential.differences(exe, port)
+        out = {
+            "PlateID": "; ".join(case["plates"]),
+            "basis": "; ".join(case["basis"]),
+            "thickness_in": f"{case['thickness_in']:g}",
+            "obliquity_deg": f"{case['obliquity_deg']:g}",
+            "striking_velocity_fps": str(case["vs"]),
+            "shot_outcome": "; ".join(case["outcomes"]),
+            "fh80_armor_index": str(ARMOR_INDEX),
+            "fh80_nation_index": str(NATION_INDEX),
+            "fh80_projectile_index": str(PROJECTILE_INDEX),
+            "fh80_projectile_menu_text": label,
+            "total_weight_lb": f"{TOTAL_WEIGHT_LB:g}",
+            "body_weight_lb": f"{BODY_WEIGHT_LB:g}",
+            "exe_outcome": exe["outcome"],
+        }
+        have_rows = exe["outcome"] == "results" and port.get("outcome") == "results"
+        for rid in ROW_IDS:
+            out[f"exe_{rid}_fps"] = _show(exe["rows"][rid][0]) if have_rows else ""
+        out["exe_markers"] = (
+            " ".join(f"{rid}{exe['rows'][rid][1]}" for rid in ROW_IDS if exe["rows"][rid][1])
+            if have_rows else "")
+        for rid in ROW_IDS:
+            out[f"port_{rid}_fps"] = _show(port["rows"][rid][0]) if have_rows else ""
+        out["port_markers"] = (
+            " ".join(f"{rid}{port['rows'][rid][1]}" for rid in ROW_IDS if port["rows"][rid][1])
+            if have_rows else "")
+        for block, name, limit in (("N", "NBL", "vlmt"), ("H", "HBL", "vhol")):
+            marked = _dispatched(exe["rows"], block) if have_rows else None
+            out[f"exe_dispatched_{name}_row"] = marked[0] if marked else ""
+            out[f"exe_dispatched_{name}_fps"] = _show(marked[1]) if marked else ""
+            port_limit = int(port["limits"][limit]) if have_rows else None
+            out[f"port_dispatched_{name}_fps"] = "" if port_limit is None else str(port_limit)
+            if have_rows:
+                if marked is None:
+                    diffs.append(f"dispatched {name}: FACEHD80 marks no {block} row")
+                elif marked[1] != port_limit:
+                    diffs.append(f"dispatched {name}: exe {marked[0]}={marked[1]} port={port_limit}")
+                else:
+                    n_dispatch_checked += 1
+        out["identical"] = "yes" if not diffs else "no"
+        out["differences"] = " | ".join(diffs)
+        n_identical += not diffs
+        rows_out.append(out)
 
-    for idx, (plate_id, t, ob) in enumerate(SUBSET, 1):
-        print(f"  [{idx:2d}/{len(SUBSET)}] {plate_id:8s} T={t:.2f} OB={ob:.1f} ...", end="", flush=True)
-        try:
-            n1, n4, h1, h4 = _capture_fh80(dosbox, t, ob)
-        except Exception as exc:  # noqa: BLE001
-            print(f" FAILED: {exc}")
-            continue
-        try:
-            our_nbl, our_hbl = _port_predict(t, ob)
-        except Exception as exc:  # noqa: BLE001
-            print(f" port FAILED: {exc}")
-            continue
+    with OUTPUT_CSV.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows_out[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows_out)
+    print(f"Wrote {len(rows_out)} rows to {OUTPUT_CSV}")
 
-        # Compare port to FH80 N1 — both are the dispatched (with-damage) NBL.
-        delta_nbl_fps = our_nbl - n1
-        delta_nbl_pct = 100 * delta_nbl_fps / n1
-        delta_hbl_fps = our_hbl - h1
-        delta_hbl_pct = 100 * delta_hbl_fps / h1
-
-        deltas.append(delta_nbl_pct)
-        print(f"  FH80 N1={n1} N4={n4} H1={h1} | port {our_nbl:.0f}/{our_hbl:.0f} | "
-              f"d_NBL={delta_nbl_fps:+.0f} ({delta_nbl_pct:+.2f}%)")
-        rows_out.append({
-            "PlateID": plate_id,
-            "thickness_in": f"{t:.2f}",
-            "obliquity_deg": f"{ob:.2f}",
-            "total_weight_lb": f"{TOTAL_WEIGHT_LB:.1f}",
-            "body_weight_lb": f"{BODY_WEIGHT_LB:.1f}",
-            "fh80_N1_NBL_with_damage_fps": str(n1),
-            "fh80_N4_NBL_undamaged_fps": str(n4),
-            "fh80_H1_HBL_with_damage_fps": str(h1),
-            "fh80_H4_HBL_undamaged_fps": str(h4),
-            "port_NBL_fps": f"{our_nbl:.0f}",
-            "port_HBL_fps": f"{our_hbl:.0f}",
-            "delta_NBL_vs_N1_fps": f"{delta_nbl_fps:+.1f}",
-            "delta_NBL_vs_N1_pct": f"{delta_nbl_pct:+.3f}",
-            "delta_HBL_vs_H1_fps": f"{delta_hbl_fps:+.1f}",
-            "delta_HBL_vs_H1_pct": f"{delta_hbl_pct:+.3f}",
-        })
-
-    if rows_out:
-        cols = list(rows_out[0].keys())
-        with OUTPUT_CSV.open("w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=cols)
-            writer.writeheader()
-            writer.writerows(rows_out)
-        print(f"\nWrote {len(rows_out)} rows to {OUTPUT_CSV}")
-        if deltas:
-            abs_max = max(abs(d) for d in deltas)
-            median_abs = statistics.median(abs(d) for d in deltas)
-            print(
-                f"  port vs FH80 N1 (with-damage): median |delta|={median_abs:.3f}%   "
-                f"max |delta|={abs_max:.3f}%   n={len(deltas)}"
-            )
-            if abs_max < 0.2:
-                print(
-                    "  PORT IS FAITHFUL to FH80 N1 — the 43.7% real-world "
-                    "prediction-consistent-with-shot rate is FACEHARD's own "
-                    "algorithmic limitation against plate-quality variability, "
-                    "NOT a port defect."
-                )
-            else:
-                print("  PORT DIVERGES from FH80 N1 — investigate the case(s) above.")
-    return 0
+    outcomes: dict[str, int] = {}
+    for exe in exes:
+        outcomes[exe["outcome"]] = outcomes.get(exe["outcome"], 0) + 1
+    print(f"  FACEHD80 outcomes: {dict(sorted(outcomes.items()))}")
+    print(f"  port identical to FACEHD80 on {n_identical} of {len(rows_out)} runs "
+          f"(all eight rows with markers, both dispatched limits, page-1 quantities); "
+          f"dispatched limits compared: {n_dispatch_checked}")
+    for out in rows_out:
+        if out["identical"] != "yes":
+            print(f"  DIFFERS  T={out['thickness_in']} OB={out['obliquity_deg']} "
+                  f"VS={out['striking_velocity_fps']}: {out['differences']}")
+    return 0 if n_identical == len(rows_out) else 1
 
 
 if __name__ == "__main__":

@@ -15,10 +15,15 @@ shells:
     crh_form: "6crh"
     cap_type: hard
     windscreen: true
-    new_gun_mv_fps: 2458.0
-    supercharge_mv_fps: 2640.0
+    new_gun_mv_fps: 2449.0  # NavWeaps: "APC and HE 6crh (standard charges): 2,449 fps (746 mps)" (new gun)
+    avg_gun_mv_fps: 2400.0  # NavWeaps range table: "MV of 2,400 fps (732 mps) using SC 280 standard charges"; Campbell p.27
+    supercharge_mv_fps: 2575.0  # the official super-charge range table: "MV of 2,575 fps (785 mps) using SC 300 Super Charges" (NavWeaps new-gun figure: 2,638 fps)
     fh80_nation_index: 2
-    fh80_projectile_index: 16
+    fh80_projectile_index: 16  # BAS GB #16 names "15-in Mark 13A/non-Cardonald 17B/22B" - see notes
+    notes: |
+      FH80 class GB #16 (FH80SBM1.BAS:696-697): "14-in Mark 1B/8B (KING GEORGE V Cl.), 15-in Mark 13A/non-Cardonald 17B/22B, & Projected 16-in Mark 2B (WWII LION Cl.) APC (2.5% TNT filler) (1935-57)".
+      Named by Okun: "15-in Mark 13A/non-Cardonald 17B/22B".
+      A Mk 17B made by the Royal Ordnance Factory, Cardonald, is a different class: GB #17 "Royal Ordnance Factory WWII 15-in Mk 17B 'Cardonald' APC (hardened)(1940-45)".
     _sources:
       - source: "navweaps.com/Weapons/WNBR_15-42_mk1.php"
         url: "http://navweaps.com/Weapons/WNBR_15-42_mk1.php"
@@ -29,13 +34,21 @@ shells:
     crh_external: 4.0
     crh_form: "4crh"
     cap_type: hard
-    new_gun_mv_fps: 2450.0
+    new_gun_mv_fps: 2467.0  # NavWeaps: "APC 4crh: 2,467 fps (752 mps)" (new gun)
+    avg_gun_mv_fps: 2450.0  # NavWeaps range table: "MV of 2,450 fps (747 mps) using MD 45 charges" (a second table: 2,400 fps, SC 280)
     fh80_nation_index: 2
-    fh80_projectile_index: 9
+    fh80_projectile_index: ~  # unmapped: the record does not settle which of three 15-in 4crh classes - see notes
+    notes: |
+      FH80 class: unmapped (null). The record states no Mark, and its own fields point at different classes of the British menu: the weight (1,920 lb) is the one NavWeaps gives the two earliest Marks, the soft-capped Lyddite shells of 1913-18, while cap_type (hard) excludes those and fits the Greenboy shells of 1918-35. A Jutland-era analysis and an inter-war one need different classes, so none is pre-selected; choose the class for the Mark being studied.
+      Candidates: GB #7 "13.5(Hvy), 14, 15 & 18-in forged-steel APC(3.15-3.87% Lyddite filr)(1913-18)"; GB #9 "13.5(Heavy)/14/15-in Mark 5A GREEN BOY APC (2.5% Shellite filler) (1918-35)"; GB #10 "15-in Mark 5A 'Improved' (special 'blue-band' model) APC (1921-35)".
+      Evidence: NavWeaps gives the record's weight to the two earliest Marks - "APC Mark Ia (4crh): 1,920 lbs. (871 kg)", "APC Mark IIa (4crh): 1,920 lbs. (871 kg)" - against "APC Mark IIIa (4crh - Greenboy): 1,910 lbs. (866.4 kg)" and "APC Mark Va (4crh - post World War I): 1,917 lbs. (869.5 kg)", and says of the lots passed to the raised proof (the 'blue band' shells) that they "eventually became the new service standard" (https://www.navweaps.com/Weapons/WNBR_15-42_mk1.php). Which Mark a ship carried on a given date decides between the three classes.
     _sources:
       - source: "navweaps.com/Weapons/WNBR_15-42_mk1.php"
 range_table_ids:
-  - br_15in_42_mk1__apc_mkxviib_6crh__mv2458
+  - br_15in_42_mk1__apc_6crh__mv2400
+  - br_15in_42_mk1__apc_6crh__mv2575
+  - br_15in_42_mk1__apc_4crh__mv2400
+  - br_15in_42_mk1__apc_4crh__mv2450
 _sources:
   - source: "Reference Doc §4.2"
 notes: |

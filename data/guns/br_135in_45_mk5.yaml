@@ -16,7 +16,10 @@ shells:
     cap_type: hard
     new_gun_mv_fps: 2491.0
     fh80_nation_index: 2
-    fh80_projectile_index: 9
+    fh80_projectile_index: 9  # BAS GB #9 names the 13.5-in (Heavy) Mark 5A GREEN BOY - see notes
+    notes: |
+      FH80 class GB #9 (FH80SBM1.BAS:689): "13.5(Heavy)/14/15-in Mark 5A GREEN BOY APC (2.5% Shellite filler) (1918-35)".
+      Named by Okun: "13.5(Heavy)/14/15-in Mark 5A GREEN BOY APC".
     _sources:
       - source: "navweaps.com/Weapons/WNBR_135-45_mk5.php"
         url: "http://navweaps.com/Weapons/WNBR_135-45_mk5.php"

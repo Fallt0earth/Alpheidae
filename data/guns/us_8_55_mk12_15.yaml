@@ -11,7 +11,7 @@ shells:
     type: AP
     weight_lb: 335
     weight_kg: 152
-    body_weight_lb: 248  # ~0.74×WT estimate
+    body_weight_lb: 272.6  # Mk 21 Mod 5: loaded 335 - AP cap 58 - windshield 1.3% of 335 (NPG 3-47 Table I)
     burster_lb: 5.03
     burster_type: ExplosiveD
     length_in: 36.0
@@ -24,17 +24,25 @@ shells:
     fuze: 'BuOrd Mk 21 base detonating'
     fuze_delay_s: 0.033
     fh80_nation_index: 1
-    fh80_projectile_index: 1  # US super-heavy 8" AP — likely a dedicated FH80 entry; verify
+    fh80_projectile_index: 20  # BAS US #20 names "8-in Mk 21-5" (Mods 1-4: #19) - see notes
+    notes: |
+      FH80 class US #20 (FH80SBM2.BAS:1358-1359): "3-in Mk 29-2/30-2, 6-in Mk 35-9-11, 8-in Mk 21-5, 12-in Mk 18-1, 14-in Mk 16-7-11, and 16-in Mk 5-5 & Mk 8-6-8 APC".
+      Named by Okun: "8-in Mk 21-5".
+      The record names no Mod, so the default is the entry holding the latest Mods the menu lists for this Mark (Mod 5); Mods 1-4 are US #19 "8-in Mk 21-1-4, 14-in Mk 16-1-6 (to 1943) & ACD Mk 20-1, and 16-in Mk 5-1-4 (to 1944) & Mk 5-6 (ex-ACD Mk 12-1 w/Mk 21 BDF) APC".
+      Dating: Okun's penetration tables head the two groups "8"/55 gun, Mk 21 1-4 (1941-44)" and "8"/55 gun, Mk 21-5 (1944-72)" (https://www.navweaps.com/index_nathan/Penetration_United_States.php), so US #19 is the class for actions before the Mod 5 was issued. Okun's caveat on those years: "Years are approximately when new shells were developed. There is no way of knowing when individual ships actually received them." (https://www.navweaps.com/index_nathan/Penetration_United_States.php).
     _sources:
       - source: 'NavWeaps — USA 8"/55 Marks 12 and 15, Ammunition (per BuOrd OP 1188 p.28)'
         url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
       - source: 'BuOrd OP 1188, 13 June 1944, Abridged Range Tables for U.S. Naval Guns'
         url: ''
+      - source: 'Body weight: NPG Report 3-47 (1947), Table I "Design Data on Armor-piercing Projectiles" (Docs/test_validation_data/npg_3-47_table1_usn_ap_projectile_design_data.csv): 8-in AP Mk 21-5 loaded 335 lb, cap 58 lb, windshield 1.3% by weight'
+        url: "http://www.navweaps.com/index_nathan/AP_Metallurgical_Examination.pdf"
   - id: US_AP_Mk19_8in
     type: AP
     weight_lb: 260
     weight_kg: 118
-    body_weight_lb: 192
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366). An earlier 0.74 x total-weight placeholder was removed
+    # NPG Report 4-46, Table I (DTIC AD0310002; Docs/test_validation_data/npg_4-46_table1_projectile_data_selected.csv): 8-in AP Mk 19 Mods 1 and 2, 216.3 lb; Mod 3, 204.4 lb. For Mods 4-6, this record's class, the windshield percentage is not legible in the scan (cap 16.7 / 17.2 / 16.7 %), so none is entered.
     burster_lb: 3.64
     burster_type: ExplosiveD
     length_in: 36.0
@@ -47,7 +55,12 @@ shells:
     fuze: 'BuOrd Mk 21 base detonating'
     fuze_delay_s: 0.033
     fh80_nation_index: 1
-    fh80_projectile_index: 1
+    fh80_projectile_index: 17  # BAS US #17 names "8-in Mk 19-4-6" (Mods 1-3: #16) - see notes
+    notes: |
+      FH80 class US #17 (FH80SBM2.BAS:1354): "8-in Mk 19-4-6 APC".
+      Named by Okun: "8-in Mk 19-4-6".
+      The record names no Mod, so the default is the entry holding the latest Mods the menu lists for this Mark (Mods 4-6); Mods 1-3 (to 1941) are US #16 "3-in Mk 29-1/30-1 (to 1944) and 8-in Mk 19-1-3 (to 1941) & ACD Mk 20-1 APC".
+      Dating: Okun's penetration tables head the two groups "8"/55 gun, Mk 19 1-3 (1938-45)" and "8"/55 gun, Mk 19 4-6 (1940-45)" (https://www.navweaps.com/index_nathan/Penetration_United_States.php). Okun's caveat on those years: "Years are approximately when new shells were developed. There is no way of knowing when individual ships actually received them." (https://www.navweaps.com/index_nathan/Penetration_United_States.php).
     _sources:
       - source: 'NavWeaps — USA 8"/55 Marks 12 and 15'
         url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
@@ -67,12 +80,15 @@ shells:
     avg_gun_mv_fps: 2650
     fuze: 'PD or MT'
     fuze_delay_s: 0.0
-    fh80_nation_index: 1
-    fh80_projectile_index: 1
+    fh80_nation_index: ~
+    fh80_projectile_index: ~  # HC (high capacity): no entry in the BAS projectile menus
     _sources:
       - source: 'NavWeaps — USA 8"/55 Marks 12 and 15'
         url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
-range_table_ids: []
+range_table_ids:
+  - us_8in_55_mk12__ap_mk21__mv2500
+  - us_8in_55_mk12__ap_mk19__mv2700
+  - us_8in_55_mk12__hc_mk24__mv2700
 _sources:
   - source: 'NavWeaps — USA 8"/55 (20.3 cm) Marks 12 and 15'
     url: 'http://www.navweaps.com/Weapons/WNUS_8-55_mk12-15.php'
@@ -88,5 +104,5 @@ notes: |
   New Orleans) used same Mk 19 AP at MV 2,800 fps (Mk 9) or 2,700 fps (Mk 14)
   — see P3.7 for Mk 9. Des Moines (CA-134) used the much faster automatic
   Mk 16 RF gun, NOT covered here.
-  FH80: For 8" caliber, Okun did not separately calibrate; using nearest US AP
-  entry. Body weight estimated as 0.74×WT.
+  FH80 mapping: see the shell notes (the BAS menu names the 8-in Mk 19 and Mk 21 by Mark
+  and Mod). Body weight: AP Mk 21 from NPG Report 3-47 (Mod 5); none on record for the AP Mk 19.

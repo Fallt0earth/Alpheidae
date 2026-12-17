@@ -24,7 +24,12 @@ shells:
     fuze: 'French base fuze with delay'
     fuze_delay_s: 0.035
     fh80_nation_index: 4
-    fh80_projectile_index: 4  # nearest FR analog; APPROXIMATION
+    fh80_projectile_index: 6  # BAS FR #6 by class (SAP without AP cap, 1923-60) - see notes
+    notes: |
+      FH80 class FR #6 (FH80SBM1.BAS:824): "Average SAP (4-6% TNT/British 'Shellite' filler) (1923-60)(*)".
+      By class, not named by Okun: FR #6 is the only French entry for a SAP without AP cap from 1923 on. Okun's data comment for it is "USE UNCAPPED GERMAN SPGR.M.BDZ. (POST-1922)" (FH80SBM1.BAS:316); the class is hooded (APCAP = -1, FH80SBM1.BAS:492-495).
+      Evidence: NavWeaps lists this 271.4 lbs. shell as "SAPBC M1924 | OPf Mle 1924" and states: "Research by myself and John Jordan suggests that the SAPBC M1924 did not have an armor cap." (https://www.navweaps.com/Weapons/WNFR_8-50_m1924.php).
+      This record's cap_type says hard and its type APC, against that source; its id says Mle 1927 where NavWeaps says Mle 1924 - unresolved. With an AP cap the class would be FR #5 "Ave SAPC(SAP w/Hard cap) (4% Melanite/Shellite filler) (c.1909-1945)".
     _sources:
       - source: 'NavWeaps — France 203 mm/50 Model 1924, Ammunition'
         url: 'http://www.navweaps.com/Weapons/WNFR_8-50_m1924.php'
@@ -47,7 +52,11 @@ shells:
     fuze: 'French base fuze'
     fuze_delay_s: 0.035
     fh80_nation_index: 4
-    fh80_projectile_index: 4
+    fh80_projectile_index: 5  # BAS FR #5 by class (hard-capped SAPC c.1909-1945) - see notes
+    notes: |
+      FH80 class FR #5 (FH80SBM1.BAS:823): "Ave SAPC(SAP w/Hard cap) (4% Melanite/Shellite filler) (c.1909-1945)".
+      By class, not named by Okun: FR #5 is the French menu's hard-capped SAP class for c.1909-1945; Okun's note (1) to the menu (FH80SBM1.BAS:829-834) says the French used capped SAP instead of APC before their last 38cm APC shell.
+      Evidence: NavWeaps: "APC M1936 | OPf(K) RC Mle 1936" (https://www.navweaps.com/Weapons/WNFR_8-55_m1931.php) and "In the mid-1930s the heavier APC 1936 was introduced." (https://www.navweaps.com/Weapons/WNFR_8-50_m1924.php); the pages do not describe the cap.
     _sources:
       - source: 'NavWeaps — France 203 mm/50 Model 1924 (re. M1936 round)'
         url: 'http://www.navweaps.com/Weapons/WNFR_8-50_m1924.php'
@@ -69,4 +78,4 @@ notes: |
   used on Duquesne, Suffren, and most others, with the M1936 capped APC
   round (134 kg, 820 mps with later charge, 850 mps with original).
   The dedicated 55-cal Mle 1931 on Algérie should be a separate file.
-  FH80 projectile_index is APPROXIMATION (sub-12" not specifically calibrated).
+  FH80 mapping: see the shell notes (FR #6, the BAS menu's uncapped SAP class, for the 123.1 kg shell; FR #5, its hard-capped SAPC class, for the Mle 1936).

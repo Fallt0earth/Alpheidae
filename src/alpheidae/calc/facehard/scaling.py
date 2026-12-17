@@ -9,6 +9,8 @@ With gratitude to Nathan Okun for sharing his work.
 
 from __future__ import annotations
 
+from alpheidae.calc.facehard.qb import f32
+
 
 def scale_factor(diameter_in: float, back_layer_pct: float, is_harvey: bool) -> float:
     """Compute SC = AZ·D^BZ + CZ, with Harvey adjustment if applicable.
@@ -26,12 +28,16 @@ def scale_factor(diameter_in: float, back_layer_pct: float, is_harvey: bool) -> 
     Harvey-NiS), apply
         SCMOD = 0.00027694 · D^2.0291 - 0.0396135
         SC *= (1 + SCMOD)
+
+    D, AZ, BZ, CZ, SC and SCMOD are SINGLE variables; `.00027694#` is the
+    one DOUBLE literal (BAS:1232).
     """
     az, bz, cz = _select_scaling_constants(back_layer_pct)
-    sc = az * (diameter_in ** bz) + cz
+    d = f32(diameter_in)
+    sc = f32(az * (d ** bz) + cz)
     if is_harvey:
-        scmod = 0.00027694 * (diameter_in ** 2.0291) - 0.0396135
-        sc *= 1.0 + scmod
+        scmod = f32(0.00027694 * (d ** f32(2.0291)) - f32(0.0396135))
+        sc = f32(sc * (1.0 + scmod))
     return sc
 
 
@@ -40,13 +46,13 @@ def _select_scaling_constants(back_layer_pct: float) -> tuple[float, float, floa
     if back_layer_pct > 90:
         return (0.0, 1.0, 79.0)
     if back_layer_pct > 75:
-        return (6.65e-7, 5.35, 78.5)
+        return (f32(6.65e-7), f32(5.35), f32(78.5))
     if back_layer_pct > 67.5:
-        return (0.00037, 3.23, 77.8)
+        return (f32(0.00037), f32(3.23), f32(77.8))
     if back_layer_pct > 62:
-        return (0.003, 2.75, 77.7)
+        return (f32(0.003), f32(2.75), f32(77.7))
     if back_layer_pct > 52:
-        return (0.03, 2.1, 77.0)
+        return (f32(0.03), f32(2.1), 77.0)
     if back_layer_pct > 30:
         return (1.0, 1.25, 67.0)
-    return (10.57, 0.80625, 17.26)
+    return (f32(10.57), f32(0.80625), f32(17.26))

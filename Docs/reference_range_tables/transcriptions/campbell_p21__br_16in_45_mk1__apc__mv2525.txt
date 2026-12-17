@@ -1,0 +1,16 @@
+# source: John Campbell, Naval Weapons of World War Two (Conway Maritime Press, 1985), p.21, entry "16in (406mm) Mark I": range and elevation table for APC shell at 2,525 f/s (770 m/s) MV
+# url: (printed book; no stable URL)
+# printed_page: 21
+# heading: table for APC shell, MV 2525 f/s (770 m/s)
+# footer: (none)
+# read: by eye from a page image on 2026-12-17; tabulated figures only
+# columns: range_yd | range_m | elev_dm | fall_dm | tof_s | vstrike_fps | vstrike_mps
+# conventions: angles are 'degrees minutes' exactly as printed
+5,000 | 4,570 | 2 20.4 | 2 31 | 6.32 | 2,248 | 685
+10,000 | 9,140 | 5 7.3 | 5 51 | 13.42 | 1,996 | 608
+15,000 | 13,720 | 8 25.9 | 10 12 | 21.45 | 1,778 | 542
+20,000 | 18,290 | 12 31.0 | 16 30 | 31.05 | 1,606 | 490
+25,000 | 22,860 | 17 29.3 | 24 38 | 41.87 | 1,486 | 453
+30,000 | 27,430 | 23 43.6 | 33 29 | 54.65 | 1,431 | 436
+35,000 | 32,000 | 32 24 | 43 40 | 70.95 | 1,453 | 443
+37,500 | 34,290 | 39 13 | 50 28 | 82.84 | 1,503 | 458

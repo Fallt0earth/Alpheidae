@@ -9,22 +9,30 @@ ships: [Nagato, Mutsu]
 shells:
   - id: JP_41cm_45_3yt_t91_apc
     type: APCBC
-    weight_lb: 2205.0
-    weight_kg: 1000.0
+    weight_lb: 2249.0  # NavWeaps: "APC Type 91: 2,249 lbs. (1,020 kg)" (2,205 lb is its Type 5 / Type 88 figure)
+    weight_kg: 1020.0
+    body_weight_lb: 1884.0  # 40 cm Type 91: 2,242 lb less cap + windshield 358 lb (USNTMJ O-19 Table IX)
     crh_external: 4.0
     crh_form: "4crh"
     cap_type: hard
     windscreen: true
-    new_gun_mv_fps: 2591.0
+    new_gun_mv_fps: 2575.0  # NavWeaps: 2,559 fps (780 mps), "New gun muzzle velocity was about 16 fps (5 mps) higher"
+    avg_gun_mv_fps: 2559.0  # NavWeaps: "APC Type 91: 2,559 fps (780 mps)"; 2,592 fps is its Type 5 / Type 88 figure
     fh80_nation_index: 6
-    fh80_projectile_index: 9
+    fh80_projectile_index: 9  # BAS JP #9 names "36, 41, & 46cm Type 91/1 APC" - see notes
+    notes: |
+      FH80 class JP #9 (FH80SBM1.BAS:934): "30.5 & 51cm (Proposed) & 36, 41, & 46cm Type 91/1 APC with Cap Head(1931-45)".
+      Named by Okun: "36, 41, & 46cm Type 91/1 APC with Cap Head".
+      Earlier 41 cm shells are other classes: JP #8 "20 (1928-45), 36, & 41cm Mk 6/Type 88 APC(= Brit. Mk 5 w/Cap Head) (1928-31)"; JP #7 "36/41cm hard-capped APC (= British Mark 5 APC)(2.5% Shimose filler)(1921-28)".
     fuze: "base, long-delay"
     fuze_delay_s: 0.4
     _sources:
       - source: "navweaps.com/Weapons/WNJAP_161-45_3ns.php"
         url: "http://navweaps.com/Weapons/WNJAP_161-45_3ns.php"
+      - source: "Body weight: USNTMJ Report O-19, Table IX p.30 (Docs/test_validation_data/usntmj_type91_projectile_data.csv): 40cm weight 2,242 lb, cap and windshield 358 lb (16%)"
+        url: "https://www.fischer-tropsch.org/primary_documents/gvt_reports/USNAVY/USNTMJ%20Reports/USNTMJ-200E-0344-0416%20Report%200-19.pdf"
 range_table_ids:
-  - jp_41cm_45_3yt__type91_apc__mv2645
+  - jp_41cm_45_3yt__type91_apc__mv2559
 _sources:
   - source: "Reference Doc §4.4"
 notes: |

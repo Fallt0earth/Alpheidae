@@ -9,10 +9,10 @@ ships: [Yamato, Musashi]
 shells:
   - id: JP_46cm_type91_apc
     type: APCBC
-    weight_lb: 3219.0
-    weight_kg: 1460.0
-    body_weight_lb: 2400.0
-    burster_lb: 72.7
+    weight_lb: 3215.0  # NavWeaps: "APC Type 91: 3,215 lbs. (1,458.3 kg)" (3,219 lb / 1,460 kg is its Type 1)
+    weight_kg: 1458.3
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366). An earlier 0.74 x total-weight placeholder was removed
+    burster_lb: 52.6  # NavWeaps: "APC Type 91: 52.6 lbs. (23.9 kg) TNA"; USNTMJ O-19 Table IX: 52.6 lb
     burster_type: TNA
     crh_external: 4.0
     cap_type: hard
@@ -21,7 +21,10 @@ shells:
     fuze: "Type 13 Mk 2 No. 4 BDF"
     fuze_delay_s: 0.4
     fh80_nation_index: 6
-    fh80_projectile_index: 9
+    fh80_projectile_index: 9  # BAS JP #9 names "36, 41, & 46cm Type 91/1 APC" - see notes
+    notes: |
+      FH80 class JP #9 (FH80SBM1.BAS:934): "30.5 & 51cm (Proposed) & 36, 41, & 46cm Type 91/1 APC with Cap Head(1931-45)".
+      Named by Okun: "36, 41, & 46cm Type 91/1 APC with Cap Head".
     _sources:
       - source: "navweaps.com/Weapons/WNJAP_18-45_t94.php"
         url: "http://navweaps.com/Weapons/WNJAP_18-45_t94.php"

@@ -1,0 +1,37 @@
+id: us_6in_53_mk12__hc_mk34__mv3000
+gun_id: US_6_53_mk12
+shell_id: US_HC_Mk34_6_53
+mv_fps: 3000.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.27: \"6-IN. 53-CAL. GUN / 105-Lb. H. C. Projectile / I. V. 3000 f. s. / (Service charge for 105-lb. projectile)\"; page footer \"Data from O. P. 1026\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_6-53_mk12.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.27 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p27__us_6in_53__hc_105lb__mv3000.txt; the
+  CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  15 rows, all that the page prints (to 26,746 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 3000 f. s. for the 105-lb high-capacity
+  projectile; NavWeaps identifies the table (OP 1188 p.27) with HC Mark 34.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps prints an angle of fall of 3.05 at 6,000 yd where OP 1188 has
+  3 deg 11' (3.18), and a striking velocity of 1,105 fps at 24,000 yd where OP 1188 has 1,087
+  (1,105 is the 26,000-yd figure); its other cells agree. Details in
+  Docs/range_table_verification.md.

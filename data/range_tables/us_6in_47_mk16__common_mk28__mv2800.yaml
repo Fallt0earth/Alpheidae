@@ -1,0 +1,37 @@
+id: us_6in_47_mk16__common_mk28__mv2800
+gun_id: US_6_47_mk16
+shell_id: US_Common_Mk28_6in
+mv_fps: 2800.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.18: \"6-IN. 47-CAL. GUN / 105-Lb. Common Projectile / I. V. 2800 f. s. / (Service Charge)\"; page footer \"Data from O. P. 564\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_6-47_mk16.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.18 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p18__us_6in_47__common_105lb__mv2800.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  15 rows, up to the 27,520-yd maximum range. The page prints two more rows past maximum range
+  (26,000 yd at 57 deg 47' and 25,100 yd at 60 deg 00'); they are kept in the transcription
+  and left out of this range-keyed table.
+
+  Muzzle velocity basis: the page is headed I. V. 2800 f. s. (Service Charge) for the 105-lb
+  Common projectile; NavWeaps identifies this table (OP 1188 p.18) with the Common Mark 28.
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps prints an elevation of 46.60 at 27,520 yd where OP 1188 has
+  48 deg 30' (48.50); its other cells agree. Details in Docs/range_table_verification.md.

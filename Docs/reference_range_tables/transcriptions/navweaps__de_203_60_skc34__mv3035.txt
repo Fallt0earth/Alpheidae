@@ -1,0 +1,15 @@
+# source: NavWeaps (navweaps.com), page "Germany 20.3 cm/60 (8") SK C/34", table "Range of projectiles fired at 3,035 fps (925 mps)"
+# url: https://www.navweaps.com/Weapons/WNGER_8-60_skc34.php
+# retrieved: 2026-12-17
+# source_note: NavWeaps names no source for this table
+# read: every table row copied as the page prints it, one row per line, cells separated by ' | '; rows without a striking velocity or an angle of fall are kept here and left out of the CSV
+# printed_header: Elevation | Distance | Striking Velocity | Angle of Fall | Time of Flight
+# layout: navweaps
+# columns: elev_deg | range_yd | vstrike_fps | aof_deg | tof_s
+1.9 degrees | 5,470 yards (5,000 m) | 2,441 fps (744 mps) | 2.1 degrees | 6.0 seconds
+4.4 degrees | 10,940 yards (10,000 m) | 1,926 fps (587 mps) | 6.1 degrees | 13.6 seconds
+8.1 degrees | 16,400 yards (15,000 m) | 1,519 fps (463 mps) | 12.8 degrees | 23.4 seconds
+13.3 degrees | 21,870 yards (20,000 m) | 1,253 fps (382 mps) | 23.6 degrees | 35.9 seconds
+20.3 degrees | 27,340 yards (25,000 m) | 1,158 fps (353 mps) | 36.8 degrees | 51.1 seconds
+29.1 degrees | 32,810 yards (30,000 m) | 1,191 fps (363 mps) | 48.8 degrees | 69.0 seconds
+37.0 degrees | 36,636 yards (33,500 m) | --- | --- | ---

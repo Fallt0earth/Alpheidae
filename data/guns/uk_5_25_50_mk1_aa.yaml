@@ -30,7 +30,11 @@ shells:
     fuze: BD
     fuze_delay_s: 0.025
     fh80_nation_index: 2
-    fh80_projectile_index: 2  # APPROXIMATION
+    fh80_projectile_index: 11  # BAS GB #11 by class (post-WWI CPBC/SAP with hood) - see notes
+    notes: |
+      FH80 class GB #11 (FH80SBM1.BAS:691): "Average post-WWI CPBC/SAP (w/Hood & 4-6% TNT or Shellite filler) (1921-55)".
+      By class, not named by Okun: GB #11 is the only post-WWI SAP class of the British menu (GB #12 is the 8-in SAPC alone).
+      Evidence: NavWeaps: "Bursting Charge | SAP: 3.25 lbs. (1.47 kg) TNT" (4.1% of 80 lbs., inside the menu's 4-6%) (https://www.navweaps.com/Weapons/WNBR_525-50_mk1.php); Campbell, Naval Weapons of World War Two (1985), p.7: "Shells of 6in and smaller were without a true AP cap".
     _sources:
       - source: 'NavWeaps WNBR_525-50_mk1; Brown "Nelson to Vanguard"; Raven & Roberts'
         url: 'http://www.navweaps.com/Weapons/WNBR_525-50_mk1.php'
@@ -55,4 +59,4 @@ notes: |
   CROSS-REFERENCE: This file is the AA/DP role variant. Surface-engagement role is in UK_5_25_50_mk1_surface (P4.2). Same gun barrel, ballistic data, and ammunition — the split exists only for simulator role-tagging (turret training/elevation-rate constraints differ between Mk I (KGV battleship), Mk II (Dido cruiser, "long trunk"), and RP10 Mk I*/II (Vanguard, Spartan)).
   Same penetration data as P4.2: 3.0" (76 mm) at 9,500 yd (Brown, Nelson to Vanguard p.85); 2.5" (64 mm) NC at 13,000 yd (Raven & Roberts, BBoWW2). Bracket uncertainty.
   Anti-radar projectile (chaff/aluminum-foil filled) introduced late-war for Indian/Pacific Ocean ships, ~200 rds/ship.
-  fh80_projectile_index = 2 (APPROXIMATION).
+  FH80 mapping: see the shell notes (GB #11, the BAS menu's post-WWI CPBC/SAP class).

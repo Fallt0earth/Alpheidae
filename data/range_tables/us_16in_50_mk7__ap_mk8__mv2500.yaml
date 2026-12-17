@@ -3,11 +3,50 @@ gun_id: US_16in_50_Mk7
 shell_id: US_AP_Mk8
 mv_fps: 2500.0
 drag_curve: "Type 8 (KD8) — US Navy WWII heavy AP"
-atmosphere: ICAO_sea_level
+atmosphere: unknown
 _sources:
-  - source: "BuOrd OP 770 — 16\"/50 Mk 7 Mark 8 AP firing tables, new-gun MV 2500 fps"
-  - source: "Reference Doc §5.1; navweaps.com/Weapons/WNUS_16-50_mk7.php"
-    url: "http://navweaps.com/Weapons/WNUS_16-50_mk7.php"
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.61: \"16-IN. 50-CAL. GUN / 2700-Lb. A. P. Projectile / I. V. 2500 f. s. / (Service Charge)\"; page footer \"Data from O. P. 770\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "BuOrd Ordnance Pamphlet No. 770, \"16-Inch Range Table, 2,500 F.S. Initial Velocity to 42,345 Yards, Weight of Projectile = 2700 Pounds\", October 1941, pp. 8, 14, 18, 24, 28, 34, 38, 44, 46 (columns 1-8) and Explanatory Note 5 (p.2)"
+    url: "https://www.eugeneleeslover.com/USN-GUNS-AND-RANGE-TABLES/OP-770.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; nine rows read from the page images"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_16-50_mk7.php"
+    retrieved: 2026-12-17
 notes: |
-  Calculated for ICAO Standard Atmosphere at sea level (15°C / 1013.25 hPa).
-  Iowa-class new-gun MV; average-gun MV is 2425 fps (use a separate range table).
+  Primary transcription. Read by eye from the page image of OP 1188 p.61 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p61__us_16in_50__ap_2700lb__mv2500.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  27 rows: the 23 rows OP 1188 prints (1,000 and 2,000 yd, every 2,000 yd to 42,000, and
+  42,345 yd) plus the 5,000, 15,000, 25,000 and 35,000 yd rows read from OP 770 itself (pp. 8,
+  18, 28, 38;
+  Docs/reference_range_tables/transcriptions/op770__us_16in_50__ap_2700lb__mv2500.txt). The
+  five rows that both pamphlets print (10,000, 20,000, 30,000, 40,000, 42,345 yd) are
+  identical in the two.
+
+  Muzzle velocity basis: both pamphlets are headed 2,500 f.s. initial velocity, the new-gun
+  figure for the 2,700-lb AP Mark 8 (NavWeaps: average gun 2,425 fps; no table for that
+  velocity is shipped).
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770
+  Explanatory Note 5 gives the standard used for this table as a surface air density of 1.2034
+  kg/m3, corresponding to 59 F, a barometric pressure of 29.53 in and 78 % humidity, with the
+  density aloft taken from Bulletin of Ordnance Information O.P. 561-I (May 1923). That is not
+  the ICAO sea-level atmosphere (1.225 kg/m3) this sidecar used to claim.
+
+  NavWeaps cross-check: the table shipped until 2026-12 had been copied from NavWeaps' "Range"
+  table, which carries three wrong angles of fall: 5.01 at 10,000 yd, 47.73 at 40,000 yd and
+  51.23 at 42,345 yd. OP 770 prints 5 deg 42' (5.70) on p.14, 45 deg 28' (45.47) on p.44 and
+  53 deg 14' (53.23) on p.46, and OP 1188 p.61 prints the same; 47 deg 44' (47.73) is OP 770's
+  figure for 41,000 yd. NavWeaps' own armor-penetration tables on the same page give 5.7,
+  45.47 and 53.25. Every other cell of NavWeaps' nine rows agrees with OP 770 (its 11.77
+  elevation at 20,000 yd is 11 deg 46.6' = 11.7767 truncated). Details in
+  Docs/range_table_verification.md.

@@ -1,0 +1,37 @@
+id: us_16in_45_mk5__ap_mk5__mv2520
+gun_id: US_16in_45_Mk5
+shell_id: US_16in_45_mk5_ap_mk5
+mv_fps: 2520.0
+atmosphere: unknown
+_sources:
+  - source: "BuOrd Ordnance Pamphlet 1188, \"Abridged Range Tables for U.S. Naval Guns\", 13 June 1944, p.52: \"16-IN. 45-CAL. GUN / 2240-Lb A. P. Projectile / I. V. 2520 f. s. / (Service Charge)\"; page footer \"Data from O. P. 750\""
+    url: "https://www.eugeneleeslover.com/ENGINEERING/OP1188/OP1188_Abridged_Range_Tables_1944.pdf"
+    retrieved: 2026-12-17
+    notes: "primary; read from the page image"
+  - source: "NavWeaps gun page (its table for the same gun, shell and muzzle velocity, used as a cross-check)"
+    url: "https://www.navweaps.com/Weapons/WNUS_16-45_mk5.php"
+    retrieved: 2026-12-17
+notes: |
+  Primary transcription. Read by eye from the page image of OP 1188 p.52 and compared digit
+  for digit with the scan's OCR text layer. The rows as printed (yards, degrees and minutes,
+  seconds, f.s., feet) are in
+  Docs/reference_range_tables/transcriptions/op1188_p52__us_16in_45__ap_2240lb__mv2520.txt;
+  the CSV holds the same figures with the angles converted to decimal degrees (degrees +
+  minutes/60, 4 decimals). Nothing is interpolated. Rebuild or check with
+  tools/build_range_tables.py.
+
+  22 rows, all that the page prints (to 40,600 yd).
+
+  Muzzle velocity basis: the page is headed I. V. 2520 f. s. (Service Charge) for the 2,240-lb
+  projectile (AP Mark 5).
+
+  Atmosphere: `unknown` because the model has no value for the BuOrd standard. OP 770 (the
+  full 16-inch/50 table) states its standard as a surface air density of 1.2034 kg/m3 (59 F,
+  barometer 29.53 in, 78 % humidity) - not the ICAO sea-level atmosphere (1.225 kg/m3). OP
+  1188 is an abridgement of the full tables and does not restate the standard on the table
+  page.
+
+  NavWeaps cross-check: NavWeaps prints 1,833 fps at 14,000 yd where OP 1188 has 1,835, and
+  gives no maximum ordinate at 36,000 yd where OP 1188 has 20,160 ft; its other cells agree.
+  NavWeaps cites the table as "OP 1188 page 51"; the page itself is numbered 52 (page 51 is
+  the 2,700-lb table). Details in Docs/range_table_verification.md.

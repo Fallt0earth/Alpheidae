@@ -3,10 +3,21 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from alpheidae import __version__
+from alpheidae.resources import resource_path
+
+# Edge length of the logo shown beside the title, in device-independent px.
+_LOGO_PX = 128
 
 
 _GRATITUDE = (
@@ -18,12 +29,14 @@ _GRATITUDE = (
     "tireless contributions to the navweaps and combinedfleet forums "
     "are the foundation on which this tool is built.</p>"
     "<p>The FACEHARD and M79APCLC kernels in this application are faithful "
-    "Python ports of his QuickBASIC source, validated bit-for-bit against "
-    "his original compiled binaries. The port is undertaken in gratitude "
+    "Python ports of his QuickBASIC source, tested against his original "
+    "compiled programs: the project's test corpus holds what FACEHD80.EXE "
+    "and M79apclc.exe print for the same inputs, and the ports are compared "
+    "with it. The port is undertaken in gratitude "
     "for his work and to ensure his methods remain accessible on modern "
     "systems long after the original 16-bit binaries can no longer run "
     "natively.</p>"
-    "<p style='color:#666;'><i>Nathan Okun's source is bundled in the "
+    "<p><i>Nathan Okun's source is bundled in the "
     "preservation bundle alongside this application; we recommend "
     "running it directly when bit-exact reproduction of his published "
     "results is required.</i></p>"
@@ -41,12 +54,11 @@ _GRATITUDE_JURENS = (
     "function tables (KD1, KD7, KD8 ship in this build), and the three "
     "atmosphere models the integrator uses today.</p>"
     "<p>Jurens granted permission in his 1983 license notice for the "
-    "program to be freely reproduced in non-commercial applications, and "
-    "in 2018 personally welcomed translations onto modern platforms. "
+    "program to be freely reproduced in non-commercial applications. "
     "This Python implementation is independent work written from the "
     "published BASIC listing and the printed drag-table columns; the "
-    "full provenance and license trail is documented in "
-    "<i>Docs/exterior_ballistics_provenance.md</i>.</p>"
+    "full provenance and license trail is documented in the project "
+    "repository (<i>Docs/exterior_ballistics_provenance.md</i>).</p>"
 )
 
 _ATTRIBUTION = (
@@ -59,31 +71,73 @@ _ATTRIBUTION = (
     "<a href='http://www.combinedfleet.com/gunarmor.htm'>combinedfleet.com</a></li>"
     "<li>M79APCLC source: "
     "<a href='http://navweaps.com/index_nathan/M79apdoc.php'>navweaps.com</a></li>"
-    "<li>Compound-angle formulation: Okun, "
+    "<li>Compound angle of impact: the net obliquity is the exact angle "
+    "between the shell's line of flight and the plate normal; Okun's "
+    "cosine-product short form ("
     "<a href='https://www.tapatalk.com/groups/warships1discussionboards/armor-penetration-and-compound-angles-t37974.html'>"
-    "NavWeaps Forums (2018)</a></li>"
+    "NavWeaps Forums, 2018</a>) is reported beside it</li>"
     "<li>Exterior ballistics &amp; KD drag tables: W. J. Jurens, "
     "<i>\"Exterior Ballistics with MICROCOMPUTERS\"</i>, "
-    "<i>Warship International</i> No. 1, 1984, pp. 56-69</li>"
-    "<li>Range tables: BuOrd OP 770 (US 16\"/50 Mk 7) and individual navweaps gun pages</li>"
+    "<i>Warship International</i> No. 1, 1984, pp. 49-72</li>"
+    "<li>Range tables: page images of BuOrd Ordnance Pamphlets OP 770 and "
+    "OP 1188, John Campbell's <i>Naval Weapons of World War Two</i>, and "
+    "NavWeaps gun pages; the record of where every table comes from is "
+    "<i>Docs/range_table_verification.md</i> in the project repository</li>"
     "<li>De Marre, Krupp All-Purpose, USN Empirical/Garzke-Dulin formulae: "
     "Okun, navweaps.com (multiple references); Priestle, "
     "<a href='http://www.navweaps.com/index_tech/tech-109.php'>tech-109.php</a></li>"
     "</ul>"
     "<h3>Disclaimers</h3>"
     "<p>This tool is intended for academic-historical research. Output values "
-    "carry epistemic uncertainty (Okun's recommended ±2.5% V / ±2.5° Ob bracket); "
-    "armors with no documented Plate Quality Factor (Russian/Soviet, Austro-Hungarian, "
-    "French WWI per Okun §7.5) refuse single-value answers and report bounded ranges only.</p>"
+    "carry epistemic uncertainty: every result is bracketed by ±2.5% in striking "
+    "velocity and ±2.5° in obliquity, after Okun's advice to vary both about the "
+    "actual impact (his sentence gives 2.5% for each; the degrees are this "
+    "program's reading). An armor whose plate quality is not documented - in the "
+    "shipped data, the Russian/Soviet legacy homogeneous plate - gets no "
+    "single-value answer, only bounds from its documented neighbors.</p>"
 )
 
 
 class AboutPanel(QWidget):
     def __init__(self):
         super().__init__()
-        layout = QVBoxLayout(self)
+        # The text is long; scroll rather than let the word-wrapped labels
+        # get squeezed and clipped on short windows or large system fonts.
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer.addWidget(scroll)
+        content = QWidget()
+        scroll.setWidget(content)
+
+        layout = QVBoxLayout(content)
         layout.setContentsMargins(40, 30, 40, 30)
         layout.setSpacing(8)
+
+        header = QHBoxLayout()
+        header.setSpacing(20)
+        # None when the logo file is missing or unreadable (the panel then
+        # shows the title alone).
+        self.logo_label: QLabel | None = None
+        logo_path = resource_path("alpheidae.png")
+        if logo_path is not None:
+            pixmap = QPixmap(str(logo_path))
+            if not pixmap.isNull():
+                # Scale at the screen's pixel ratio so the logo stays crisp
+                # on high-DPI displays.
+                ratio = self.devicePixelRatioF()
+                pixmap = pixmap.scaled(
+                    int(_LOGO_PX * ratio), int(_LOGO_PX * ratio),
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+                pixmap.setDevicePixelRatio(ratio)
+                self.logo_label = QLabel()
+                self.logo_label.setPixmap(pixmap)
+                self.logo_label.setFixedSize(_LOGO_PX, _LOGO_PX)
+                header.addWidget(self.logo_label, 0, Qt.AlignmentFlag.AlignTop)
 
         title = QLabel(
             f"<h1>Alpheidae</h1>"
@@ -91,7 +145,8 @@ class AboutPanel(QWidget):
             f"the open-source successor to Nathan Okun's FACEHARD 8.0</p>"
         )
         title.setTextFormat(Qt.TextFormat.RichText)
-        layout.addWidget(title)
+        header.addWidget(title, 1, Qt.AlignmentFlag.AlignVCenter)
+        layout.addLayout(header)
 
         gratitude = QLabel(_GRATITUDE)
         gratitude.setTextFormat(Qt.TextFormat.RichText)

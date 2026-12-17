@@ -7,25 +7,33 @@ barrel_calibers: 50
 year_introduced: 1940
 ships: [Littorio, Vittorio Veneto, Roma, "Impero (incomplete)"]
 shells:
-  - id: IT_381mm_granata_perforante
+  - id: IT_381mm_palla
     type: APCBC
-    weight_lb: 1950.0
+    weight_lb: 1951.0  # NavWeaps: "APC: 1,951 lbs. (884.8 kg)" = "Palla [Ball] da 381/50"
     weight_kg: 884.8
-    body_weight_lb: 1450.0
+    body_weight_lb: ~  # not sourced. FACEHARD's WB is the weight left when every nose covering (AP cap, hood, windscreen) is gone (FH80MAIN.BAS:286-320; asked at FH80SBM2.BAS:359-366). An earlier 0.74 x total-weight placeholder was removed
     crh_external: 4.0
     cap_type: hard
     windscreen: true
     new_gun_mv_fps: 2854.0  # 870 m/s as designed
     avg_gun_mv_fps: 2789.0  # 850 m/s in service due to dispersion
     fh80_nation_index: 5
-    fh80_projectile_index: 12
+    fh80_projectile_index: 12  # BAS IT #12 by class (Italian-design 15-38cm APC) - see notes
+    notes: |
+      FH80 class IT #12 (FH80SBM1.BAS:912): "Ave Italian-dsign 15-38cm APC(2-2.9% TNT filr)(Imprvd Brit Mk5A)(1931-45)(*)".
+      By class, not named by Okun: IT #12 is the menu's only Italian-design APC class, and the calibre range it names (15-38cm) includes this gun.
+      Evidence: NavWeaps: "APC | Palla [Ball] da 381/50" and "APC: 1,951 lbs. (884.8 kg)" (https://www.navweaps.com/Weapons/WNIT_15-50_m1934.php). The class applies to this 884.8 kg APC (the Palla); what NavWeaps calls "Granata Perforanti [Armor Piercing Grenade] da 381/50" is a different shell, the SAPCBC of "1,817 lbs. (824.3 kg)".
     _sources:
       - source: "navweaps.com/Weapons/WNIT_15-50_m1934.php"
         url: "http://navweaps.com/Weapons/WNIT_15-50_m1934.php"
       - source: "Bagnasco & de Toro; Fraccaroli (Warship Vol. I)"
+range_table_ids:
+  - it_381mm_50_m1934__palla__mv2789
 _sources:
   - source: "Reference Doc §4.5"
 notes: |
-  "Palla" / Granata Perforante APCBC. Original MV 870 m/s reduced to 850
-  m/s due to barrel-wear-induced dispersion. FH80 projectile #12 in the
+  APC "Palla da 381/50" (884.8 kg). The lighter "Granata Perforanti da
+  381/50" (824.3 kg SAPCBC) is a different shell and is not carried here.
+  Original MV 870 m/s reduced to 850 m/s due to barrel-wear-induced
+  dispersion. FH80 projectile #12 in the
   Italian table (Italian post-1930 15-38cm APC, est. from BR Mk 5A).
