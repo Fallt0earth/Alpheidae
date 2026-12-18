@@ -12,7 +12,7 @@ Academic-historian tool for simulating naval armor penetration outcomes
 penetration kernels, compound-angle-of-impact reduction, range-table
 ballistic lookup, ±2.5% V / ±2.5° Ob epistemic uncertainty bracketing,
 and explicit refusal of single-value answers for armors with no
-documented Plate Quality Factor. This is version 2.1.0.
+documented Plate Quality Factor. This is version 2.2.0.
 
 The name is taken from *Alpheidae*, the pistol-shrimp family — the
 snapping-claw shockwave is a fitting metaphor for armor-piercing
@@ -274,9 +274,23 @@ development machine, with a report identical to a run from source. It
 has not been tried on a machine without Python; `build/SMOKETEST.md` is
 the checklist for that.
 
+### Microsoft Store package
+
+`build/make_msix.py` builds the MSIX package for the Microsoft Store (the
+Store signs what it publishes, so an install from it raises no SmartScreen
+warning) and can test it inside a registered package:
+
+```bash
+.venv/Scripts/python.exe build/make_msix.py --check
+```
+
+`build/STORE.md` has the whole procedure: the identity values from Partner
+Center, the submission fields and the listing text. `PRIVACY.md` is the
+privacy policy the listing links to.
+
 ## What the tests establish
 
-As of v2.1 the suite has 2,923 passing tests, none skipped. What each
+As of v2.2 the suite has 2,952 passing tests, none skipped. What each
 layer shows, and against what evidence:
 
 - **FACEHARD against `FACEHD80.EXE`**

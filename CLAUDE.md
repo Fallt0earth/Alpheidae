@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project mission
 
 **Alpheidae** — academic-historian tool for naval armor penetration outcomes (1905–1945), the open-source successor to Nathan Okun's FACEHARD 8.0. Two deliverables shipped together:
-- **`Alpheidae.exe`** — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
+- **`Alpheidae.exe`** (also packaged for the Microsoft Store as MSIX: `build/make_msix.py`, `build/STORE.md`) — PySide6 GUI exposing 5 selectable kernels: De Marre, Krupp All-Purpose, USN Empirical (Garzke-Dulin/Priestle), Okun M79APCLC (faithful port), Okun FACEHARD (faithful port of FH80*.BAS, ~5,000 lines QuickBASIC).
 - **`Okun-Preservation-Bundle.zip`** — DOSBox-Staging wrapper around Okun's original `FACEHD80.EXE` + `M79apclc.exe` so they keep running after Windows drops 16-bit support. (Bundle name unchanged — it preserves Okun's binaries, distinct from the Alpheidae application.)
 
 ### Core goal: faithful BAS-source reproduction
@@ -50,7 +50,7 @@ With gratitude to Nathan Okun for sharing his work, and to William Jurens for th
 .venv/Scripts/python.exe -m alpheidae               # launch GUI from source
 # OR (after editable install): alpheidae
 
-# Tests — 2,923 passing, none skipped, as of v2.1 close; 0 xfailed. Every commit keeps this green.
+# Tests — 2,952 passing, none skipped, as of v2.2; 0 xfailed. Every commit keeps this green.
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest tests/test_facehard_parity.py -v
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -k "mk8" -v   # one keyword
@@ -63,6 +63,9 @@ QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -m facehard_parity 
 .venv/Scripts/python.exe -m PyInstaller build/pyinstaller_app.spec --clean
 pwsh -File build/rebuild_exe.ps1 -Smoke             # the same build, then the exe's self-check compared with a run from source
 .venv/Scripts/python.exe -m alpheidae --self-check report.txt   # the unattended check, from source
+
+# Build the Microsoft Store (MSIX) package and test it inside a registered package (see build/STORE.md)
+.venv/Scripts/python.exe build/make_msix.py --check
 
 # Build preservation bundle (~250 KB without DOSBox; ~28 MB with)
 .venv/Scripts/python.exe build/preservation_bundle/make_bundle.py
@@ -224,4 +227,4 @@ Closures added in v1.6 close: VSCRIT damage-path (damage.py:947 was hardcoding 0
 
 ## Test-corpus discipline
 
-2,923 passing, 0 skipped, 0 xfailed as of v2.1 close. Every kernel change must keep this, and must keep the EXE corpora at zero differences — a port change that alters a stored comparison is wrong unless a fresh EXE capture says otherwise. `tests/real_world_trials_pinned.py` pins the ports' output on the firing-trial datasets: when the port changes on purpose, re-run `tools/export_real_world_trials_validation.py` and read the diff; never edit the pins by hand. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).
+2,952 passing, 0 skipped, 0 xfailed as of v2.2. Every kernel change must keep this, and must keep the EXE corpora at zero differences — a port change that alters a stored comparison is wrong unless a fresh EXE capture says otherwise. `tests/real_world_trials_pinned.py` pins the ports' output on the firing-trial datasets: when the port changes on purpose, re-run `tools/export_real_world_trials_validation.py` and read the diff; never edit the pins by hand. Adding xfails requires explicit BAS-line documentation in `tests/test_facehard_parity.py:_KNOWN_PORT_GAPS` (currently empty).

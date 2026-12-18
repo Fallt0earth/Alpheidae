@@ -1,6 +1,6 @@
 # Alpheidae Test Corpus — Naval-Side Assumptions
 
-Generated 2026-12-17 from the test fixtures and data of Alpheidae 2.1.0. Named scenarios at generation: 64 of FACEHARD, 63 of M79APCLC (55 runs of M79apclc.exe and 8 of its companion M79lprnt.exe), 17 of exterior ballistics. Behind them stand the bulk corpora of stored runs of the original programs: 22,344 of FACEHD80.EXE, 12,177 of M79apclc.exe and 3,042 of M79lprnt.exe.
+Generated 2026-12-17 from the test fixtures and data of Alpheidae 2.2.0. Named scenarios at generation: 64 of FACEHARD, 63 of M79APCLC (55 runs of M79apclc.exe and 8 of its companion M79lprnt.exe), 17 of exterior ballistics. Behind them stand the bulk corpora of stored runs of the original programs: 22,344 of FACEHD80.EXE, 12,177 of M79apclc.exe and 3,042 of M79lprnt.exe.
 
 PURPOSE — This document lists every input → expected-output assumption the automated test suite treats as true, in naval-historical terms, so it can be reviewed WITHOUT reading code. If a scenario below is historically wrong (implausible plate, mismatched shell, impossible velocity, wrong obliquity convention), the software will faithfully reproduce the wrong scenario — the tests only hold the software to its sources; they cannot detect a bad scenario. That review is yours. The bulk corpora are inputs generated to exercise every branch of the programs, not historical scenarios; they are described here but not listed.
 

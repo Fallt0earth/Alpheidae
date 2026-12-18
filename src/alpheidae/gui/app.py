@@ -12,7 +12,12 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from alpheidae import __version__
 from alpheidae.ballistics.kd import estimate_at_range
 from alpheidae.data.loader import DataValidationError, load_all
-from alpheidae.data.packaging import migrate_legacy_user_data
+from alpheidae.data.packaging import (
+    migrate_legacy_user_data,
+    on_disk_path,
+    package_family_name,
+    user_data_root,
+)
 from alpheidae.gui.main_window import MainWindow
 from alpheidae.resources import resource_path
 
@@ -89,6 +94,15 @@ def open_main_window() -> MainWindow | None:
 SELF_CHECK_FLAG = "--self-check"
 
 
+def _package_user_data_line() -> str:
+    """Where the user's saved entries are on disk when the program runs as an
+    installed package (`packaging.on_disk_path`); nothing is written."""
+    seen = user_data_root()
+    actual = on_disk_path(seen)
+    how = "as the program sees it" if actual == seen else "redirected by Windows"
+    return f"package user data: {actual} ({how})"
+
+
 def self_check(report_path: Path) -> int:
     """Unattended start-up check, for a packaged build above all.
 
@@ -107,9 +121,12 @@ def self_check(report_path: Path) -> int:
     lines = [
         f"Alpheidae {__version__} self-check",
         f"packaged build: {'yes' if getattr(sys, 'frozen', False) else 'no (run from source)'}",
+        f"package identity: {package_family_name() or 'none'}",
     ]
     checks: dict[str, bool] = {}
     try:
+        if package_family_name() is not None:
+            lines.append(_package_user_data_line())
         registry = load_all(user_root=False)
         lines.append(
             f"data: {len(registry.armors)} armors, {len(registry.guns)} guns, "

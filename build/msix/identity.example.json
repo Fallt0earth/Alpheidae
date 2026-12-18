@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to identity.json and fill in from Partner Center > your app > Product management > Product identity. The three values must match exactly or the Store rejects the upload.",
+  "name": "12345YourPublisher.Alpheidae",
+  "publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "publisher_display_name": "Your publisher display name"
+}

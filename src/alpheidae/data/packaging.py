@@ -147,6 +147,95 @@ def user_data_root() -> Path:
     return base / "alpheidae" / "user_data"
 
 
+# --- running as an installed MSIX / Microsoft Store package -----------------
+
+_APPMODEL_ERROR_NO_PACKAGE = 15700
+_ERROR_INSUFFICIENT_BUFFER = 122
+
+
+def package_family_name() -> str | None:
+    """The package family name when the program runs with MSIX package
+    identity (installed from the Microsoft Store, or a registered package
+    layout); None when it runs unpackaged or on another platform.
+
+    Asks Windows itself (kernel32 `GetCurrentPackageFamilyName`), so it is
+    true of the running PROCESS: Python from the Store has an identity too.
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        length = ctypes.c_uint32(0)
+        rc = kernel32.GetCurrentPackageFamilyName(ctypes.byref(length), None)
+        if rc != _ERROR_INSUFFICIENT_BUFFER or length.value == 0:
+            return None                      # 15700: the process has no package
+        buffer = ctypes.create_unicode_buffer(length.value)
+        if kernel32.GetCurrentPackageFamilyName(ctypes.byref(length), buffer) != 0:
+            return None
+        return buffer.value or None
+    except (AttributeError, OSError):        # no such export (before Windows 8)
+        return None
+
+
+def on_disk_path(path: Path) -> Path:
+    """Where `path` really is, for handing to ANOTHER program or showing to
+    the user. Inside the program keep using the path as it is.
+
+    A packaged (Microsoft Store) program does not always write under
+    %APPDATA% where it thinks it does. Measured on a registered package of
+    this program (Windows 11, December 2026), looking from outside it:
+
+    * a folder the program CREATES under %APPDATA% is made under
+      `%LOCALAPPDATA%\\Packages\\<family>\\LocalCache\\Roaming\\` instead,
+      and the program is shown a merged view - Explorer or a text editor
+      started on the path the program sees would find nothing;
+    * a folder that already existed for real (left by an unpackaged copy of
+      the program) is written in place;
+    * for a file that exists, Windows tells the program which it is: the
+      final path (`Path.resolve`) is the redirected one in the first case
+      and the real one in the second.
+
+    So: unpackaged, `path` itself; a path that exists, its final path; a
+    path that does not exist yet, the place its nearest existing folder
+    puts it - or, when nothing of it exists below %APPDATA%, the package's
+    LocalCache, where Windows will create it.
+    """
+    family = package_family_name()
+    if family is None:
+        return path
+    path = Path(os.path.abspath(path))
+    try:
+        if path.exists():
+            return path.resolve()
+    except OSError:
+        return path
+    local = os.environ.get("LOCALAPPDATA")
+    for env, redirected in (("APPDATA", "Roaming"), ("LOCALAPPDATA", "Local")):
+        base = os.environ.get(env)
+        if not base or not local:
+            continue
+        base_path = Path(os.path.abspath(base))
+        try:
+            relative = path.relative_to(base_path)
+        except ValueError:
+            continue
+        if relative.parts[:1] == ("Packages",):
+            return path                      # already a package location
+        # The nearest folder that exists decides, unless that is the AppData
+        # folder itself: what is created directly in it is redirected.
+        for depth in range(len(relative.parts) - 1, 0, -1):
+            ancestor = base_path.joinpath(*relative.parts[:depth])
+            try:
+                if ancestor.exists():
+                    return ancestor.resolve().joinpath(*relative.parts[depth:])
+            except OSError:
+                break
+        return Path(local) / "Packages" / family / "LocalCache" / redirected / relative
+    return path
+
+
 def _legacy_user_data_root() -> Path:
     """Return the v1.7 (`facehard2`) per-user data path on this platform.
 

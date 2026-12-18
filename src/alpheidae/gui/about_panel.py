@@ -5,9 +5,13 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QPlainTextEdit,
+    QPushButton,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -98,6 +102,35 @@ _ATTRIBUTION = (
 )
 
 
+_THIRD_PARTY = (
+    "<h3>Third-party software</h3>"
+    "<p>This program is built with Python, Qt and PySide6 (GNU Lesser General "
+    "Public License v3), NumPy, SciPy, Matplotlib, pydantic and PyYAML. Their "
+    "licences are below; the program's own source, from which it can be run "
+    "against your own build of Qt, is at "
+    "<a href='https://github.com/Fallt0earth/Alpheidae'>github.com/Fallt0earth/Alpheidae</a>.</p>"
+)
+
+NOTICES_FILE = "THIRD-PARTY-NOTICES.txt"
+
+
+def third_party_notices() -> str:
+    """The notices bundled with a frozen build, or - in a run from source,
+    where the libraries are simply installed beside the program and carry
+    their own licence files - a note saying how the file is made."""
+    path = resource_path(NOTICES_FILE)
+    if path is not None:
+        return path.read_text(encoding="utf-8", errors="replace")
+    return (
+        "This copy is running from source, so nothing is bundled with it: Python, "
+        "PySide6 / Qt (LGPL v3), NumPy, SciPy, Matplotlib, pydantic, PyYAML and their "
+        "dependencies are the ones installed in this environment, each with its own "
+        "licence files.\n\n"
+        "A frozen build (Alpheidae.exe, the Microsoft Store package) carries the full "
+        "notices here; they are written by tools/make_third_party_notices.py."
+    )
+
+
 class AboutPanel(QWidget):
     def __init__(self):
         super().__init__()
@@ -166,4 +199,29 @@ class AboutPanel(QWidget):
         attribution.setOpenExternalLinks(True)
         layout.addWidget(attribution)
 
+        third_party = QLabel(_THIRD_PARTY)
+        third_party.setTextFormat(Qt.TextFormat.RichText)
+        third_party.setWordWrap(True)
+        third_party.setOpenExternalLinks(True)
+        layout.addWidget(third_party)
+        self.notices_button = QPushButton("Third-party licences…")
+        self.notices_button.clicked.connect(self.show_third_party_notices)
+        layout.addWidget(self.notices_button, 0, Qt.AlignmentFlag.AlignLeft)
+
         layout.addStretch()
+
+    def show_third_party_notices(self) -> None:
+        """The notices that ship with a frozen build, in a window of their own."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Third-party licences")
+        dialog.resize(760, 560)
+        box = QVBoxLayout(dialog)
+        text = QPlainTextEdit()
+        text.setReadOnly(True)
+        text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        text.setPlainText(third_party_notices())
+        box.addWidget(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        box.addWidget(buttons)
+        dialog.exec()

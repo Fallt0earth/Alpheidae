@@ -64,6 +64,10 @@ try {
         Remove-Item $DistExe -Force
     }
 
+    # The licence notices of what gets frozen in; the spec bundles the file.
+    & $VenvPython (Join-Path $ProjectRoot "tools\make_third_party_notices.py")
+    if ($LASTEXITCODE -ne 0) { throw "make_third_party_notices.py failed (exit $LASTEXITCODE)" }
+
     Write-Host "==> Building Alpheidae.exe (this typically takes ~60s)..." -ForegroundColor Cyan
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     & $VenvPython -m PyInstaller $SpecPath --clean --noconfirm
@@ -109,8 +113,9 @@ try {
                 throw "The same self-check run from source failed (exit $LASTEXITCODE):`n$($source -join "`n")"
             }
 
-            # Line 2 says "packaged build: yes / no"; every other line must agree.
-            $differ = Compare-Object ($built | Where-Object { $_ -notmatch '^packaged build:' }) ($source | Where-Object { $_ -notmatch '^packaged build:' })
+            # The lines that say how the program was run ("packaged build:", "package
+            # identity:", "package user data:") may differ; every other line must agree.
+            $differ = Compare-Object ($built | Where-Object { $_ -notmatch '^package(d build| identity| user data):' }) ($source | Where-Object { $_ -notmatch '^package(d build| identity| user data):' })
             if ($differ) {
                 throw "Self-check FAILED - the built program and a run from source disagree:`n$(($differ | Out-String).Trim())"
             }

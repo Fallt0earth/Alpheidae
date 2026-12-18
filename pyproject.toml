@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "alpheidae"
-version = "2.1.0"
+version = "2.2.0"
 description = "Alpheidae — naval armor penetration simulator (1905-1945) for academic historians; open-source successor to Nathan Okun's FACEHARD 8.0"
 readme = "README.md"
 requires-python = ">=3.11"

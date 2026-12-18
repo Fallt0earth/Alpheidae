@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alpheidae.data.packaging import user_data_root
+from alpheidae.data.packaging import on_disk_path, user_data_root
 from alpheidae.data.user_data_io import list_user_armors, list_user_guns
 
 
@@ -45,7 +45,12 @@ def _open_in_default_editor(path: Path) -> None:
     """Launch the system default text editor on a YAML file.
 
     Windows: `os.startfile`. macOS: `open`. Linux: `xdg-open`. Best-effort.
+
+    The editor is another program: installed from the Microsoft Store, this
+    one sees its user data under %APPDATA%, but the files are elsewhere on
+    disk (`packaging.on_disk_path`), and that is the path the editor needs.
     """
+    path = on_disk_path(path)
     if sys.platform.startswith("win"):
         os.startfile(str(path))  # type: ignore[attr-defined]
     elif sys.platform == "darwin":
@@ -79,7 +84,7 @@ class ManageUserEntriesDialog(QDialog):
         self._root = user_data_root()
 
         header = QLabel(
-            f"User data directory:\n  {self._root}\n\n"
+            f"User data directory:\n  {on_disk_path(self._root)}\n\n"
             "Use the buttons below to manage your saved guns and armors. "
             "Editing in-app is via the system editor; after saving, press "
             "F5 in the main window to reload."

@@ -35,3 +35,9 @@ tests/dosbox/m79apclc/OUTPUT.TXT
 tests/dosbox/facehard/work/
 tests/dosbox/facehard/INPUT.TXT
 tests/dosbox/facehard/OUTPUT.TXT
+
+# Microsoft Store (MSIX) build: staging areas of build/make_msix.py
+build/msix/stage/
+build/msix/layout/
+# Generated at build time from the installed versions (tools/make_third_party_notices.py)
+src/alpheidae/resources/THIRD-PARTY-NOTICES.txt
